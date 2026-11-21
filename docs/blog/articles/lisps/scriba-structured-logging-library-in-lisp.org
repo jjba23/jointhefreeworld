@@ -47,7 +47,7 @@ By separating formatting, severity levels, and output destinations, Scriba offer
 
 Scriba is built around the core abstraction of a *logger*. It achieves high performance by memoizing computations and leveraging compile-time macro expansions.
 
-Find the complete, technical Guile Scheme  [[https://jointhefreeworld.org/api-docs/scriba/API.html][API documentation here]]
+Find the complete, technical Guile Scheme  [[https://jointhefreeworld.org/api-docs/scriba/index.html][API documentation here]]
 
 Available loggers: ~console~ , ~color-console~, ~syslog~ and ~json~
 

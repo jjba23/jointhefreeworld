@@ -24,17 +24,17 @@ You will find two kinds of reference here. *API documentation* is aimed at devel
 
 Each of these links points to the technical Guile Scheme API reference for one of the jointhefreeworld libraries:
 
-- [[https://jointhefreeworld.org/api-docs/maak/API.html][Maak API documentation]] - the Guile Scheme API for the Maak command runner.
-- [[https://jointhefreeworld.org/api-docs/veritas/API.html][Veritas API documentation]] - the Guile Scheme API for the Veritas test framework.
-- [[https://jointhefreeworld.org/api-docs/scriba/API.html][Scriba API documentation]] - the Guile Scheme API for the Scriba logging framework.
-- [[https://jointhefreeworld.org/api-docs/heks-linux/API.html][Heks Linux API documentation]] - the Guile Scheme API for the Heks Linux system.
-- [[https://jointhefreeworld.org/api-docs/hygguile/API.html][Hygguile API documentation]] - the Guile Scheme API for the hygguile web UI framework.
-- [[https://jointhefreeworld.org/api-docs/olive-css/API.html][Olive CSS API documentation]] - the Guile Scheme API for the Olive CSS utility-class framework.
-- [[https://jointhefreeworld.org/api-docs/ggg/API.html][GGG API documentation]] - the Guile Scheme API for the GGG (Guile Glyph Generator).
-- [[https://jointhefreeworld.org/api-docs/iter-vitae/API.html][Iter Vitae API documentation]] - the Guile Scheme API for Iter Vitae.
-- [[https://jointhefreeworld.org/api-docs/consceal/API.html][Consceal API documentation]] - the Guile Scheme API for Consceal.
-- [[https://jointhefreeworld.org/api-docs/kracht/API.html][Kracht API documentation]] - the Guile Scheme API for the Kracht library.
-- [[https://jointhefreeworld.org/api-docs/bewaking/API.html][Bewaking API documentation]] - the Guile Scheme API for the Bewaking authorization and authentication library.
-- [[https://jointhefreeworld.org/api-docs/orgwebalchemy/API.html][OrgWebAlchemy API documentation]] - the Guile Scheme API for the OrgWebAlchemy library.
+- [[https://jointhefreeworld.org/api-docs/maak/index.html][Maak API documentation]] - the Guile Scheme API for the Maak command runner.
+- [[https://jointhefreeworld.org/api-docs/veritas/index.html][Veritas API documentation]] - the Guile Scheme API for the Veritas test framework.
+- [[https://jointhefreeworld.org/api-docs/scriba/index.html][Scriba API documentation]] - the Guile Scheme API for the Scriba logging framework.
+- [[https://jointhefreeworld.org/api-docs/heks-linux/index.html][Heks Linux API documentation]] - the Guile Scheme API for the Heks Linux system.
+- [[https://jointhefreeworld.org/api-docs/hygguile/index.html][Hygguile API documentation]] - the Guile Scheme API for the hygguile web UI framework.
+- [[https://jointhefreeworld.org/api-docs/olive-css/index.html][Olive CSS API documentation]] - the Guile Scheme API for the Olive CSS utility-class framework.
+- [[https://jointhefreeworld.org/api-docs/ggg/index.html][GGG API documentation]] - the Guile Scheme API for the GGG (Guile Glyph Generator).
+- [[https://jointhefreeworld.org/api-docs/iter-vitae/index.html][Iter Vitae API documentation]] - the Guile Scheme API for Iter Vitae.
+- [[https://jointhefreeworld.org/api-docs/consceal/index.html][Consceal API documentation]] - the Guile Scheme API for Consceal.
+- [[https://jointhefreeworld.org/api-docs/kracht/index.html][Kracht API documentation]] - the Guile Scheme API for the Kracht library.
+- [[https://jointhefreeworld.org/api-docs/bewaking/index.html][Bewaking API documentation]] - the Guile Scheme API for the Bewaking authorization and authentication library.
+- [[https://jointhefreeworld.org/api-docs/orgwebalchemy/index.html][OrgWebAlchemy API documentation]] - the Guile Scheme API for the OrgWebAlchemy library.
 
 -----

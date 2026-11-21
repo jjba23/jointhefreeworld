@@ -239,7 +239,7 @@ The project's automation is done using Maak itself, check the ~maak.scm~ file.
 
 Also, find the technical Guile Scheme API documentation of Maak here:
 
-https://jointhefreeworld.org/api-docs/maak/API.html
+https://jointhefreeworld.org/api-docs/maak/index.html
 
 You can see the program's help by invoking ggg with the ~--help~ argument or looking at ~resources/help.txt~.
 

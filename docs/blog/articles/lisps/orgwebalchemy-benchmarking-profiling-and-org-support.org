@@ -497,7 +497,7 @@ A library nobody can install is a library nobody uses, so packaging caught up to
 - *Guix.* A self-contained package recipe is in the manual, pinned at version 1.2.1 with its hash, and the project is on its way into Guix itself as ~guile-orgwebalchemy~.
 - *Nix.* A ~flake.nix~ and a ~default.nix~ build the working tree with the same derivation as the nixpkgs package, so a change that breaks one breaks the other for the same reason. They cover x86_64 and aarch64, on GNU/Linux and on Darwin.
 - *Continuous integration.* Pushes to ~trunk~ trigger a Woodpecker pipeline that submits the ~maak-test~ and ~maak-deploy~ tasks to [[https://byggsteg.jointhefreeworld.org][Byggsteg]], my own CI system, itself written in Scheme.
-- *Documentation.* The manual is the library's README, and the API reference is generated from the docstrings in the source with ~guile-documenta~: [[https://jointhefreeworld.org/api-docs/orgwebalchemy/API.html][the OrgWebAlchemy API documentation]].
+- *Documentation.* The manual is the library's README, and the API reference is generated from the docstrings in the source with ~guile-documenta~: [[https://jointhefreeworld.org/api-docs/orgwebalchemy/index.html][the OrgWebAlchemy API documentation]].
 
 * Reproduce the measurements
 
@@ -531,7 +531,7 @@ This library is a small contribution to that. It lets a Scheme program read what
 
 - Source code: https://codeberg.org/jjba23/orgwebalchemy
 - Manual, which is the README: https://codeberg.org/jjba23/orgwebalchemy/src/branch/trunk/README.org
-- API documentation: https://jointhefreeworld.org/api-docs/orgwebalchemy/API.html
+- API documentation: https://jointhefreeworld.org/api-docs/orgwebalchemy/index.html
 - Issue tracker: https://codeberg.org/jjba23/orgwebalchemy/issues
 - The earlier article on the PEG approach: [[https://jointhefreeworld.org/blog/articles/lisps/parsing-expression-grammar-lisp-org-convert-to-html/][Parsing Expression Grammar in Lisp: Converting Org to HTML]]
 - Veritas, the test framework: https://codeberg.org/jjba23/veritas
