@@ -5,7 +5,7 @@
 #+language: en
 #+options: num:nil toc:nil
 
-[[https://jointhefreeworld.org/ggg/dist/emacs-lisp.svg]]  [[https://jointhefreeworld.org/ggg/dist/maak.svg]]  [[https://jointhefreeworld.org/ggg/dist/license-mit.svg]]  [[https://jointhefreeworld.org/ggg/dist/jointhefreeworld-org.svg]]
+[[./badges/emacs-lisp.svg]] [[./badges/maak.svg]] [[./badges/license-mit.svg]] [[./badges/jointhefreeworld-org.svg]]
 
 #+attr_html: :width 160 :alt jointhefreeworld logo
 [[file:logo.svg]]
