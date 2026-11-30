@@ -44,7 +44,7 @@ page gets its own lowercased directory."
 (defconst jfw/og-image-height "630")
 
 (defconst jfw/og-image-alt
-  "jointhefreeworld — free software, engineering writing and the FREE stack, by Josep Bigorra"
+  (format "jointhefreeworld — %s" jfw/brand-line)
   "Alt text describing the default social sharing card.")
 
 (defconst jfw/robots-indexable

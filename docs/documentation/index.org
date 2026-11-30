@@ -14,9 +14,9 @@ You will find two kinds of reference here. *API documentation* is aimed at devel
 
 ** Project documentation
 
-- [[https://codeberg.org/jjba23/byggsteg/src/branch/trunk/README.org][Byggsteg documentation]] - Byggsteg is the CI/CD orchestrator written in Guile Scheme.
-- [[https://codeberg.org/jjba23/lucidplan/src/branch/trunk/README.org][LucidPlan documentation]] - LucidPlan is project management for everyone.
-- [[https://codeberg.org/jjba23/wikimusic/src/branch/trunk/README.org][WikiMusic documentation]] - WikiMusic is the musical knowledge encyclopaedia and content management system (CMS).
+- [[https://github.com/jjba23/byggsteg][Byggsteg documentation]] - Byggsteg is the CI/CD orchestrator written in Guile Scheme.
+- [[https://github.com/jjba23/lucidplan][LucidPlan documentation]] - LucidPlan is project management for everyone.
+- [[https://github.com/jjba23/wikimusic][WikiMusic documentation]] - WikiMusic is the musical knowledge encyclopaedia and content management system (CMS).
 
 -------------
 

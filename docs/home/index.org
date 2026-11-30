@@ -13,7 +13,7 @@ Hi, I'm Joe. Welcome to my node in the free world.
 
 *[[../blog/index.html][Visit my blog 📰]]*, where I write about software and other kinds of engineering, share my thoughts on life, and publish the occasional how-to.
 
-See [[https://codeberg.org/jjba23][all my programs and source code (lots of Lisp and FP) </>]] on Codeberg.
+See [[https://github.com/jjba23][all my programs and source code (lots of Lisp and FP) </>]] on GitHub.
 
 -----
 
@@ -93,11 +93,16 @@ For development convenience in the jointhefreeworld platform, we keep [[../platf
 
 I also maintain a [[/blog/articles/personal/jointhefreeworld-documentation-style-guide/index.html][style guide for documentation]] to help you write better documentation, manuals, tutorials, and READMEs.
 
-💼 For free and open source project management, check the [[https://lucidplan.jointhefreeworld.org][LucidPlan project]], a good alternative to commercial planning tools like Trello or Jira.
+* The umbrella
 
-⚙️ For CI/CD with a Lisp/Scheme flavour, free as in freedom, check the [[https://byggsteg.jointhefreeworld.org][Byggsteg project]]. Let's get you set up with Lispy server infrastructure for continuous integration that is easy and flexible.
+/jointhefreeworld/ is the name over all of it: the applications, the toolchain they are built with, and the writing that argues for them. All of it is free software, most of it is Scheme or Lisp, and the source of nearly all of it is at [[https://github.com/jjba23][github.com/jjba23]].
 
-🎻 If you play an instrument, want to learn music, or share musical knowledge, check the [[https://wikimusic.jointhefreeworld.org][WikiMusic project]], dedicated to sharing musical knowledge and exploring music freely.
+- *Applications* :: [[https://github.com/jjba23/lucidplan][LucidPlan]] is project management without the subscription, [[https://github.com/jjba23/wikimusic][WikiMusic]] is an encyclopaedia of musical knowledge, [[https://github.com/jjba23/iter-vitae][Iter Vitae]] is a CV that is a program, and [[https://github.com/jjba23/lenkesamler][Lenkesamler]] keeps your bookmarks.
+- *Toolchain* :: [[https://github.com/jjba23/maak][Maak]] runs the tasks, [[https://github.com/jjba23/veritas][Veritas]] states the tests, [[https://github.com/jjba23/scriba][Scriba]] writes the logs, [[https://github.com/jjba23/ggg][GGG]] draws the glyphs, and [[https://github.com/jjba23/sift][Sift]] formats the code.
+- *Web and services* :: [[https://github.com/jjba23/hygguile][Hygguile]] is the UI framework, [[https://github.com/jjba23/olive-css][Olive CSS]] the utility classes, [[https://github.com/jjba23/bewaking][Bewaking]] the doors, [[https://github.com/jjba23/symbanta][Symbanta]] the analytics, and [[https://github.com/jjba23/byggsteg][Byggsteg]] the CI.
+- *The desk* :: [[https://github.com/jjba23/heks-linux][Heks Linux]] is the system, [[https://github.com/jjba23/heks-emacs][heks-emacs]] the editor, and [[https://github.com/jjba23/hittir][Hittir]], [[https://github.com/jjba23/lambdock][LambDock]] and [[https://github.com/jjba23/skyla][Skýla]] the things you actually touch.
+
+The full API reference for every library is in the [[/documentation/][docs]].
 
 I also [[https://www.youtube.com/channel/UCdIkk-5jPA2HaAEB5a5X6XA][make videos]] about music, guitar 🎸, Lisp, GNU Guix, Nix, Haskell, and more.
 

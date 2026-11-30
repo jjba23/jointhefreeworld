@@ -1244,6 +1244,56 @@ fills and the address it fetches the index from."
     ;; build reads the one it just wrote.
     (should (string-match-p (regexp-quote (concat jfw/site-url "/search.json")) html))))
 
+;;; ---------------------------------------------------------------------
+;;; Brand
+;;; ---------------------------------------------------------------------
+;; The brand is one name, one line and one mark, and the build is where the
+;; line has to stay true: the title of the front page, the description a
+;; search result shows, the footer on every page and the mark beside the
+;; README. These tests state those four, so a change of words cannot leave
+;; the site saying something else.
+
+(ert-deftest jfw-test/home-page-title-leads-with-the-brand ()
+  "The front page's title is the brand's own, and every other page keeps the
+site's name behind its own."
+  (let ((home (jfw/generate-page "A title" "<p>Hello</p>"
+                                 (jfw-test/info "docs/home/index.org" "2025-04-11")))
+        (inner (jfw/generate-page "A title" "<p>Hello</p>"
+                                  (jfw-test/info "docs/documentation/index.org" "2025-04-11"))))
+    (should (string-match-p (regexp-quote (format "<title>%s</title>" jfw/site-title)) home))
+    (should (string-match-p "<title>A title - jointhefreeworld</title>" inner))
+    ;; The headline a reader meets is still the page's own title.
+    (should (string-match-p "class=\"site-post-title\">A title" home))))
+
+(ert-deftest jfw-test/footer-carries-the-line-the-site-is-about ()
+  "A reader who scrolls to the foot of any page is told what this is."
+  (let ((html (sxml-to-xml (car (jfw/site-footer)))))
+    (should (string-match-p (regexp-quote jfw/brand-line) html))))
+
+(ert-deftest jfw-test/default-description-is-the-brand-line ()
+  "A page that does not describe itself is described by the brand, in a
+sentence short enough for a search result, and the site-wide card agrees."
+  (should (string-match-p (regexp-quote jfw/brand-line) jfw/default-description))
+  (should (<= (length jfw/default-description) 160))
+  (should (string-match-p (regexp-quote jfw/brand-line) jfw/og-image-alt)))
+
+(ert-deftest jfw-test/logo-is-well-formed-and-wears-the-site-palette ()
+  "The mark beside the README is the site's own mark: a well-formed SVG in
+the warm palette the cards and the page already share, not a second brand
+in indigo."
+  (skip-unless (fboundp 'libxml-parse-xml-region))
+  (let ((svg (with-temp-buffer
+               (insert-file-contents (expand-file-name "logo.svg" jfw-test/root))
+               (buffer-string))))
+    (should (string-prefix-p "<?xml" svg))
+    (should (string-match-p "viewBox=\"0 0 64 64\"" svg))
+    (should (string-match-p "#0e0a09" svg))
+    (should (string-match-p "#e8c07a" svg))
+    (should-not (string-match-p "#645fc1" svg))
+    (with-temp-buffer
+      (insert svg)
+      (should (libxml-parse-xml-region (point-min) (point-max))))))
+
 (provide 'jointhefreeworld-site-test)
 
 ;;; jointhefreeworld-site-test.el ends here

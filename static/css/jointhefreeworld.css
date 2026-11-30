@@ -524,6 +524,20 @@ dt {
   color: var(--color-gold);
 }
 
+/* The line under the wordmark: the brand's own sentence, in the body face
+   rather than the monospaced annotation the rest of the footer is set in,
+   because it is a sentence and not a stamp. */
+.footer-tagline {
+  max-width: 34ch;
+  margin: 0 0 0.5em;
+  padding: 0;
+  font-family: var(--font-family-body);
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  line-height: 1.35;
+  color: var(--color-primary);
+}
+
 .footer-links a {
   border-bottom: 0;
 }

@@ -33,6 +33,85 @@ That trade is deliberate here, and its consequences shape the whole design:
 
 This README explains what you need, how the build works, how to write a page, how to work on the stylesheet and the scripts, how the site is deployed, and which traps to avoid. It assumes you can open a terminal, and it explains the conventions as it introduces them.
 
+* The brand
+
+The site is one name, one line and one mark, and each of them has exactly one home in the tree. This section is the contract; the rest of the README is how it is built.
+
+** The name
+
+=jointhefreeworld= is one word, in lower case, including at the start of a sentence. It is a domain name that became a name, so the capitals a spell-checker offers are wrong. The phrase /join the free world/ is the invitation the name is made of, and it may be written as three words when it is doing that job instead; =jointhefreeworld.org= is the address.
+
+/jointhefreeworld/ is the umbrella over the applications, the Scheme and Lisp toolchain they are built with, and the writing around both. Josep Bigorra is the person and =jjba23= is the handle; neither is the brand.
+
+** The line
+
+#+begin_example
+  free software you own, and the writing around it
+#+end_example
+
+It is a label rather than a sentence, so it carries no full stop. It sits under the wordmark in the footer, in the meta description of every page that does not describe itself, in the alt text of the site-wide card, and in the repository's description. The front page's title is the shorter form, =jointhefreeworld — free software you own=; every other page puts its own title first and the site's name behind it.
+
+The longer positioning paragraph, for a place that has room for one:
+
+#+begin_quote
+jointhefreeworld is the umbrella for free software you own and the writing around it: the applications, the toolchain they are built with, and the essays that argue for both. All of it is free software, most of it is Scheme or Lisp, and the source lives at github.com/jjba23.
+#+end_quote
+
+** The acronym
+
+/jointhefreeworld/ is also, when nobody is looking, a non-recursive acronym:
+
+#+begin_quote
+Just One Interesting New Tweak, Hours Evaporate, Fiddling, Recompiling, and Emacs for almost Everything, Workflow is Optimal, Rice Looks Dope.
+#+end_quote
+
+It is a joke about the hobby it describes, and it is deliberately not the positioning: the home page spells it out letter by letter, and the line above is what the site says when it is being serious.
+
+** The mark
+
+The mark is a gold lambda on an espresso tile, with the meridians of a world drawn faint behind it: the world in the name, the Lisp in the build. =logo.svg= is its source of truth at 64 units square, =static/img/favicon.png= is the same drawing rasterised, the header draws it in CSS rather than shipping an image, and a shared card carries it in the corner. The old indigo orb and the magenta favicon are gone, because a mark outside the palette is a second brand.
+
+| Colour    | Value     | Used for                                                    |
+|-----------+-----------+-------------------------------------------------------------|
+| Espresso  | =#0e0a09= | The mark's tile, and the ground of every social card         |
+| Gold      | =#e8c07a= | The lambda, the footer's wordmark, what the page wants read first |
+| Cream     | =#f2e8de= | The ink of a drawn card                                     |
+| Terracotta | =#d4914e= | The accent of a drawn card, and the glow behind it          |
+| Paper     | =#faf3e8= | The page, in the light theme                                 |
+| Night     | =#18181b= | The page, in the dark theme                                  |
+
+The page's own gold is =#b8863b= and its hover =#c96a44=; the drawn artwork uses the brighter pair above because it is ink on espresso rather than ink on paper. Both pairs are warm. Code highlighting is the one place with a wider palette, and syntax is not brand.
+
+** The type
+
+Work Sans sets the prose, Source Serif 4 the serif runs, and JuliaMono everything that is a file name, a command or an annotation. All three are libre and served from the site's own asset host. The drawn artwork — the social cards, the radar — uses DejaVu Sans and DejaVu Mono, because the build measures those fonts' advances so a title wraps the way the rasteriser will draw it.
+
+** The voice
+
+- Sentence case for labels and headings, lower case for the wordmark. Emphasis is a weight or the gold, never an exclamation mark.
+- Explain why and when, never what. Write as somebody who has just done the thing, for a reader about to do it; the site's [[/blog/articles/personal/jointhefreeworld-documentation-style-guide/][documentation style guide]] is the long form of this.
+- Say /free software/, not "free" software. Say /the reader/ when a person is reading, and /users/ only when they are using.
+- One joke per page at most, and it is at the expense of the work rather than the reader.
+- A page may be wrong; then it says so and links to the correction.
+
+** Where the facts live
+
+| Surface                                    | Source of truth                                              |
+|--------------------------------------------+--------------------------------------------------------------|
+| The line, and the front page's title        | =lisp/jfw-core.el= (=jfw/brand-line=, =jfw/site-title=)       |
+| The default meta description and card alt   | =lisp/jfw-core.el=, =lisp/jfw-pages.el=                       |
+| The footer's wordmark and line              | =lisp/jfw-ui.el=                                              |
+| The mark, at 64 units square                | =logo.svg=                                                    |
+| The favicon                                 | =static/img/favicon.png=, rasterised from the mark            |
+| The site-wide social card                   | =static/img/share-default.svg=, rasterised with =maak share-card= |
+| Colour and type                             | The custom properties of =static/css/jointhefreeworld.css=    |
+| The acronym, spelled out                    | =docs/home/index.org=                                         |
+| The umbrella and its projects               | =docs/home/index.org=, and the API list in =docs/documentation/index.org= |
+| This page                                   | =README.org=                                                  |
+
+A change of brand is a change to those files and a =maak test= run: the suite fails if the front page's title, the footer's line or the mark's palette stop agreeing with each other.
+
+
 * What you need
 
 - *GNU Emacs 29.1 or newer.* Older releases lack parts of the publishing API the build relies on.
@@ -471,7 +550,7 @@ One consequence of the build's design is worth knowing before you test a change:
 
 * Day-to-day work with Maak
 
-[[https://codeberg.org/jjba23/maak][Maak]] is a command runner in Guile Scheme: a /Make/ with Lisp inside, pronounced to rhyme with the English word it descends from. Its tasks for this project are declared in =maak.scm=.
+[[https://github.com/jjba23/maak][Maak]] is a command runner in Guile Scheme: a /Make/ with Lisp inside, pronounced to rhyme with the English word it descends from. Its tasks for this project are declared in =maak.scm=.
 
 | Task                  | What it does                                                                 |
 |-----------------------+------------------------------------------------------------------------------+

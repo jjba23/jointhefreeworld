@@ -151,7 +151,10 @@
                                            (link (@ (rel "stylesheet")
                                                     (href ,(concat jfw/site-url "/static/css/jointhefreeworld.css"))))
                                            ,@(when head-extra head-extra)
-                                           (title "__RAW_TITLE_PLACEHOLDER__ - jointhefreeworld")
+                                           ;; The front page leads with the brand and every
+                                           ;; other page with its own name; the placeholder is
+                                           ;; swapped for whichever applies below.
+                                           (title "__SITE_TITLE_PLACEHOLDER__")
                                            ;; The structured data travels through a placeholder because
                                            ;; sxml-to-xml would escape its quotes into oblivion.
                                            (script (@ (type "application/ld+json"))
@@ -213,6 +216,10 @@
                    (jfw/site-footer)))))
 
       ;; Pass the result sequentially through these string-replace calls
+      (string-replace "__SITE_TITLE_PLACEHOLDER__"
+                      (if (equal path "/")
+                          jfw/site-title
+                        (concat (or title "") " - jointhefreeworld")))
       (string-replace "__RAW_TITLE_PLACEHOLDER__" (or title ""))
       (string-replace "__SPECULATION_RULES_PLACEHOLDER__" (or jfw/speculation-rules ""))
       (string-replace "__THEME_INIT_PLACEHOLDER__" (or jfw/theme-init-script ""))

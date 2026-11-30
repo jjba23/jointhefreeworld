@@ -1,6 +1,6 @@
 # Vision
 
-jointhefreeworld is three things at once: a personal homepage, a blog, and the Emacs Lisp program that publishes both. The sources are Org files, the build is a library of `jfw-*` modules hanging off one entry point, and what leaves it is a directory of finished HTML, one RSS feed, a set of generated social cards and an SVG technical radar. The interesting question is not what the site says but what the build could become: a publication tool that derives every index from its own content and can prove it.
+jointhefreeworld is three things at once: a personal homepage, a blog, and the Emacs Lisp program that publishes both. The name is also the umbrella over the sibling projects the site links to — the toolchain, the applications and the desktop they run on — and this document is about the publication half of it. The sources are Org files, the build is a library of `jfw-*` modules hanging off one entry point, and what leaves it is a directory of finished HTML, one RSS feed, a set of generated social cards and an SVG technical radar. The interesting question is not what the site says but what the build could become: a publication tool that derives every index from its own content and can prove it.
 
 ## Where jointhefreeworld is today
 

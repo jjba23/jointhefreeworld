@@ -34,8 +34,23 @@
                          "http://localhost:50011")
   "The absolute URL the generated site will be published under.")
 
+(defconst jfw/brand-line
+  "free software you own, and the writing around it"
+  "What jointhefreeworld is, in the one line the site says everywhere.
+Sentence case and no full stop: it is a label rather than a paragraph, and
+it has to sit under the wordmark in the footer as comfortably as it does in
+a meta description.")
+
+(defconst jfw/site-title
+  "jointhefreeworld — free software you own"
+  "The title of the front page, where the site's name is the subject.
+Every other page puts its own title first and the site's name behind it, so
+a search result reads \"Emacs registers - jointhefreeworld\" rather than a
+row of pages that all begin the same way.")
+
 (defconst jfw/default-description
-  "Free software, engineering writing, and the jointhefreeworld ecosystem, by Josep Bigorra."
+  (format "jointhefreeworld — %s: the FREE stack and the projects built on it, by Josep Bigorra."
+          jfw/brand-line)
   "Fallback meta description used for pages that do not define their own.")
 
 (defun jfw/page-description (description &optional content path)

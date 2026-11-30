@@ -194,12 +194,15 @@ rather than in it."
             (div (@ (class "footer-inner"))
                  (div (@ (class "footer-identity"))
                       (p (@ (class "footer-mark")) "jointhefreeworld")
+                      ;; The one line the site is about, repeated where a
+                      ;; reader who has finished an article looks for it.
+                      (p (@ (class "footer-tagline")) ,jfw/brand-line)
                       (em "Copyright © Josep Bigorra (jjba23 - jjbigorra@gmail.com)")
                       (em "Licensed under the MIT License")
                       (em ,(format "Site build: %s" (jfw/get-commit-hash))))
                  (div (@ (class "footer-links"))
-                      (a (@ (href "https://codeberg.org/jjba23/jointhefreeworld"))
-                         "🔗 source code on Codeberg")
+                      (a (@ (href "https://github.com/jjba23/jointhefreeworld"))
+                         "🔗 source code on GitHub")
                       (a (@ (href ,(string-join (list jfw/site-url "rss.xml") "/")))
                          "🗞️ RSS feed")
                       (a (@ (href "/blog/articles/development/tech-radar/"))
