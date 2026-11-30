@@ -902,9 +902,12 @@ the entry was already there."
 
 ## Notes
 
-~a ~a: the notes are the changelog's, and the tag is on the commit that wrote them.
+~a ~a: ~a
 "
-   (release-indent notes) package-name version))
+   (release-indent notes) package-name version
+   (if changelog-file
+       "the notes are the changelog's, and the tag is on the commit that wrote them."
+       "no tracked file carries the version, so the tag is the version and this release is its record.")))
 
 ;; ---- The gate, the commit, the tag, the push, the release -----------------
 
@@ -915,7 +918,11 @@ the entry was already there."
                    #:verbose? #t)) release-gate))
 
 (define (release-commit! version notes)
-  "Commit the release VERSION, and return what was committed."
+  "Commit the release VERSION, and return what was committed.
+
+A repository whose version lives in the tag has nothing to write into the
+tree, and the release commit is still the record the tag points at, so it is
+allowed to be empty."
   (let ((message (~
                   "chore: Release v~a
 
@@ -924,7 +931,7 @@ that say what the release is.
 
 ~a"
                   version version notes)))
-    (git (list "commit" "--all" "-m" message)
+    (git (list "commit" "--allow-empty" "--all" "-m" message)
          #:verbose? #t) message))
 
 (define (release-tag! version)
