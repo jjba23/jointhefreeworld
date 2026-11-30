@@ -23,7 +23,7 @@ import {
     snippetOf,
     termsOf,
     type IndexedPage,
-} from "../../src/js/search.js";
+} from "../../src/ts/search.js";
 
 const record = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
     url: "/a/",

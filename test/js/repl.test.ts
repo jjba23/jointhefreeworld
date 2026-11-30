@@ -13,7 +13,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { REFERENCE, run } from "../../src/js/repl-core.js";
+import { REFERENCE, run } from "../../src/ts/repl-core.js";
 
 describe("run", () => {
     it("answers an expression with its value", () => {

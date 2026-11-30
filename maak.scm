@@ -40,13 +40,13 @@
 
 ;; ====== The client side ======
 
-;; The sources are TypeScript under src/js; esbuild bundles them into the
+;; The sources are TypeScript under src/ts; esbuild bundles them into the
 ;; published script directory and tsc checks their types.  Both come from the
 ;; pinned devDependencies in package.json, and the first task that needs them
 ;; installs them once into ./node_modules -- the same bargain the build makes
 ;; with its Emacs packages in ./.packages.
 (define js-source-dir
-  "src/js")
+  "src/ts")
 
 (define js-output-dir
   "public/static/js")

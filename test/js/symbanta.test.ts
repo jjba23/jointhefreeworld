@@ -17,7 +17,7 @@ import {
     buildPayload,
     heartbeatInterval,
     type EventEnvironment,
-} from "../../src/js/symbanta.js";
+} from "../../src/ts/symbanta.js";
 
 describe("heartbeatInterval", () => {
     it("uses the tag's value when it is a positive whole number", () => {

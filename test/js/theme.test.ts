@@ -8,7 +8,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { THEME_STORAGE_KEY, isThemeChoice } from "../../src/js/theme.js";
+import { THEME_STORAGE_KEY, isThemeChoice } from "../../src/ts/theme.js";
 
 describe("isThemeChoice", () => {
     it("accepts the three choices the page offers", () => {
