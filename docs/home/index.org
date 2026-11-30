@@ -55,7 +55,7 @@ I release all my personal projects in a way that is free as in freedom, and resp
 #+begin_export html
 <section class="jfw-repl" aria-labelledby="jfw-repl-title">
   <h2 id="jfw-repl-title">⌨️ Try the free world REPL</h2>
-  <p class="jfw-repl-intro">A small <strong>Lisp (Guile Scheme)</strong> that runs right here in your browser: a reader, proper tail calls, closures, vectors and <span data-jfw-repl-count>around a hundred</span> primitives, all in <a href="/static/js/guile-repl.js">one file of plain JavaScript</a> (LLM co-authored btw) and none of it leaves your device. Type an expression and press <kbd>RET</kbd>.</p>
+  <p class="jfw-repl-intro">A small <strong>Lisp (Guile Scheme)</strong> that runs right here in your browser: a reader, proper tail calls, closures, vectors and <span data-jfw-repl-count>around a hundred</span> primitives, all in <a href="/static/js/repl.js">one file of plain TypeScript</a> (LLM co-authored btw) and none of it leaves your device. Type an expression and press <kbd>RET</kbd>.</p>
   <form class="jfw-repl-form" autocomplete="off">
     <label class="jfw-repl-label" for="jfw-repl-input">scheme@(free-world)&gt;</label>
     <input id="jfw-repl-input" class="jfw-repl-input" name="expr" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="(+ 1 2)" aria-describedby="jfw-repl-help"/>

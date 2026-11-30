@@ -92,7 +92,7 @@ stylesheet's own request and the font would be fetched twice."
 
 (defconst jfw/theme-storage-key "jfw-theme"
   "localStorage key shared by the inline theme script and the toggle.
-The toggle in `freeworld.js' reads the same key.")
+The toggle in `site.js' reads the same key.")
 
 (defconst jfw/theme-init-script
   (concat
@@ -127,16 +127,17 @@ standard allows."
           jfw/theme-colors))
 
 (defconst jfw/repl-scripts
-  `(script (@ (src ,(concat jfw/site-url "/static/js/guile-repl.js")) (defer "true")) "")
+  `(script (@ (src "/static/js/repl.js") (type "module")) "")
   "The Guile Scheme REPL, for pages that ask for it with #+SCRIPTS: repl.
-It is a small interpreter in its own right, so only a page with a REPL
-placed on it pays for downloading it.")
+It is a small interpreter in its own right, bundled from src/js/repl.ts, so
+only a page with a REPL placed on it pays for downloading it.")
 
 (defconst jfw/page-script-alist
   `(("repl" . ,jfw/repl-scripts))
   "Maps the names used in #+SCRIPTS: to the script nodes they load.
-Adding a page script means adding one entry here and asking for it from
-the Org file, so no page ever downloads a script it does not use.")
+Adding a page script means a module under src/js, one entry in the build's
+entry points so it is compiled, one entry here, and asking for it from the
+Org file -- so no page ever downloads a script it does not use.")
 
 (defun jfw/page-scripts (info)
   "Return the script nodes requested by the page's #+SCRIPTS: keyword.

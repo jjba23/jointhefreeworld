@@ -116,7 +116,7 @@ A change of brand is a change to those files and a =maak test= run: the suite fa
 
 - *GNU Emacs 29.1 or newer.* Older releases lack parts of the publishing API the build relies on.
 - *Git.* The build reads the repository for two things: the short commit hash printed in the footer, and the date each Org file was last changed, which becomes the page's modification date. Without a repository, the build continues and prints =unknown= instead.
-- *Network access on the first build.* The build installs its Emacs packages into =./.packages=, a directory of its own rather than your =~/.emacs.d/elpa=.
+- *Network access on the first build.* The build installs its Emacs packages into =./.packages=, a directory of its own rather than your =~/.emacs.d/elpa=, and the first client-side task installs the pinned TypeScript and esbuild from =package.json= into =./node_modules=.
 - *GNU Guix and Maak, optionally.* The task runner described below drives development, linting and deployment. You can publish the site with plain Emacs and skip all of it.
 - *Node.js, for stylesheet work only.* The CSS linter is a Node program.
 - *Two extra Guix packages, for one task only.* Regenerating the site-wide social card by hand needs Inkscape and pngquant; nothing else touches them.
@@ -355,7 +355,7 @@ The block draws the radar described by the article it appears in, so the page th
 
 ** The browser Lisp
 
-The home page carries a small Lisp interpreter written in plain JavaScript, =static/js/guile-repl.js=. To place a REPL on a page, set =#+SCRIPTS: repl= and include the markup the script looks for. The REPL section of =docs/home/index.org= is the reference: a section with the class =jfw-repl= containing a form, an input, an output element and the procedure reference.
+The home page carries a small Lisp interpreter: =src/js/repl-core.ts= is the reader, the evaluator and the reference with no browser in it, and =src/js/repl.ts= is the page it is placed on. To place a REPL on a page, set =#+SCRIPTS: repl= and include the markup the script looks for. The REPL section of =docs/home/index.org= is the reference: a section with the class =jfw-repl= containing a form, an input, an output element and the procedure reference.
 
 The interpreter is a real one, with a reader, proper tail calls, closures, vectors and roughly a hundred primitives. Everything it evaluates runs in the browser tab and never reaches the server, which is both a privacy property and the reason a mistake in a session cannot damage anything but that session.
 
@@ -424,7 +424,7 @@ These are not aspirations; the stylesheet and the build enforce them, and a chan
 
 ** The chrome around the page
 
-Five small pieces of furniture sit around the page. Three are part of the HTML the build writes — the rail, the copy buttons and the skip link; the other two are drawn by =freeworld.js= and the stylesheet, and are inert until the script runs, so a reader without JavaScript loses none of the content:
+Five small pieces of furniture sit around the page. Three are part of the HTML the build writes — the rail, the copy buttons and the skip link; the other two are drawn by =site.js= and the stylesheet, and are inert until the script runs, so a reader without JavaScript loses none of the content:
 
 - *The rail.* The page's own =h2= and =h3= headings, as a list to jump by, beside the sheet on a screen wide enough to afford the column. It is written by the build rather than by a script, so it is part of what a reader receives; a heading inside a closed disclosure is left out of it; and what the script adds is the mark that follows the reader down it. The build gives it a column only when it has at least three entries, which is why a short page has no empty gutter.
 - *The reading progress line.* A hairline of gold across the top of the window that fills as the page is read. The stylesheet draws it from a custom property and the script writes that property, measured in the scroll handler rather than in a frame it would have to wait for.
@@ -446,17 +446,57 @@ It runs stylelint with =--fix= over =static/css/*.css=, using the rules in =.sty
 
 There are two breakpoints. Below 600 pixels the bar wraps and scrolls away with the page; above 1100 pixels the sheet and the rail share the width. Everything else is one design that stretches, which is why the sizes are written as =clamp()= and the columns as =minmax()=: prefer a token or a clamp to a third breakpoint, and expect a reader on a laptop to see the same page as a reader on a desktop, only narrower.
 
-* Client-side JavaScript
+* Client-side TypeScript
 
-Three scripts ship with the site. They are plain, dependency-free JavaScript, and each has one job.
+The client side is TypeScript under =src/js/=, checked by =tsc=, bundled by =esbuild=, and tested by Node's own test runner. There is no framework and no runtime dependency: what leaves the build is four files of plain ES modules, and a page downloads the ones it needs.
 
-| Script                       | Loaded                        | What it does                                        |
-|------------------------------+-------------------------------+-----------------------------------------------------|
-| =static/js/freeworld.js=     | Every page                    | The theme chooser, the nav's =more= menu, the site search, the reading progress line, the mark that follows the reader down the rail, the clicks on the copy buttons the build writes, the scroll reveal, and the home page's touches: the typewriter tagline, the interactive acronym, the easter egg |
-| =static/js/symbanta.js=      | Every page                    | First-party analytics: page views, heartbeats and visibility changes |
-| =static/js/guile-repl.js=    | Pages asking =#+SCRIPTS: repl= | The browser Lisp                                      |
+| Module                 | What lives there                                                                 |
+|------------------------+----------------------------------------------------------------------------------|
+| =src/js/site.ts=       | The entry point every page loads: it starts the theme chooser, the =more= menu, the search, the rail mark, the copy buttons, the reveal, the progress line and the easter egg, and asks the page whether it wants the landing page's file. |
+| =src/js/theme.ts=      | The light / dark / follow-the-system chooser, and =isThemeChoice=, the one value it trusts from storage. |
+| =src/js/search.ts=     | The arithmetic of the search — =termsOf=, =scorePage=, =findPages=, =snippetOf=, =highlightSegments=, =resultLabel= — beside the function that moves the results into nodes. |
+| =src/js/nav.ts=        | The =more= disclosure: a click elsewhere, or Escape, puts it away.                 |
+| =src/js/rail.ts=       | The mark that follows the reader down the rail the build wrote.                   |
+| =src/js/copy.ts=       | The click on a code block's copy button, with a fallback for a page that is not a secure context. |
+| =src/js/reveal.ts=     | The scroll reveal, which adds the class that hides a block, so nothing is hidden without it. |
+| =src/js/progress.ts=   | The reading-progress line, written as one custom property from the scroll handler. |
+| =src/js/home.ts=       | The landing page's own touches: the typewriter tagline and the acronym. Fetched only where the markup exists. |
+| =src/js/symbanta.ts=   | First-party analytics: page views, heartbeats and visibility changes.              |
+| =src/js/repl-core.ts=  | The browser Lisp's reader, evaluator and reference, with no browser in it.         |
+| =src/js/repl.ts=       | The REPL page's wiring: the prompt, the history, the examples, the reference panel and =window.jfwGuile=. |
 
-Keep this property in mind when you add behaviour: a page downloads a script only if it asks for it, and a page that asks for nothing downloads only the two site-wide scripts. The search lives in =freeworld.js= because it is on every page, and what it fetches is the index, not another script.
+What a page downloads:
+
+| File           | Where                            | What it is                                        |
+|----------------+----------------------------------+---------------------------------------------------|
+| =site.js=      | Every page                       | The entry point and everything it starts, in one bundle |
+| =home.js=      | Pages with the home markup       | The typewriter and the acronym, fetched by =site.js= with a dynamic import once the page has been asked whether it wants them |
+| =symbanta.js=  | Every page                       | The analytics client                              |
+| =repl.js=      | Pages asking =#+SCRIPTS: repl=   | The browser Lisp                                  |
+| =search.json=  | The first keystroke in the field | The index the search filters (§ [[#site-search][Site search]]) |
+
+The rule is the one the rest of the site keeps: a page downloads a script only if it asks for it. Two files are site-wide because their job is site-wide; the landing page's file is a request the other pages never make, and the REPL's file is fetched only by the page that asked for it. Nothing is preloaded speculatively — the search index is the clearest case, fetched on the first keystroke and not before.
+
+The sources are built by =maak build=, which runs =esbuild= after copying =./static=. The tools come from the pinned =devDependencies= in =package.json=: the first JavaScript task installs them with =npm ci= into =./node_modules=, the same way the first build installs its Emacs packages into =./.packages=. =tsc= checks the types and never emits; =esbuild= does the emitting, and it runs inside the pinned Guix shell, so a machine without Node can still build the site.
+
+Because a module is fetched in CORS mode, a page's scripts are referenced by their path on the page's own host (=/static/js/site.js=) rather than by the absolute URL the rest of the metadata uses. Open the development build at =http://localhost:50011=, the address it was built for: opening it at =127.0.0.1= makes the module fetches cross-origin, and the browser refuses them.
+
+#+begin_src sh
+  maak lint-js    # tsc --noEmit over src/js and test/js
+  maak test-js    # bundle the tests with esbuild, run them with node --test
+  maak build-js   # emit public/static/js without rebuilding the site
+#+end_src
+
+** Adding a page script
+
+A script that only some pages need is an entry point of its own: a file under =src/js/=, a name in =jfw/page-script-alist= in =lisp/jfw-core.el=, and a name in =js-entry-points= in =maak.scm=. A page asks for it with =#+SCRIPTS: name=, and the build reports a name it does not know rather than silently doing nothing. A script that every page needs goes into =site.ts= instead, and a script that only one kind of page needs can be a dynamic import like =home.js=.
+
+** Testing the client side
+
+The tests are =test/js/*.test.ts=, run by =node:test= and =node:assert=, and they are why the search and the interpreter are split the way they are: =search.ts= exports the ranking and the quoting as functions over plain values, and =repl-core.ts= has no browser in it, so a test can state what a query scores, what a quote looks like and what =(+ 1 2)= answers without a page.
+
+The browser-only half — the DOM, the keyboard, the clipboard — is checked in a browser, which is what =maak build-and-serve= is for. The tests are bundled with =esbuild= before they run, so Node needs to understand neither TypeScript nor the import graph: =maak test-js= writes them to =./.js-tests= and points =node --test= at them. =maak test= runs them after the Emacs suite, so a deploy is gated on both.
+
 
 ** Analytics and privacy
 
@@ -533,7 +573,8 @@ Everything is written below =./public=, which is generated and ignored by Git. N
     blog/ documentation/ platform/ portfolio/   one directory per project
     code-of-conduct/ ai-policy/ the two site-wide policies
     og/                         one social card per blog article, beside the SVG it came from
-    static/                     copied from ./static
+    search.json                 the search index, written from ./docs
+    static/                     copied from ./static, with js/ compiled by esbuild rather than copied
 #+end_example
 
 ** Local preview
@@ -546,7 +587,7 @@ To build and serve the result on the local port, run:
 
 The server is darkhttpd, serving =./public= on port 50011. The task first kills anything already listening on that port, so a stale server from an earlier session cannot shadow your build.
 
-One consequence of the build's design is worth knowing before you test a change: because the development server reads straight from =./public= and the site's absolute URLs point at =http://localhost:50011=, every link, card and canonical URL in a development build addresses your own machine.
+One consequence of the build's design is worth knowing before you test a change: because the development server reads straight from =./public= and the site's absolute URLs point at =http://localhost:50011=, every link, card and canonical URL in a development build addresses your own machine. Open it at =localhost=, not at =127.0.0.1=: a module script is fetched in CORS mode, and the same origin is the only one it will accept.
 
 * Day-to-day work with Maak
 
@@ -561,9 +602,12 @@ One consequence of the build's design is worth knowing before you test a change:
 | =maak build-and-serve= | Builds, then serves                                                           |
 | =maak fmt=            | Formats the Scheme and Emacs Lisp sources                                      |
 | =maak lint-css=       | Runs stylelint with fixes over the stylesheet                                  |
+| =maak lint-js=        | Type-checks the TypeScript sources and their tests with =tsc=                  |
 | =maak lint-elisp=     | Loads the build script in batch mode, to catch a load-time error early         |
 | =maak lint=           | Runs both linters                                                              |
-| =maak test=           | Runs the ERT test suite for the build script                                   |
+| =maak test=           | Runs the ERT suite for the build script, then the client-side unit tests        |
+| =maak test-js=        | Bundles and runs the client-side unit tests only                                |
+| =maak build-js=       | Bundles the TypeScript into =public/static/js= without rebuilding the site       |
 | =maak check=          | Runs every linter, then the tests                                              |
 | =maak share-card=     | Regenerates the site-wide social card from its SVG                             |
 | =maak deploy=         | Builds for production and copies the result to the deployment directory        |
@@ -594,8 +638,11 @@ The suite needs no site build and writes nothing outside a temporary directory; 
 | Structured data | That an article is a BlogPosting with its dates and section, that any other page is a WebPage, and that a title cannot close the script element |
 | Tech radar      | That the article leads with the four rings in order, that each ring names layers from the known set, and that DeepSeek is trialled as a tool |
 | Template        | That a generated page carries the document head, the chrome, the footer and the content, and that no placeholder survives |
+| Client side     | That the page's scripts are ES modules asked for by the page's own address, that the search ranks a title above a keyword above the prose and quotes around the hit, that the analytics interval refuses a bad value, and that the whole interpreter still answers |
 
 Because the tests read the real content as well, they also catch a repository problem that has nothing to do with code: an article with no title, or with a date the build cannot read, fails the suite rather than the build log.
+
+The client side has its own suite, =test/js/*.test.ts=, which =maak test= runs after this one; the [[#client-side-typescript][TypeScript section]] explains what it covers and why the modules are split the way they are. Neither suite replaces looking at the site: they prove the pages and the functions say the right things, and =maak build-and-serve= is still how you check that they look right.
 
 Nothing here replaces looking at the site. The tests prove that the pages say the right things; =maak build-and-serve= is still how you check that they look right.
 
@@ -607,15 +654,18 @@ Nothing here replaces looking at the site. The tests prove that the pages say th
     blog/                   the blog index, the article categories and their indexes,
                             whose listings the build writes from the articles
     documentation/          the documentation landing page
-    search.json                 the search index, written from ./docs
     platform/               platform notes, such as the reserved ports
     policies/               the code of conduct and the AI policy
     portfolio/              the portfolio page
-  static/                   everything copied verbatim into the output
+  src/js/                   the client-side TypeScript sources, as ES modules
+  static/                   what is copied verbatim into the output
     css/jointhefreeworld.css  the only stylesheet
-    js/                     the three scripts described above
     img/                    favicon, and the site-wide social card with its SVG source
     robots.txt sitemap.xml  crawler files
+  test/js/                  the client-side unit tests, run by node:test
+  package.json              the pinned client-side devDependencies, and nothing else
+  package-lock.json         the exact versions npm ci installs
+  tsconfig.json             the TypeScript settings, strict and noEmit
   jointhefreeworld-site.el  the build: export backend, layout, metadata, feed, entry point
   test/                     the ERT suite for the build, run by `maak test'
   maak.scm                  the task runner
@@ -649,6 +699,8 @@ The body and heading family is Work Sans, the code family is JuliaMono and the s
 ** A page asked for a script and nothing happened
 
 Script names are matched exactly, and an unknown name is reported in the build log as =#+SCRIPTS: unknown script=. Read the log rather than the page: a typo is silent in the browser by design, so that a page never depends on a script that was not loaded.
+
+A script that is there and still does nothing is usually a module the browser refused. Modules are fetched in CORS mode, so the page must be opened at the host it was built for: =http://localhost:50011=, not =http://127.0.0.1:50011=. The browser console says so, with the origin it refused.
 
 ** Analytics stopped reporting
 

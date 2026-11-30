@@ -22,6 +22,12 @@ jobs:
     name: 🧱 Byggsteg
     uses: jjba23/byggsteg-github/.github/workflows/byggsteg.yml@trunk
     with:
-      tasks: maak-test maak-deploy
+      # The suite gates the type check, and the type check gates the deploy:
+      # `maak-test` runs the Emacs suite and the client-side unit tests, and
+      # `maak-lint-js` is tsc over the client side, which is where a mistake
+      # that no test caught still shows.  The stylesheet's linter is left out
+      # on purpose: it is not part of the pinned environment, and it rewrites
+      # files, which a deploy step should never do.
+      tasks: maak-test maak-lint-js maak-deploy
       timeout-minutes: 60
     secrets: inherit

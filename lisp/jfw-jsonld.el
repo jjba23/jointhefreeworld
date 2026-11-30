@@ -26,7 +26,7 @@ reads back as the same character once parsed."
     (replace-regexp-in-string "<" "\\u003c" json t t)))
 
 (cl-defun jfw/json-ld (&key title description url path index-p image
-                          published modified keywords section)
+                            published modified keywords section)
   "Return a JSON-LD document describing the page, as a JSON string.
 The graph names the site and its author on every page, then describes
 the page itself — a BlogPosting with its dates for an article, a plain
@@ -38,7 +38,8 @@ WebPage anywhere else — and closes with a breadcrumb trail."
                    ("alternateName" . "jjba23")
                    ("email" . "mailto:jjbigorra@gmail.com")
                    ("url" . ,site)
-                   ("sameAs" . ("https://codeberg.org/jjba23"
+                   ("sameAs" . ("https://github.com/jjba23"
+                                "https://codeberg.org/jjba23"
                                 "https://www.linkedin.com/in/josepjba/"
                                 "https://www.youtube.com/channel/UCdIkk-5jPA2HaAEB5a5X6XA"))))
          (website `(("@type" . "WebSite")

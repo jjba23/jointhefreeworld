@@ -4,9 +4,38 @@
 ;; Copyright © Josep Bigorra <jjbigorra@gmail.com>
 
 (define-module (maak)
+  #:export (agents build
+                   build-and-serve
+                   build-js
+                   check
+                   default
+                   deploy
+                   dev
+                   fetch-skill
+                   fmt
+                   hot-reload
+                   hr
+                   kill-server
+                   lint
+                   lint-css
+                   lint-elisp
+                   lint-js
+                   serve
+                   share-card
+                   slurp
+                   test
+                   test-js
+                   version
+                   version-check
+                   sync-version
+                   release)
   #:declarative? #t
   #:use-module (maak maak)
-  #:use-module ((ice-9 rdelim) #:select (read-line)))
+  ;; A release finds a version by a pattern rather than by a
+  ;; line number.
+  #:use-module (ice-9 regex)
+  #:use-module ((ice-9 rdelim)
+                #:select (read-line)))
 
 ;; ====== Maak constants ======
 
@@ -28,7 +57,73 @@
           (save-buffer)))
 
 (define hot-reload-file-types
-  '(org el scm css))
+  '(org el scm css ts))
+
+;; ====== The client side ======
+
+;; The sources are TypeScript under src/js; esbuild bundles them into the
+;; published script directory and tsc checks their types.  Both come from the
+;; pinned devDependencies in package.json, and the first task that needs them
+;; installs them once into ./node_modules -- the same bargain the build makes
+;; with its Emacs packages in ./.packages.
+(define js-source-dir
+  "src/js")
+
+(define js-output-dir
+  "public/static/js")
+
+;; One entry point per script a page can ask for; site.ts also pulls home.js in
+;; as a chunk, on the pages whose markup wants it.
+(define js-entry-points
+  '("site" "home" "symbanta" "repl"))
+
+(define js-test-files
+  '("search" "theme" "symbanta" "repl"))
+
+(define (js-run args)
+  "Run ARGS with the pinned Node, which is where the js tools get a runtime.
+
+The build already goes through `guix time-machine' for Emacs; the client side
+goes through it for the same reason, so a machine without Node can still build
+the site and a CI run builds it with the Node the channels name."
+  (time-machine-manifest-shell args
+                               #:verbose? #t))
+
+(define (js-tool name)
+  "Return the path to the pinned NAME, installing the tools on first use."
+  (unless (file-exists? (string-append "node_modules/.bin/" name))
+    (js-run (list "npm" "ci" "--no-audit" "--no-fund")))
+  (string-append "node_modules/.bin/" name))
+
+(define (build-js)
+  "Bundle the TypeScript sources into the published script directory."
+  (remkdir-p js-output-dir)
+  (js-run (append (list (js-tool "esbuild"))
+                  (map (lambda (entry)
+                         (~ "~a/~a.ts" js-source-dir entry)) js-entry-points)
+                  (list "--bundle"
+                        "--format=esm"
+                        "--splitting"
+                        "--target=es2022"
+                        (~ "--outdir=~a" js-output-dir)
+                        "--log-level=warning"))))
+
+(define (lint-js)
+  "Type-check the TypeScript sources and their tests."
+  (js-run (list (js-tool "tsc") "-p" "tsconfig.json")))
+
+(define (test-js)
+  "Bundle the TypeScript tests and run them on Node's own test runner."
+  (remkdir-p ".js-tests")
+  (js-run (append (list (js-tool "esbuild"))
+                  (map (lambda (test)
+                         (~ "test/js/~a.test.ts" test)) js-test-files)
+                  (list "--bundle" "--platform=node" "--format=esm"
+                        "--outdir=.js-tests" "--log-level=warning")))
+  (js-run (cons "node"
+                (cons "--test"
+                      (map (lambda (test)
+                             (~ ".js-tests/~a.test.js" test)) js-test-files)))))
 
 ;; ====== Maak tasks ======
 
@@ -38,38 +133,73 @@
   (remkdir-p "./public")
   ;; CI goes through `#:env' rather than as a `CI=... ' prefix: `env' sets it
   ;; for the pinned shell itself, which is what makes it reach emacs inside it.
-  (time-machine-manifest-shell
-   (list "emacs" "-Q" "--batch" "-l" "./jointhefreeworld-site.el"
-         "--funcall" "jfw/publish")
-   #:env (list (~ "CI=~a" (if ci? "true" "false")))
-   #:verbose? #t)
+  (time-machine-manifest-shell (list "emacs"
+                                     "-Q"
+                                     "--batch"
+                                     "-l"
+                                     "./jointhefreeworld-site.el"
+                                     "--funcall"
+                                     "jfw/publish")
+                               #:env (list (~ "CI=~a"
+                                              (if ci? "true" "false")))
+                               #:verbose? #t)
   (cp "./static" "./public/static")
   (cp "./static/robots.txt" "./public/robots.txt")
-  (cp "./static/sitemap.xml" "./public/sitemap.xml"))
+  (cp "./static/sitemap.xml" "./public/sitemap.xml")
+  ;; The scripts are the one part of ./static that is compiled rather than
+  ;; copied, so they are written after the copy and beside the rest.
+  (build-js))
 
 (define (fmt)
   "Format project source code files."
-  (run (list "find" "." "-maxdepth" "8" "-name" "*.scm" "-type" "f"
-             "-exec" "guix" "style" "-f" "{}" ";")
+  (run (list "find"
+             "."
+             "-maxdepth"
+             "8"
+             "-name"
+             "*.scm"
+             "-type"
+             "f"
+             "-exec"
+             "guix"
+             "style"
+             "-f"
+             "{}"
+             ";")
        #:verbose? #t)
   ;; The elisp pass works on absolute paths, which is what `find ~+' used to
   ;; ask the shell for; the indenting form reaches emacs as one word.
-  (run (list "find" (getcwd) "-maxdepth" "8" "-name" "*.el" "-type" "f"
-             "-exec" "emacs" "-Q" "--batch" "{}"
-             "--eval" (~ "~s" emacs-lisp-indent-cmd) ";")
+  (run (list "find"
+             (getcwd)
+             "-maxdepth"
+             "8"
+             "-name"
+             "*.el"
+             "-type"
+             "f"
+             "-exec"
+             "emacs"
+             "-Q"
+             "--batch"
+             "{}"
+             "--eval"
+             (~ "~s" emacs-lisp-indent-cmd)
+             ";")
        #:verbose? #t))
 
 (define (kill-server)
   "Kill any running HTTP server in the same port."
   ;; Nothing listens on a fresh machine, so a `fuser' that finds nothing is
   ;; not a failure of the task.
-  (run (list "fuser" "-k" (~ "~a/tcp" http-port))
+  (run (list "fuser" "-k"
+             (~ "~a/tcp" http-port))
        #:allow-failure? #t))
 
 (define (serve)
   "Run HTTP server serving the rendered production result of running."
   (kill-server)
-  (run (list "darkhttpd" "./public" "--port" (~ "~a" http-port))))
+  (run (list "darkhttpd" "./public" "--port"
+             (~ "~a" http-port))))
 
 (define (build-and-serve)
   (build #:ci? #f)
@@ -79,14 +209,18 @@
   "Hot-reloading developer's setup."
   (time-machine-manifest-shell (list "watchexec"
                                      "--clear"
-                                     "--exts" (string-join
-                                               (map symbol->string
-                                                    hot-reload-file-types)
-                                               ",")
+                                     "--exts"
+                                     (string-join (map symbol->string
+                                                       hot-reload-file-types)
+                                                  ",")
                                      "--on-busy-update=restart"
-                                     "--shell" "bash"
-                                     "--watch" "."
-                                     "--" "maak" "build-and-serve")))
+                                     "--shell"
+                                     "bash"
+                                     "--watch"
+                                     "."
+                                     "--"
+                                     "maak"
+                                     "build-and-serve")))
 
 (define (hr)
   "Alias to hot-reloading."
@@ -102,27 +236,30 @@
 
 (define (lint-css)
   "Lint and fix the CSS sources."
-  (run (list "stylelint" "--fix" "strict" "--config" ".stylelintrc.yml"
+  (run (list "stylelint"
+             "--fix"
+             "strict"
+             "--config"
+             ".stylelintrc.yml"
              "static/css/*.css")
        #:expand? #t))
 
 (define (lint-elisp)
   "Load the build script in batch mode to catch load-time errors."
-  (time-machine-manifest-shell (list "emacs"
-                                "-Q"
-                                "--batch"
-                                "-l"
-                                "./jointhefreeworld-site.el"
-                                "--eval"
-                                "(message \"jointhefreeworld-site.el loaded successfully\")")))
+  ;; Loading the entry point is the check; an `--eval (message ...)' would be
+  ;; handed to `sh' unquoted, because Maak runs a command as one string, and
+  ;; the parenthesis would end the command there.
+  (time-machine-manifest-shell (list "emacs" "-Q" "--batch" "-l"
+                                     "./jointhefreeworld-site.el")))
 
 (define (lint)
   "Run every project linter."
   (lint-css)
-  (lint-elisp))
+  (lint-elisp)
+  (lint-js))
 
 (define (test)
-  "Run the ERT test suite for the build script."
+  "Run the ERT test suite for the build script, then the JS unit tests."
   ;; The tests load jointhefreeworld-site.el itself rather than a copy of its
   ;; rules, so a run also proves that the script still loads.  They run in
   ;; the same pinned environment as the build, which is what makes a failure
@@ -133,7 +270,10 @@
                                      "-l"
                                      "./test/jointhefreeworld-site-test.el"
                                      "-f"
-                                     "ert-run-tests-batch-and-exit")))
+                                     "ert-run-tests-batch-and-exit"))
+  ;; The client-side tests come after them and are just as much a part of
+  ;; what a change has to keep true.
+  (test-js))
 
 (define (check)
   "Run every check the project has: the linters, then the tests."
@@ -146,12 +286,20 @@
   ;; fetch, so the two are kept in step by regenerating rather than editing.
   ;; Both tools come from Guix: `guix shell inkscape pngquant -- maak
   ;; share-card`.
-  (run (list "inkscape" "--export-type=png"
-             "--export-width=1200" "--export-height=630"
+  (run (list "inkscape"
+             "--export-type=png"
+             "--export-width=1200"
+             "--export-height=630"
              "--export-filename=/tmp/jfw-share-default.png"
              "static/img/share-default.svg"))
-  (run (list "pngquant" "--quality=70-95" "--speed" "1" "--strip" "--force"
-             "--output" "static/img/share-default.png"
+  (run (list "pngquant"
+             "--quality=70-95"
+             "--speed"
+             "1"
+             "--strip"
+             "--force"
+             "--output"
+             "static/img/share-default.png"
              "/tmp/jfw-share-default.png")))
 
 (define (deploy)
@@ -165,7 +313,13 @@
   ;; the directory goes the same way as the pages: a card for a deleted
   ;; article must not survive its article.
   (delete-file-recursively (~ "~a/og" deploy-dir))
-  (cp "public/*" (~ "~a/" deploy-dir) #:expand? #t))
+  ;; The scripts are compiled now, and a bundle keeps its name from one
+  ;; release to the next only while it is the same bundle; a file from an
+  ;; older build is a file nothing points at.
+  (delete-file-recursively (~ "~a/static/js" deploy-dir))
+  (cp "public/*"
+      (~ "~a/" deploy-dir)
+      #:expand? #t))
 
 ;; ====== Agent skills ======
 
@@ -188,16 +342,10 @@
 ;; licence.  A skill arrives whole: trimming it means scanning for headings, and
 ;; such a scan cannot tell a heading from a `##' line inside a code fence.
 (define agent-skills
-  (list (list "ponytail"
-              "DietrichGebert/ponytail"
-              ponytail-commit
-              "skills/ponytail/SKILL.md"
-              "MIT")
-        (list "test-driven-development"
-              "obra/superpowers"
-              tdd-commit
-              "skills/test-driven-development/SKILL.md"
-              "MIT")))
+  (list (list "ponytail" "DietrichGebert/ponytail" ponytail-commit
+              "skills/ponytail/SKILL.md" "MIT")
+        (list "test-driven-development" "obra/superpowers" tdd-commit
+              "skills/test-driven-development/SKILL.md" "MIT")))
 
 (define agent-skills-dir
   "reports/agent-skills")
@@ -344,8 +492,9 @@ over general advice, and the narrowest rule here wins over the broadest.
   "Return the whole of @var{path} as a string."
   (call-with-input-file path
     (lambda (port)
-      (let loop ((lines '())
-                 (line (read-line port)))
+      (let loop
+        ((lines '())
+         (line (read-line port)))
         (if (eof-object? line)
             (string-concatenate-reverse lines)
             (loop (cons (string-append line "\n") lines)
@@ -356,10 +505,16 @@ over general advice, and the narrowest rule here wins over the broadest.
 
   Returns the skill's text."
   (let ((target (~ "~a/~a.md" agent-skills-dir name))
-        (url (~ "https://raw.githubusercontent.com/~a/~a/~a"
-                repository commit path)))
-    (run (list "curl" "--fail" "--silent" "--show-error" "--location"
-               "--output" target url)
+        (url (~ "https://raw.githubusercontent.com/~a/~a/~a" repository commit
+                path)))
+    (run (list "curl"
+               "--fail"
+               "--silent"
+               "--show-error"
+               "--location"
+               "--output"
+               target
+               url)
          #:verbose? #t)
     (slurp target)))
 
@@ -386,9 +541,535 @@ over general advice, and the narrowest rule here wins over the broadest.
                             (list-ref skill 2)
                             (list-ref skill 3)
                             (list-ref skill 4))
-                    (display (list-ref skill 5) port))
-                  skills)
+                    (display (list-ref skill 5) port)) skills)
         (for-each (lambda (practice)
                     (newline port)
-                    (display practice port))
-                  agent-practices)))))
+                    (display practice port)) agent-practices)))))
+
+;; ====== Releases ======
+;;
+;; One ritual, the same in every repository that keeps this block:
+;;
+;;   maak version        the version this checkout would be released as
+;;   maak version-check  do the files that name the version name the same one?
+;;   maak sync-version   write the version source's version into its copies
+;;   maak release [X.Y.Z] [NOTES]
+;;                       the whole ritual: the copies, the notes, the gate, the
+;;                       commit, the tag, the push, and the release on the forge
+;;
+;; The version is written by hand once, in the version source.  Every other
+;; place that cannot read it carries a copy, found by a regular expression
+;; rather than by a line number, and only the captured span is ever rewritten,
+;; so each file keeps its own wording, quoting and alignment.  A pattern that
+;; stops matching is reported instead of silently checking nothing.
+;;
+;; The tasks are `version', `version-check', `sync-version' and `release'; the
+;; procedures they are made of are hidden from the listings.
+
+;; ---- What this repository calls things ------------------------------------
+
+(define package-name
+  "jointhefreeworld")
+
+;; The file the version is written by hand in, and the pattern that finds it
+;; there -- the first group is the version.  #f when the repository keeps no
+;; version of its own; then the newest tag is the version and `maak release
+;; X.Y.Z' is how it moves.
+(define version-source
+  #f)
+(define version-source-pattern
+  "")
+
+;; Every other file that carries the version, and the pattern that finds it
+;; there.  The first group of each pattern is the version.
+(define version-copies
+  '())
+
+;; The file the release notes are kept in, the level its release headings are
+;; written at, and the heading its notes sit under.  #f when the repository
+;; keeps no notes of its own.
+(define changelog-file
+  #f)
+(define changelog-level
+  "*")
+
+;; The Debian changelog and the distribution recipe whose %changelog is a list
+;; of releases.  #f where the repository has neither.
+(define debian-changelog-file
+  #f)
+(define spec-file
+  #f)
+
+;; What has to pass before the release commit is made, as tasks of this file.
+(define release-gate
+  '("test"))
+
+;; #t when the tag workflow publishes the release itself, with the artefacts
+;; that repository ships; #f when `maak release' opens it on the forge.
+(define release-by-workflow?
+  #f)
+
+;; Files whose *name* carries the version -- a badge that shows it, a formula
+;; that is matched by it -- are listed here as the directory they live in and
+;; the prefix their name carries, and `sync-version' renames them: rewriting the
+;; references without renaming the file would leave a link to nothing.
+(define version-paths
+  '())
+
+;; ---- Reading and writing the version --------------------------------------
+
+(define (release-text file)
+  "Return the whole of FILE, or #f when the checkout does not keep it."
+  (and file
+       (file-exists? file)
+       (read-file file)))
+
+(define (release-match pattern text)
+  "Return the version PATTERN finds in TEXT, or #f."
+  (let ((found (and text
+                    (string-match pattern text))))
+    (and found
+         (match:substring found 1))))
+
+(define (release-rewrite pattern text version)
+  "Return TEXT with the span PATTERN captures replaced by VERSION."
+  (regexp-substitute/global #f
+                            pattern
+                            text
+                            'pre
+                            (lambda (match )
+                              (regexp-substitute/global #f
+                               "[0-9]+\\.[0-9]+\\.[0-9]+"
+                               (match:substring match 0)
+                               'pre
+                               version
+                               'post))
+                            'post))
+
+(define (release-version)
+  "Return the version this checkout would be released as.
+
+The version source answers, and a repository that keeps none is released as
+the newest tag says."
+  (or (release-match version-source-pattern
+                     (release-text version-source))
+      (let ((tag (git-describe-tag)))
+        (if (and tag
+                 (not (string=? tag "")))
+            (let ((bare (if (string-prefix? "v" tag)
+                            (substring tag 1) tag)))
+              (if (release-match "([0-9]+\\.[0-9]+\\.[0-9]+)" bare)
+                  (release-match "([0-9]+\\.[0-9]+\\.[0-9]+)" bare)
+                  (task-error "release: the newest tag (~a) names no version"
+                              #:args (list tag)
+                              #:hint
+                              "Name the version source, or tag a version.")))
+            (task-error "release: this checkout names no version"
+                        #:hint "Write one in the version source, or tag one.")))))
+
+(define (release-disagreements version)
+  "Return the copies that do not say VERSION, as (FILE . WHAT IT SAYS)."
+  (let loop
+    ((sites version-copies)
+     (found '()))
+    (if (null? sites)
+        (reverse found)
+        (let* ((site (car sites))
+               (file (car site))
+               (text (release-text file))
+               (said (release-match (cdr site) text)))
+          (cond
+            ((not text)
+             (loop (cdr sites)
+                   (cons (cons file "is not in the working tree") found)))
+            ((not said)
+             (loop (cdr sites)
+                   (cons (cons file "has no version this task can find") found)))
+            ((string=? said version)
+             (loop (cdr sites) found))
+            (else (loop (cdr sites)
+                        (cons (cons file said) found))))))))
+
+(define (release-rename-in dir prefix names version)
+  "Rename the NAMES under DIR that carry PREFIX and another version."
+  (let loop
+    ((names names)
+     (renamed '()))
+    (if (null? names) renamed
+        (let* ((name (car names))
+               (wanted (~ "^~a([0-9]+\\.[0-9]+\\.[0-9]+)"
+                          (regexp-quote prefix)))
+               (found (string-match wanted name)))
+          (if (and found
+                   (not (string=? (match:substring found 1) version)))
+              (let* ((start (match:start found 1))
+                     (end (match:end found 1))
+                     (target (~ "~a~a~a"
+                                (substring name 0 start) version
+                                (substring name end))))
+                (mv (~ "~a/~a" dir name)
+                    (~ "~a/~a" dir target))
+                (loop (cdr names)
+                      (cons (cons (~ "~a/~a" dir name)
+                                  (~ "~a/~a" dir target)) renamed)))
+              (loop (cdr names) renamed))))))
+
+(define (release-rename! version)
+  "Rename every file whose name carries another version, and return the pairs.
+
+A missing directory is not an error: a project that keeps no badge keeps no
+directory either, and a checkout is allowed to be a source tarball."
+  (let loop
+    ((places version-paths)
+     (renamed '()))
+    (if (null? places)
+        (reverse renamed)
+        (let* ((place (car places))
+               (dir (car place))
+               (prefix (cdr place))
+               (names (if (file-exists? dir)
+                          (string-split (string-trim-both (capture (~
+                                                                    "ls -1 ~a"
+                                                                    dir)))
+                                        #\newline)
+                          '())))
+          (loop (cdr places)
+                (append (reverse (release-rename-in dir prefix names version))
+                        renamed))))))
+
+(define (release-stale-names version)
+  "Return the files whose name carries a version other than VERSION."
+  (let loop
+    ((places version-paths)
+     (stale '()))
+    (if (null? places)
+        (reverse stale)
+        (let* ((place (car places))
+               (dir (car place))
+               (prefix (cdr place))
+               (names (if (file-exists? dir)
+                          (string-split (string-trim-both (capture (~
+                                                                    "ls -1 ~a"
+                                                                    dir)))
+                                        #\newline)
+                          '())))
+          (loop (cdr places)
+                (append (reverse (release-stale-in dir prefix names version))
+                        stale))))))
+
+(define (release-stale-in dir prefix names version)
+  "Return the NAMES under DIR whose PREFIX is followed by another version."
+  (let loop
+    ((names names)
+     (stale '()))
+    (if (null? names) stale
+        (let* ((name (car names))
+               (wanted (~ "^~a([0-9]+\\.[0-9]+\\.[0-9]+)"
+                          (regexp-quote prefix)))
+               (found (string-match wanted name)))
+          (if (and found
+                   (not (string=? (match:substring found 1) version)))
+              (loop (cdr names)
+                    (cons (~ "~a/~a" dir name) stale))
+              (loop (cdr names) stale))))))
+
+(define (release-sync! version)
+  "Write VERSION into every copy, and return the files that changed."
+  (let loop
+    ((sites version-copies)
+     (changed '()))
+    (if (null? sites)
+        (reverse changed)
+        (let* ((site (car sites))
+               (file (car site))
+               (text (release-text file)))
+          (if (not text)
+              (loop (cdr sites) changed)
+              (let ((rewritten (release-rewrite (cdr site) text version)))
+                (if (string=? text rewritten)
+                    (loop (cdr sites) changed)
+                    (begin
+                      (write-file file rewritten)
+                      (loop (cdr sites)
+                            (cons file changed))))))))))
+
+;; ---- The words a release carries ------------------------------------------
+
+(define (release-indent text)
+  "Return TEXT as the body of an Org bullet, its later lines indented."
+  (let ((lines (string-split (string-trim-both text) #\newline)))
+    (string-join (cons (car lines)
+                       (map (lambda (line)
+                              (~ "  ~a" line))
+                            (cdr lines))) "\n")))
+
+(define (release-day)
+  (string-trim-both (capture "date +%Y-%m-%d")))
+
+(define (release-stamp)
+  (string-trim-both (capture "date -R")))
+
+(define (release-maintainer)
+  "Return the name and address a changelog entry is signed with."
+  (~ "~a <~a>"
+     (string-trim-both (git-output (list "config" "user.name")))
+     (string-trim-both (git-output (list "config" "user.email")))))
+
+(define (release-changelog! version notes)
+  "Write the entry for VERSION into the changelog, at the top of the releases.
+
+Returns the file when it changed, and #f when the repository keeps no notes or
+the entry was already there."
+  (let* ((text (release-text changelog-file))
+         (heading (~ "~a ~a" changelog-level version)))
+    (if (not text) #f
+        (if (string-contains text heading) #f
+            (let* ((notes-level (~ "~a*" changelog-level))
+                   (first (string-match (string-append "^"
+                                         (regexp-quote changelog-level)
+                                         " (v?[0-9]+\\.[0-9]+\\.[0-9]+)") text))
+                   (entry (~ "~a ~a (~a)\n\n~a Changed\n\n- ~a\n\n"
+                             changelog-level
+                             version
+                             (release-day)
+                             notes-level
+                             (release-indent notes)))
+                   (head (if first
+                             (substring text 0
+                                        (match:start first)) text))
+                   (tail (if first
+                             (substring text
+                                        (match:start first)) "")))
+              (write-file changelog-file
+                          (~ "~a~a~a" head entry tail)) changelog-file)))))
+
+(define (release-debian! version notes)
+  "Write the Debian changelog entry for VERSION, signed and dated today."
+  (let ((text (release-text debian-changelog-file)))
+    (and text
+         (let* ((package
+                  (or (release-match "^(\\S+) \\(" text) package-name))
+                (entry (~ "~a (~a-1) unstable; urgency=medium
+
+  * ~a
+
+ -- ~a  ~a
+
+"
+                          package
+                          version
+                          (release-indent notes)
+                          (release-maintainer)
+                          (release-stamp))))
+           (write-file debian-changelog-file
+                       (~ "~a~a" entry text)) debian-changelog-file))))
+
+(define (release-spec! version notes)
+  "Write the %changelog entry for VERSION into the distribution recipe."
+  (let ((text (release-text spec-file))
+        ;; The recipe's dates are read in the C locale whatever the machine
+        ;; says, so `rpm -q --changelog' reads the same everywhere.
+        (stamp (string-trim-both (capture "LC_ALL=C date +'%a %b %d %Y'"))))
+    (and text
+         (string-contains text "%changelog")
+         (let* ((at (+ (string-contains text "%changelog")
+                       (string-length "%changelog")))
+                (entry (~ "\n* ~a ~a - ~a\n- ~a" stamp
+                          (release-maintainer) version
+                          (release-indent notes))))
+           (write-file spec-file
+                       (~ "~a~a~a"
+                          (substring text 0 at) entry
+                          (substring text at))) spec-file))))
+
+(define (release-notes-text version notes)
+  "Return the release notes for VERSION, read from a file when NOTES names one."
+  (let ((notes (and notes
+                    (string-trim-both notes))))
+    (cond
+      ((not notes)
+       "A version bump; nothing else changed.")
+      ((file-exists? notes)
+       (string-trim-both (read-file notes)))
+      (else notes))))
+
+(define (release-body version notes)
+  "Return the body the release is published with."
+  (~
+   "## Changed
+
+- ~a
+
+## Notes
+
+~a ~a: the notes are the changelog's, and the tag is on the commit that wrote them.
+"
+   (release-indent notes) package-name version))
+
+;; ---- The gate, the commit, the tag, the push, the release -----------------
+
+(define (release-gate!)
+  "Run every task the release has to pass, in the order they are named."
+  (for-each (lambda (task)
+              (run (list "maak" task)
+                   #:verbose? #t)) release-gate))
+
+(define (release-commit! version notes)
+  "Commit the release VERSION, and return what was committed."
+  (let ((message (~
+                  "chore: Release v~a
+
+Write ~a into the files that carry the version, and the notes
+that say what the release is.
+
+~a"
+                  version version notes)))
+    (git (list "commit" "--all" "-m" message)
+         #:verbose? #t) message))
+
+(define (release-tag! version)
+  "Tag the release commit, and return the tag."
+  (let ((tag (~ "v~a" version)))
+    (if (member tag
+                (git-tags))
+        (task-error "release: ~a is already a tag; bump the version first"
+                    #:args (list tag)
+                    #:hint "Write the next version into the version source.")
+        (begin
+          (git-tag tag
+                   #:message (~ "~a ~a" package-name version)) tag))))
+
+(define (release-publish! version notes)
+  "Push the release, and open it on the forge unless the tag workflow does."
+  (let* ((tag (~ "v~a" version))
+         (branch (string-trim-both (git-output (list "rev-parse"
+                                                     "--abbrev-ref" "HEAD")))))
+    (git (list "push" "origin" branch)
+         #:verbose? #t)
+    (git (list "push" "origin" tag)
+         #:verbose? #t)
+    (if release-by-workflow?
+        (log-info "Tagged ~a; the tag workflow publishes the release." tag)
+        (begin
+          (run (list "gh"
+                     "release"
+                     "create"
+                     tag
+                     "--title"
+                     (~ "~a ~a" package-name version)
+                     "--notes"
+                     (release-body version notes))
+               #:verbose? #t)
+          (log-info "Released ~a ~a." package-name version)))))
+
+;; ---- The tasks ------------------------------------------------------------
+
+(define (version)
+  "Print the version this checkout would be released as."
+  (log-info "~a ~a" package-name
+            (release-version)))
+
+(define (version-check)
+  "Check that every file that names the version names the same one.
+
+This is the reading half of `sync-version', and what a pipeline runs: a copy
+that drifted is a release that would ship two answers to what it is."
+  (let* ((version (release-version))
+         (wrong (append (release-disagreements version)
+                        (map (lambda (file)
+                               (cons file "is named for another version"))
+                             (release-stale-names version)))))
+    (if (null? wrong)
+        (log-info "Every file that names the version says ~a~a." version
+                  (if (null? version-copies) ""
+                      (~ " (~a file~a)"
+                         (length version-copies)
+                         (if (= 1
+                                (length version-copies)) "" "s"))))
+        (begin
+          (for-each (lambda (each)
+                      (log-error "~a says ~a"
+                                 (car each)
+                                 (cdr each))) wrong)
+          (task-error "version-check: ~a file(s) disagree with ~a"
+                      #:args (list (length wrong) version)
+                      #:hint "Run `maak sync-version' to write the copies.")))))
+
+(define (sync-version)
+  "Write the version source's version into every file that carries a copy."
+  (let* ((version (release-version))
+         (changed (release-sync! version))
+         (renamed (release-rename! version)))
+    (when (null? changed)
+      (log-info "Every copy already says ~a." version))
+    (for-each (lambda (file)
+                (log-info "Wrote ~a into ~a." version file)) changed)
+    (for-each (lambda (pair)
+                (log-info "Renamed ~a to ~a."
+                          (car pair)
+                          (cdr pair))) renamed)))
+
+(define* (release #:optional version notes)
+  "Cut a release: the copies, the notes, the gate, the commit, the tag, the push.
+
+With VERSION, the version moves to it first -- written into the version source
+-- and without one the version already written is released.  NOTES is what the
+release says about itself: a sentence, or the name of a file that holds it.
+They go into the changelog, the Debian changelog, the distribution recipe, and
+the release on the forge.
+
+The worktree has to be clean before this runs, so that the release commit is
+the release and not everything a reader had in progress.  A version whose tag
+already exists is refused rather than retagged, and a release whose gate fails
+is not committed at all."
+  (when (git-dirty?)
+    (task-error "release: the worktree is not clean"
+                #:hint
+                "Commit or stash what is in progress, then run it again."))
+  (let* ((version (if version
+                      (begin
+                        (unless (release-match "^([0-9]+\\.[0-9]+\\.[0-9]+)$"
+                                               version)
+                          (task-error
+                           "release: ~a does not look like a version"
+                           #:args (list version)
+                           #:hint "Name one as X.Y.Z."))
+                        (when version-source
+                          (let ((text (release-text version-source)))
+                            (unless text
+                              (task-error "release: no ~a in the working tree"
+                               #:args (list version-source)))
+                            (write-file version-source
+                                        (release-rewrite
+                                         version-source-pattern text version))))
+                        version)
+                      (release-version)))
+         (tag (~ "v~a" version))
+         (notes (release-notes-text version notes)))
+    (when (member tag
+                  (git-tags))
+      (task-error "release: ~a is already a tag; bump the version first"
+                  #:args (list tag)
+                  #:hint "Run `maak release X.Y.Z' with the next version."))
+    (log-info "Releasing ~a ~a." package-name version)
+    (release-sync! version)
+    (release-rename! version)
+    (release-changelog! version notes)
+    (release-debian! version notes)
+    (release-spec! version notes)
+    (let ((wrong (release-disagreements version)))
+      (unless (null? wrong)
+        (for-each (lambda (each)
+                    (log-error "~a says ~a"
+                               (car each)
+                               (cdr each))) wrong)
+        (task-error "release: the copies do not agree on ~a"
+                    #:args (list version))))
+    (release-gate!)
+    (release-commit! version notes)
+    (release-tag! version)
+    (release-publish! version notes)))
+
+;; The procedures above are what the tasks are made of, not tasks of their own:
+;; the module's export list names the four tasks a project runs, and maak reads
+;; the task list from it.

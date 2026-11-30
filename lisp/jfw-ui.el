@@ -122,7 +122,7 @@ visitor who cannot see the panel still knows what it did."
   (list
    `(div (@ (class "site-search")
             (data-jfw-search "true")
-            (data-jfw-index ,(concat jfw/site-url "/" jfw/search-index-name)))
+            (data-jfw-index ,(concat "/" jfw/search-index-name)))
          (form (@ (class "site-search-form") (role "search"))
                (input (@ (class "site-search-input")
                          (type "search")

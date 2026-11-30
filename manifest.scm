@@ -14,6 +14,7 @@
              (gnu packages pkg-config)
              (gnu packages linux)
              (gnu packages compression)
+             (gnu packages node)
              (gnu packages rust-apps)
              (gnu packages texinfo)
              (gnu packages autotools)
@@ -28,6 +29,15 @@
 ;; from the SVG the export writes, and font-dejavu is what it draws the
 ;; text with: cards are generated inside this environment, so both fonts
 ;; and rasteriser have to be declared here rather than hoped for.
-(packages->manifest (list texinfo darkhttpd watchexec emacs-no-x
-                          librsvg font-dejavu))
+;;
+;; Node runs the client-side toolchain: esbuild and tsc are the pinned
+;; devDependencies of package.json, and this is the runtime that executes
+;; them, so `maak test' and `maak build' need no Node of their own.
+(packages->manifest (list texinfo
+                          darkhttpd
+                          watchexec
+                          emacs-no-x
+                          librsvg
+                          font-dejavu
+                          node))
 

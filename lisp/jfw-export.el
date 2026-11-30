@@ -113,21 +113,21 @@
                                            (meta (@ (property "og:image:alt") (content ,share-alt)))
                                            ,@(when (equal og-type "article")
                                                (append
-						(when iso-date
+                                                (when iso-date
                                                   `((meta (@ (property "article:published_time")
                                                              (content ,iso-date)))))
-						(when modified
+                                                (when modified
                                                   `((meta (@ (property "article:modified_time")
                                                              (content ,modified)))))
-						`((meta (@ (property "article:author")
+                                                `((meta (@ (property "article:author")
                                                            (content "Josep Bigorra"))))
-						(when section
+                                                (when section
                                                   `((meta (@ (property "article:section")
                                                              (content ,section)))))
-						(mapcar (lambda (tag)
+                                                (mapcar (lambda (tag)
                                                           `(meta (@ (property "article:tag")
                                                                     (content ,tag))))
-							keywords)))
+                                                        keywords)))
                                            (meta (@ (name "twitter:card") (content "summary_large_image")))
                                            (meta (@ (name "twitter:title") (content ,plain-title)))
                                            (meta (@ (name "twitter:description") (content ,description-text)))
@@ -145,9 +145,11 @@
                                                     (href "/rss.xml")))
                                            (script (@(type "speculationrules"))
                                                    "__SPECULATION_RULES_PLACEHOLDER__")              ;; Analytics is non-blocking: it loads in parallel with the page
-                                           ;; and runs once the document has been parsed.
-                                           (script (@ (src ,(concat jfw/site-url "/static/js/symbanta.js")) (defer "true")) "")
-                                           (script (@ (src ,(concat jfw/site-url "/static/js/freeworld.js")) (defer "true")) "")
+                                           ;; and runs once the document has been parsed. The scripts
+                                           ;; are ES modules, so the browser defers them by itself and
+                                           ;; the site's own bundle is the one named for the site.
+                                           (script (@ (src "/static/js/symbanta.js") (type "module")) "")
+                                           (script (@ (src "/static/js/site.js") (type "module")) "")
                                            (link (@ (rel "stylesheet")
                                                     (href ,(concat jfw/site-url "/static/css/jointhefreeworld.css"))))
                                            ,@(when head-extra head-extra)
@@ -169,7 +171,7 @@
                ;; The two pieces of chrome the reader meets first. The skip
                ;; link is a real link, so it works with scripting off, and it
                ;; is the first thing Tab reaches. The progress line is drawn
-               ;; from a custom property that freeworld.js writes, so with
+               ;; from a custom property that site.js writes, so with
                ;; scripting off it simply never grows.
                (a (@ (class "jfw-skip-link") (href "#content")) "skip to the content")
                ;; The empty string is the element's content, and it is what

@@ -626,6 +626,28 @@ an open disclosure is."
 ;; The chrome is written with s-expressions, and a mistake there is a blank
 ;; page rather than a compiler error, so the template is exercised here.
 
+(ert-deftest jfw-test/every-page-script-is-a-module ()
+  "The page's scripts are ES modules, and they are asked for by the page's
+own address rather than by the site's absolute one.
+
+The browser defers a module and runs it after the document is parsed, which
+is what every sprinkle here wants; and a module is fetched in CORS mode, so a
+script tag naming a different host than the page is served from is a script
+that never runs. A page still downloads only what it needs: the two site-wide
+scripts and whatever #+SCRIPTS: asked for."
+  (let* ((info (jfw-test/info "docs/home/index.org" "2025-04-11"))
+         (html (jfw/generate-page "A title" "<p>Hello</p>" info)))
+    (dolist (script '("site.js" "symbanta.js"))
+      (should (string-match-p
+               (regexp-quote (format "<script src=\"/static/js/%s\" type=\"module\">" script))
+               html))
+      (should-not (string-match-p
+                   (regexp-quote (format "src=\"%s/static/js/%s\"" jfw/site-url script))
+                   html))))
+  (let ((repl (sxml-to-xml (car (jfw/page-scripts (list :scripts "repl"))))))
+    (should (string-match-p "src=\"/static/js/repl.js\"" repl))
+    (should (string-match-p "type=\"module\"" repl))))
+
 (ert-deftest jfw-test/generate-page-writes-the-chrome ()
   "A generated page carries the document head, the chrome and the footer."
   (let* ((info (jfw-test/info "docs/home/index.org" "2025-04-11"))
@@ -1240,9 +1262,9 @@ fills and the address it fetches the index from."
     ;; The results panel is closed until there is something to put in it.
     (should (string-match-p "data-jfw-search-results=\"true\"" html))
     (should (string-match-p "hidden" html))
-    ;; The index is fetched from the site's own address, so a development
-    ;; build reads the one it just wrote.
-    (should (string-match-p (regexp-quote (concat jfw/site-url "/search.json")) html))))
+    ;; The index is fetched from the page's own address: a development build
+    ;; and a deployed one read the file they were built beside.
+    (should (string-match-p "data-jfw-index=\"/search.json\"" html))))
 
 ;;; ---------------------------------------------------------------------
 ;;; Brand
