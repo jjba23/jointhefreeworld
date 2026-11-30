@@ -14,6 +14,7 @@
 (require 'cl-lib)
 (require 'subr-x)
 (require 'jfw-core)
+(require 'jfw-search)
 
 
 
@@ -109,16 +110,49 @@ which is what keeps the bar to a single line."
                     (span (@ (class "theme-toggle-icon") (aria-hidden "true")) ,icon)
                     (span (@ (class "theme-toggle-label")) ,label))))))
 
+(defun jfw/search-box ()
+  "Return the site search as sxml.
+The field searches the index the build wrote out of ./docs, so a search
+costs the server one static file and never a walk of a directory.  It is
+hidden by the stylesheet until the inline script has marked the document as
+JS-capable, because a field with no script behind it is a control that does
+nothing.  The results are ordinary links in an ordinary list: Tab reaches
+them, a screen reader reads them, and the count is announced politely so a
+visitor who cannot see the panel still knows what it did."
+  (list
+   `(div (@ (class "site-search")
+            (data-jfw-search "true")
+            (data-jfw-index ,(concat jfw/site-url "/" jfw/search-index-name)))
+         (form (@ (class "site-search-form") (role "search"))
+               (input (@ (class "site-search-input")
+                         (type "search")
+                         (name "q")
+                         (placeholder "search the site")
+                         (autocomplete "off")
+                         (aria-label "Search every page of jointhefreeworld")
+                         (data-jfw-search-input "true"))))
+         (div (@ (class "site-search-results")
+                 (id "jfw-search-results")
+                 (role "region")
+                 (aria-label "Search results")
+                 (data-jfw-search-results "true")
+                 (hidden "hidden"))
+              (p (@ (class "site-search-status")
+                    (aria-live "polite")
+                    (data-jfw-search-status "true"))
+                 "")
+              (ul (@ (class "site-search-list") (data-jfw-search-list "true")))))))
+
 (defun jfw/site-header (&optional current)
   "Return the shared site header as sxml.
 CURRENT is the site-relative path of the page being published; the nav
 entry the visitor is standing on is the one told `aria-current'.
 
-One bar, three parts: where you are, where you can go, and how the site
-looks. The wordmark is a link home rather than a decoration, the five
-places a reader goes next stay on the bar, and the four they go once wait
-behind a disclosure that opens with a real click because it is a real
-`details' element."
+One bar, four parts: where you are, where you can go, what you are
+looking for, and how the site looks. The wordmark is a link home rather
+than a decoration, the five places a reader goes next stay on the bar, the
+rest wait behind a disclosure that opens with a real click because it is a
+real `details' element, and the search field sits beside the places."
   (let* ((groups (jfw/nav-groups))
          (primary (car groups))
          (secondary (cdr groups))
@@ -134,6 +168,11 @@ behind a disclosure that opens with a real click because it is a real
                       (span (@ (class "site-mark-name")) "jointhefreeworld"))
                    (nav (@ (class "nav nav-primary") (aria-label "Site"))
                         ,@(jfw/nav-items nav-current primary))
+                   ;; The search field sits with the places rather than
+                   ;; behind them: finding a page is the other way a reader
+                   ;; navigates, and one field is cheaper than a page of
+                   ;; links.
+                   ,@(jfw/search-box)
                    ,@(when secondary
                        `((details (@ (class "nav-more") (data-jfw-nav-more "true"))
                                   (summary (@ (class "nav-more-summary")) "more")

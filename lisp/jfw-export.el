@@ -25,6 +25,7 @@
 (require 'jfw-cards)
 (require 'jfw-jsonld)
 (require 'jfw-radar)
+(require 'jfw-search)
 
 
 
@@ -520,11 +521,14 @@ keeps a stable, human-readable URL.  It is intentionally named with a
 (defun jfw/publish ()
   "Publish the entire site, then rebuild the RSS feed.
 The RSS step is reported but not fatal, so a single feed problem never
-leaves the published HTML half-written."
+leaves the published HTML half-written.  The search index is written from
+./docs rather than from what was just published, so it describes the
+content the site has, not the pages this run happened to rewrite."
   (interactive)
   (org-publish-all t)
   (jfw/report-listings)
   (jfw/report-og-cards)
+  (jfw/write-search-index)
   (condition-case err
       ;; Temporarily force Emacs to use the standard English/POSIX locale
       ;; so webfeeder generates RFC-compliant pubDates (e.g., "Sat", "May")

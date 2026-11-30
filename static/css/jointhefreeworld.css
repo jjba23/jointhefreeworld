@@ -844,6 +844,146 @@ blockquote {
 
 .flex { display: flex; }
 .flex-wrap { flex-wrap: wrap; }
+/* The search field, and the panel a search's results arrive in. It stays
+   hidden until the inline script has marked the document as JS-capable: the
+   search filters an index it has to fetch, so without scripting the field
+   could only ever fail. */
+.site-search {
+  position: relative;
+  display: none;
+  flex: 0 1 12rem;
+  min-width: 7rem;
+  margin: 0;
+}
+
+:root[data-js="on"] .site-search {
+  display: block;
+}
+
+.site-search-form {
+  display: flex;
+  margin: 0;
+}
+
+.site-search-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.3em 0.7em;
+  font-family: var(--font-family-body);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--color-text-emphasis);
+  background-color: var(--color-background-medium);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-pill);
+  box-shadow: var(--glass-edge);
+  appearance: none;
+  transition: border-color var(--duration-1) var(--ease-glide),
+    background-color var(--duration-1) var(--ease-glide);
+}
+
+.site-search-input::placeholder {
+  color: var(--color-syntax-comment);
+}
+
+.site-search-input:hover {
+  border-color: var(--color-hover);
+}
+
+.site-search-input:focus-visible {
+  outline: 2px solid var(--color-hover);
+  outline-offset: 1px;
+  border-color: var(--color-gold);
+}
+
+/* The results hang below the field the way the `more' panel hangs below its
+   summary: the same glass, so the bar has one shape for what opens. */
+.site-search-results {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 60;
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: min(70vh, 30rem);
+  overflow-y: auto;
+  padding: var(--spacing-sm);
+  background-color: var(--color-surface-strong);
+  border: 1px solid var(--glass-hairline);
+  border-radius: var(--border-radius-base);
+  box-shadow: var(--box-shadow), var(--glass-edge);
+  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(var(--blur-saturate));
+  backdrop-filter: blur(var(--blur-md)) saturate(var(--blur-saturate));
+}
+
+.site-search-status {
+  margin: 0 0 var(--spacing-xs);
+  padding: 0 0.6em;
+  font-family: var(--font-family-code);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-syntax-comment);
+}
+
+.site-search-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-search-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  padding: 0.45em 0.6em;
+  text-decoration: none;
+  border-bottom: 0;
+  border-radius: var(--border-radius-sm);
+  transition: background-color var(--duration-1) var(--ease-glide);
+}
+
+.site-search-result:hover,
+.site-search-result:focus-visible {
+  background-color: var(--color-background-medium);
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+.site-search-result:focus-visible {
+  outline: 2px solid var(--color-hover);
+  outline-offset: -2px;
+}
+
+.site-search-result-title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-emphasis);
+}
+
+.site-search-result-meta {
+  font-family: var(--font-family-code);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.site-search-result-text {
+  font-size: var(--text-xs);
+  color: var(--color-primary);
+}
+
+/* The words the reader typed are lit rather than coloured over: a result
+   still has to read as a sentence. */
+.site-search mark {
+  color: var(--color-gold);
+  background: transparent;
+  font-weight: var(--font-weight-bold);
+}
+
 .flex-row { flex-direction: row; }
 .flex-col { flex-direction: column; }
 .items-center { align-items: center; }
@@ -1098,6 +1238,19 @@ blockquote {
   .toolbelt > .nav-primary .nav-link {
     padding: 0.3em 0.45em;
     font-size: var(--text-2xs);
+  }
+
+  /* A phone has no width for a field beside the places, so the search takes
+     a row of its own at the foot of the bar: the wordmark, the menu and the
+     theme chooser, then the places, then the field. */
+  .toolbelt > .site-search {
+    order: 4;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .site-search-results {
+    width: calc(100vw - 2rem);
   }
 
   .nav-more-panel {

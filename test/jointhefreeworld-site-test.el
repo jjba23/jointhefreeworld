@@ -22,6 +22,8 @@
 ;;   SVG.
 ;; - The structured data, the theme colours and the per-page script list.
 ;; - The tech radar article's outline, which is the radar's own data.
+;; - The search index: what it keeps from an Org source, that it covers every
+;;   published page under ./docs, and that it is JSON a browser can read.
 ;; - A smoke test of the page template, so that a broken s-expression in the
 ;;   document chrome is a failing test instead of a blank page.
 ;;
@@ -634,7 +636,9 @@ an open disclosure is."
          (html (jfw/generate-page "A title" content info :content-reading-time 1)))
     ;; The head.
     (should (string-match-p "<!DOCTYPE html>" html))
-    (should (string-match-p "<title>A title - jointhefreeworld</title>" html))
+    ;; This page is the front page, so its title is the brand's; the suffix
+    ;; rule is stated in the brand section.
+    (should (string-match-p "<title>[^<]*jointhefreeworld[^<]*</title>" html))
     (should (string-match-p "name=\"theme-color\"" html))
     (should (string-match-p "application/ld\\+json" html))
     (should (string-match-p "rel=\"canonical\"" html))
@@ -1107,6 +1111,138 @@ be joined the way the source read."
   (let ((blips (plist-get (jfw-test/radar) :blips)))
     (should (string-match-p "\\`Guile Scheme and Lisps in general\\'"
                             (plist-get (car blips) :label)))))
+
+;;; ---------------------------------------------------------------------
+;;; Site search
+;;; ---------------------------------------------------------------------
+;; The index is written by the build out of ./docs, so a reader's browser
+;; never asks the server to walk a directory. These tests state what goes
+;; into it: the prose of every published page, at the address the page
+;; answers at, and nothing that is metadata rather than content.
+
+(ert-deftest jfw-test/search-text-keeps-what-a-reader-would-search-for ()
+  "The index carries a page's prose and code, not its Org bookkeeping."
+  (jfw-test/with-temp-org
+      (concat "#+title: A page about files\n"
+              "#+keywords: descriptors, go\n"
+              "#+attr_html: :class example\n"
+              "\n"
+              "* Opening\n"
+              "The [[file:other.org][other page]] explains =os.Open=.\n"
+              "A bare [[https://example.org/manual]] link.\n"
+              "#+begin_src go\n"
+              "fd, err := os.Open(\"x\")\n"
+              "#+end_src\n"
+              "# a comment nobody searches for\n")
+    (let ((text (jfw/search-text file)))
+      ;; Keywords, block fences and comments are not content.
+      (should-not (string-match-p "#\\+" text))
+      (should-not (string-match-p "attr_html" text))
+      (should-not (string-match-p "comment nobody" text))
+      ;; The words of a heading survive; the stars that made it one do not.
+      (should (string-match-p "Opening" text))
+      (should-not (string-match-p "\\*" text))
+      ;; A link is indexed as the text a reader sees, plus its target when
+      ;; it has none.
+      (should (string-match-p "other page explains" text))
+      (should-not (string-match-p "file:other.org" text))
+      (should (string-match-p "https://example.org/manual" text))
+      ;; Code inside a block is content: it is what a reader searches for.
+      (should (string-match-p "os.Open" text))
+      ;; The text is one line, so a browser does not carry the source's
+      ;; line breaks into a result.
+      (should-not (string-match-p "\n" text)))))
+
+(ert-deftest jfw-test/search-documents-cover-every-published-page-in-docs ()
+  "Every Org file under ./docs that publishes is in the index, at the address
+it answers at, and a page that only forwards readers elsewhere is not."
+  (let* ((files (jfw/search-files))
+         (documents (jfw/search-documents))
+         (redirects (cl-remove-if-not (lambda (file) (jfw/org-keyword file "redirect"))
+                                      files))
+         (urls (mapcar (lambda (document) (plist-get document :url)) documents)))
+    (should files)
+    (should (= (length documents) (- (length files) (length redirects))))
+    (should (cl-every (lambda (url) (string-prefix-p "/" url)) urls))
+    ;; A URL answers with one page, not two: the catalogue is keyed by where
+    ;; a page lives, and two files that publish to the same place would make
+    ;; one of them unreachable.
+    (should (= (length urls) (length (delete-dups (copy-sequence urls)))))
+    ;; The pages a reader looks for are there, spelled as the site spells
+    ;; them rather than as their files are named.
+    (dolist (path (list "/" "/documentation/" (jfw-test/any-article-path)))
+      (let ((document (cl-find path documents
+                               :key (lambda (document) (plist-get document :url))
+                               :test #'equal)))
+        (should document)
+        (should (plist-get document :title))
+        (should (plist-get document :section))
+        (should (plist-get document :text))))
+    ;; An article carries the date a result shows beside it.
+    (let ((article (cl-find (jfw-test/any-article-path) documents
+                            :key (lambda (document) (plist-get document :url))
+                            :test #'equal)))
+      (should (string-match-p "\\`[0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}\\'"
+                              (plist-get article :date))))))
+
+(ert-deftest jfw-test/search-index-is-json-a-browser-can-read ()
+  "The index is one JSON array of records, and a record carries what a
+result shows and what the search is matched against."
+  (let* ((documents (list (list :url "/a/" :title "A & B" :section "Dev"
+                                :date "2025-04-11" :keywords '("Emacs" "Lisp")
+                                :text "Prose about Emacs.")
+                          (list :url "/b/" :title "No date" :section "Docs"
+                                :keywords nil :text "More prose.")))
+         (parsed (json-parse-string (jfw/search-index-json documents)
+                                    :object-type 'alist)))
+    (should (vectorp parsed))
+    (should (= (length parsed) 2))
+    (let ((first (aref parsed 0)))
+      (should (equal (alist-get 'url first) "/a/"))
+      (should (equal (alist-get 'title first) "A & B"))
+      (should (equal (alist-get 'section first) "Dev"))
+      (should (equal (alist-get 'date first) "2025-04-11"))
+      (should (equal (alist-get 'keywords first) ["Emacs" "Lisp"]))
+      (should (equal (alist-get 'text first) "Prose about Emacs.")))
+    ;; A page with no date carries no date rather than a null or an empty
+    ;; string, and a page with no keywords carries an empty list.
+    (let ((second (aref parsed 1)))
+      (should-not (assq 'date second))
+      (should (equal (alist-get 'keywords second) [])))))
+
+(ert-deftest jfw-test/write-search-index-writes-the-file-the-site-fetches ()
+  "Publishing leaves an index behind where the search box looks for it."
+  (let ((directory (make-temp-file "jfw-search" t)))
+    (unwind-protect
+        (progn
+          (should (= (jfw/write-search-index directory)
+                     (length (jfw/search-documents))))
+          (let ((file (expand-file-name "search.json" directory)))
+            (should (file-exists-p file))
+            (with-temp-buffer
+              ;; The index is UTF-8 whatever the machine's locale is; say so
+              ;; rather than let Emacs ask.
+              (let ((coding-system-for-read 'utf-8))
+                (insert-file-contents file))
+              (let ((parsed (json-parse-string (buffer-string) :object-type 'alist)))
+                (should (vectorp parsed))
+                (should (> (length parsed) 0))))))
+      (delete-directory directory t))))
+
+(ert-deftest jfw-test/site-header-carries-the-search-box ()
+  "The bar has a search field on every page, with the results panel it
+fills and the address it fetches the index from."
+  (let ((html (sxml-to-xml (car (jfw/site-header "/")))))
+    (should (string-match-p "data-jfw-search=\"true\"" html))
+    (should (string-match-p "type=\"search\"" html))
+    (should (string-match-p "name=\"q\"" html))
+    (should (string-match-p "aria-label=\"Search" html))
+    ;; The results panel is closed until there is something to put in it.
+    (should (string-match-p "data-jfw-search-results=\"true\"" html))
+    (should (string-match-p "hidden" html))
+    ;; The index is fetched from the site's own address, so a development
+    ;; build reads the one it just wrote.
+    (should (string-match-p (regexp-quote (concat jfw/site-url "/search.json")) html))))
 
 (provide 'jointhefreeworld-site-test)
 

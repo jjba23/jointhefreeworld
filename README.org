@@ -47,12 +47,13 @@ The Emacs packages the build installs are =use-package=, =esxml= for building HT
 
 * How the build works
 
-Publishing the site happens in four stages, in this order:
+Publishing the site happens in five stages, in this order:
 
 1. *Export.* =org-publish-all= walks the projects in =org-publish-project-alist= and exports every Org file below =./docs= to HTML below =./public=, drawing each blog article's social card while that article is in front of it, writing the blog's index pages out of the articles they list, and drawing the tech radar from the article that describes it. The export is forced, so every page is written again rather than skipped as unchanged.
 2. *Wrap.* Each exported page passes through a template that adds the document head, the shared header and footer, the metadata and the structured data.
 3. *Feed.* The blog articles are collected into =./public/rss.xml=.
-4. *Copy.* The contents of =./static= are copied beside the generated pages, together with =robots.txt= and =sitemap.xml=.
+4. *Index.* The Org files below =./docs= are read back into =./public/search.json=, the one file the site's search box fetches. Only the sources are read: neither the build's own files nor the server's directory are indexed, and nothing is searched at request time.
+5. *Copy.* The contents of =./static= are copied beside the generated pages, together with =robots.txt= and =sitemap.xml=.
 
 The export stage is worth understanding first, because it decides where every URL lives.
 
@@ -66,6 +67,7 @@ The build is split by subject rather than written as one long file, so that a ch
 | =lisp/jfw-pages.el=         | The URL layout, the text and date helpers, the rail, and the publish projects.    |
 | =lisp/jfw-ui.el=            | The header, the footer and the theme chooser.                                     |
 | =lisp/jfw-blog.el=          | Article metadata, the listings, the archive, the keyword index, related reading and the radar's special block. |
+| =lisp/jfw-search.el=        | The search index: the words each page contributes, and where the file is written. |
 | =lisp/jfw-radar.el=         | Reading the radar article and drawing it as SVG, at build time.                   |
 | =lisp/jfw-cards.el=         | The social cards, drawn from the title the page already carries.                   |
 | =lisp/jfw-jsonld.el=        | The structured data block.                                                       |
@@ -119,7 +121,7 @@ The mapping is not a mirror of the source tree, and that is intentional. A reade
 Whatever the content, the wrapper adds the same furniture. Knowing what is automatic keeps you from repeating it in the Org file:
 
 - The document head: character set, viewport, author, the meta description, robots directives, the canonical URL, the complete Open Graph and Twitter card, preloads for the fonts used on first paint, favicon, the RSS link, the speculation rules, and the JSON-LD block. The metadata section later in this manual describes each of them.
-- The bar at the top: the wordmark, the five places on it, the four behind =more=, and the theme chooser.
+- The bar at the top: the wordmark, the five places on it, the four behind =more=, the search field, and the theme chooser.
 - The hero: a monospaced line naming the part of the site the page belongs to, the page title as a first-level heading, and beneath it the date the page was written and an estimated reading time of at least one minute at a reading speed of 130 words per minute. The reading estimate and the date are left off the landing and index pages, where they would mean nothing.
 - The content itself, in a sheet of glass, with a rail beside it on a wide screen that the script fills with the page's own headings.
 - The site footer: copyright, licence, the short commit hash of the build, and links to the source code, the feed, the tech radar, the two policies and the top of the page.
@@ -136,6 +138,29 @@ The entry the build marks as current is the longest site-relative link the page 
 Adding a link means adding one entry to =jfw/nav-links= and, unless it belongs behind =more=, one path to =jfw/nav-primary-paths=; the tests check that every link ends up in exactly one of the two groups, so a link cannot go missing between them. A page that no entry covers, such as the portfolio, leaves the bar unmarked.
 
 The footer is written by =jfw/site-footer=: what the site is and who made it on the left, the places that are about the site rather than in it on the right, and the commit hash of the build underneath.
+
+** Site search
+
+The field on the bar searches every page the site publishes, and it does so from one file. The build reads =./docs= and writes each page's title, section, date, keywords and prose into =./public/search.json=; the browser fetches that file on the first keystroke and filters it. Nothing queries the server at search time, nothing walks a server directory, and a reader who never searches never downloads it.
+
+What goes in is the prose and the code of every Org file under =./docs=, at the address =jfw/file-page-path= already computes for it. What stays out is the Org bookkeeping — =#+TITLE:=, =#+KEYWORDS:=, block fences and comments — and the pages that only forward readers elsewhere with =#+REDIRECT:=, because a result that lands on a forwarding page is a result that lands nowhere. The title and the keywords are kept as fields of their own, so a match in them counts for more than a match in the prose when results are ordered.
+
+The search needs scripting, so the field is hidden until the inline script has marked the document as JS-capable: a reader without scripting keeps the bar it had before rather than a field that cannot answer. The index is a build artifact like the pages and the feed, written by =jfw/write-search-index=, which =jfw/publish= calls after the export; a new Org file under =./docs= is in it on the next build, and a deleted one is gone.
+
+Two more listings answer questions that are not about one category:
+
+- =archive= lists every article grouped by the year it was written, newest year first, with an article that has no readable date still listed under a label of its own. =docs/blog/archive.org= asks for it and answers at =/blog/archive/=.
+- =keywords= is the index of every =#+KEYWORDS:= the articles carry: a cloud of chips, most used first, above one section per keyword listing the articles that name it. =docs/blog/keywords.org= asks for it at =/blog/keywords/=.
+
+Both are built from the same catalogue as the other listings, so neither can list an article that has been deleted nor miss one that was added. The build reports how many keywords are in use at the end of a run.
+
+Three things are worth knowing before editing an index page:
+
+- The date, the title and the summary are read from the article, so a listing cannot show a title that has been rewritten, or forget an article that has been added. Change the article, never the listing.
+- A page that only forwards readers elsewhere is not an article and is left out, which is what keeps the two moved policies out of the category they used to live in.
+- The blog index and two category pages keep a short =🔗 Elsewhere= list by hand. Those entries are posts on other sites, and no article carries them.
+
+The build reports how many articles it listed, and an index page that asks for a listing the build does not know is reported by name rather than left blank.
 
 * Writing content
 
@@ -214,21 +239,6 @@ The front page's highlights and every category's list of articles are written du
 #+end_src
 
 =highlighted= is the front page's selection: the articles that set =#+HIGHLIGHT:=. =category= is every article of the category the page belongs to, which is how a new article reaches its own category page without anybody adding it. Entries come out newest first, by date, and by title when two articles share a date, so the same sources always give the same page. An entry is the article's date, its title and its =#+DESCRIPTION:=, and nothing else.
-
-Two more listings answer questions that are not about one category:
-
-- =archive= lists every article grouped by the year it was written, newest year first, with an article that has no readable date still listed under a label of its own. =docs/blog/archive.org= asks for it and answers at =/blog/archive/=.
-- =keywords= is the index of every =#+KEYWORDS:= the articles carry: a cloud of chips, most used first, above one section per keyword listing the articles that name it. =docs/blog/keywords.org= asks for it at =/blog/keywords/=.
-
-Both are built from the same catalogue as the other listings, so neither can list an article that has been deleted nor miss one that was added. The build reports how many keywords are in use at the end of a run.
-
-Three things are worth knowing before editing an index page:
-
-- The date, the title and the summary are read from the article, so a listing cannot show a title that has been rewritten, or forget an article that has been added. Change the article, never the listing.
-- A page that only forwards readers elsewhere is not an article and is left out, which is what keeps the two moved policies out of the category they used to live in.
-- The blog index and two category pages keep a short =🔗 Elsewhere= list by hand. Those entries are posts on other sites, and no article carries them.
-
-The build reports how many articles it listed, and an index page that asks for a listing the build does not know is reported by name rather than left blank.
 
 ** Reading an article to the end
 
@@ -363,11 +373,11 @@ Three scripts ship with the site. They are plain, dependency-free JavaScript, an
 
 | Script                       | Loaded                        | What it does                                        |
 |------------------------------+-------------------------------+-----------------------------------------------------|
-| =static/js/freeworld.js=     | Every page                    | The theme chooser, the nav's =more= menu, the reading progress line, the mark that follows the reader down the rail, the clicks on the copy buttons the build writes, the scroll reveal, and the home page's touches: the typewriter tagline, the interactive acronym, the easter egg |
+| =static/js/freeworld.js=     | Every page                    | The theme chooser, the nav's =more= menu, the site search, the reading progress line, the mark that follows the reader down the rail, the clicks on the copy buttons the build writes, the scroll reveal, and the home page's touches: the typewriter tagline, the interactive acronym, the easter egg |
 | =static/js/symbanta.js=      | Every page                    | First-party analytics: page views, heartbeats and visibility changes |
 | =static/js/guile-repl.js=    | Pages asking =#+SCRIPTS: repl= | The browser Lisp                                      |
 
-Keep this property in mind when you add behaviour: a page downloads a script only if it asks for it, and a page that asks for nothing downloads only the two site-wide scripts.
+Keep this property in mind when you add behaviour: a page downloads a script only if it asks for it, and a page that asks for nothing downloads only the two site-wide scripts. The search lives in =freeworld.js= because it is on every page, and what it fetches is the index, not another script.
 
 ** Analytics and privacy
 
@@ -518,6 +528,7 @@ Nothing here replaces looking at the site. The tests prove that the pages say th
     blog/                   the blog index, the article categories and their indexes,
                             whose listings the build writes from the articles
     documentation/          the documentation landing page
+    search.json                 the search index, written from ./docs
     platform/               platform notes, such as the reserved ports
     policies/               the code of conduct and the AI policy
     portfolio/              the portfolio page
@@ -581,6 +592,7 @@ Enter the development environment with the pinned channels, then work as usual:
 #+begin_src sh
   guix time-machine --channels=channels.scm -- shell -m manifest.scm
   maak dev
+| Site search     | That the index keeps a page's words and drops its metadata, that every published page under =./docs= is in it at its own address while a forwarding stub is not, that the file parses as JSON, and that the bar carries the field and the panel |
 #+end_src
 
 Four properties make this worth the trouble:

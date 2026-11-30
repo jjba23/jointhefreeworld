@@ -10,13 +10,13 @@
 
 /*
  * Small, dependency-free sprinkles for jointhefreeworld.org:
- * the theme chooser, the nav's "more" menu, the reading-progress hairline,
- * the mark that follows the reader down the rail the build wrote, copy
- * buttons on code blocks, a scroll reveal, a typewriter tagline, an
- * interactive acronym and a "free" easter egg. Everything degrades
- * gracefully when JavaScript is unavailable or the visitor prefers reduced
- * motion: none of these adds content, so a page without scripting still says
- * everything it has to say.
+ * the theme chooser, the nav's "more" menu, the site search, the
+ * reading-progress hairline, the mark that follows the reader down the rail
+ * the build wrote, copy buttons on code blocks, a scroll reveal, a
+ * typewriter tagline, an interactive acronym and a "free" easter egg.
+ * Everything degrades gracefully when JavaScript is unavailable or the
+ * visitor prefers reduced motion: none of these adds content, so a page
+ * without scripting still says everything it has to say.
  *
  * The home page's Guile Scheme REPL lives apart, in guile-repl.js, because
  * it is a small interpreter with a reference attached rather than a sprinkle.
@@ -295,6 +295,289 @@
             more.open = false;
             const summary = more.querySelector("summary");
             if (summary instanceof HTMLElement) summary.focus();
+        });
+    })();
+
+    /* ------------------------------------------------------------------ */
+    /* Site search                                                        */
+    /* ------------------------------------------------------------------ */
+
+    /*
+     * The index is written by the build out of ./docs, so a search costs the
+     * server one static file and never a walk of a directory. The file is
+     * fetched the first time a reader types something — a reader who never
+     * searches never downloads it — and the filtering happens here.
+     *
+     * The results are ordinary links inside an ordinary list, so Tab reaches
+     * them and a screen reader reads them; the count is announced politely.
+     * A page that only forwards readers elsewhere is not in the index, so a
+     * result always lands somewhere with something to say.
+     */
+    (function () {
+        const widget = document.querySelector("[data-jfw-search]");
+        if (!widget) return;
+
+        const form = widget.querySelector("form");
+        const input = widget.querySelector("[data-jfw-search-input]");
+        const panel = widget.querySelector("[data-jfw-search-results]");
+        const status = widget.querySelector("[data-jfw-search-status]");
+        const list = widget.querySelector("[data-jfw-search-list]");
+        if (!form || !panel || !status || !list) return;
+        if (!(input instanceof HTMLInputElement)) return;
+
+        /** How many results a reader is shown at once. */
+        const LIMIT = 8;
+        /** How many characters of a page a result quotes. */
+        const SNIPPET = 150;
+
+        const indexUrl = widget.getAttribute("data-jfw-index") || "/search.json";
+        /** Null until fetched; then the pages, each with its lowercase haystack. */
+        let pages = null;
+        let pending = null;
+        let failed = false;
+
+        const load = () => {
+            if (pages !== null) return Promise.resolve();
+            if (pending) return pending;
+            pending = fetch(indexUrl)
+                .then((response) => (response.ok ? response.json() : Promise.reject()))
+                .then((data) => {
+                    pages = (Array.isArray(data) ? data : [])
+                        .filter((page) => page
+                            && typeof page.url === "string"
+                            && typeof page.title === "string"
+                            && typeof page.text === "string");
+                    pages.forEach((page) => {
+                        page.haystack = [
+                            page.title,
+                            page.section || "",
+                            (page.keywords || []).join(" "),
+                            page.text,
+                        ].join(" ").toLowerCase();
+                    });
+                })
+                .catch(() => {
+                    failed = true;
+                    pages = [];
+                });
+            return pending;
+        };
+
+        const termsOf = (query) => query.toLowerCase().split(/\s+/).filter(Boolean);
+
+        /*
+         * The words the reader typed decide the order: a match in the title is
+         * worth more than one in the keywords, which is worth more than the
+         * section, which is worth more than the prose. A word that appears
+         * nowhere drops the page, so a query of two words means both of them.
+         */
+        const score = (page, words) => {
+            const title = page.title.toLowerCase();
+            const keywords = (page.keywords || []).join(" ").toLowerCase();
+            const section = (page.section || "").toLowerCase();
+            let total = 0;
+            for (let i = 0; i < words.length; i += 1) {
+                const word = words[i];
+                if (page.haystack.indexOf(word) < 0) return 0;
+                if (title.indexOf(word) >= 0) total += 6;
+                if (keywords.indexOf(word) >= 0) total += 4;
+                if (section.indexOf(word) >= 0) total += 2;
+                total += 1;
+            }
+            if (words.length > 1 && title.indexOf(words.join(" ")) >= 0) total += 6;
+            return total;
+        };
+
+        const find = (query) => {
+            const words = termsOf(query);
+            if (words.length === 0 || pages === null) return [];
+            return pages
+                .map((page) => ({ page: page, score: score(page, words) }))
+                .filter((candidate) => candidate.score > 0)
+                .sort((a, b) => b.score - a.score
+                    || (a.page.title < b.page.title ? -1 : 1))
+                .map((candidate) => candidate.page);
+        };
+
+        /*
+         * A quote around the first hit, cut at a space so it reads like a
+         * sentence rather than like a string that was chopped.
+         */
+        const snippetOf = (page, words) => {
+            const text = page.text;
+            const lower = text.toLowerCase();
+            let at = -1;
+            words.forEach((word) => {
+                const found = lower.indexOf(word);
+                if (found >= 0 && (at < 0 || found < at)) at = found;
+            });
+            const start0 = at < 0 ? 0 : Math.max(0, at - Math.floor(SNIPPET / 3));
+            let start = start0;
+            let end = Math.min(text.length, start0 + SNIPPET);
+            if (start > 0) {
+                const space = text.indexOf(" ", start);
+                if (space >= 0 && space < at) start = space + 1;
+            }
+            if (end < text.length) {
+                const space = text.lastIndexOf(" ", end);
+                if (space > at) end = space;
+            }
+            return (start > 0 ? "…" : "") + text.slice(start, end).trim()
+                + (end < text.length ? "…" : "");
+        };
+
+        const escapePattern = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+        /*
+         * Write TEXT into PARENT with the words the reader typed marked. The
+         * page's own text is never parsed as markup: it arrives as text
+         * nodes and the matches are wrapped in `mark', which is what keeps a
+         * title holding a tag from becoming one.
+         */
+        const addHighlighted = (parent, text, words) => {
+            if (!text) return;
+            const pattern = words.length > 0
+                ? new RegExp("(" + words.map(escapePattern).join("|") + ")", "gi")
+                : null;
+            if (!pattern) {
+                parent.appendChild(document.createTextNode(text));
+                return;
+            }
+            let last = 0;
+            let match = pattern.exec(text);
+            while (match !== null) {
+                if (match.index > last) {
+                    parent.appendChild(document.createTextNode(text.slice(last, match.index)));
+                }
+                const mark = document.createElement("mark");
+                mark.textContent = match[0];
+                parent.appendChild(mark);
+                last = match.index + match[0].length;
+                pattern.lastIndex = last;
+                match = pattern.exec(text);
+            }
+            if (last < text.length) {
+                parent.appendChild(document.createTextNode(text.slice(last)));
+            }
+        };
+
+        const clear = (node) => {
+            while (node.firstChild) node.removeChild(node.firstChild);
+        };
+
+        const setOpen = (isOpen) => {
+            panel.hidden = !isOpen;
+        };
+
+        const render = (results, words, total) => {
+            clear(list);
+            results.forEach((page) => {
+                const item = document.createElement("li");
+                const link = document.createElement("a");
+                link.className = "site-search-result";
+                link.href = page.url;
+
+                const title = document.createElement("span");
+                title.className = "site-search-result-title";
+                addHighlighted(title, page.title, words);
+
+                const meta = document.createElement("span");
+                meta.className = "site-search-result-meta";
+                meta.textContent = [page.section || "", page.date || ""]
+                    .filter(Boolean).join(" · ");
+
+                const text = document.createElement("span");
+                text.className = "site-search-result-text";
+                addHighlighted(text, snippetOf(page, words), words);
+
+                link.appendChild(title);
+                if (meta.textContent) link.appendChild(meta);
+                link.appendChild(text);
+                item.appendChild(link);
+                list.appendChild(item);
+            });
+            // A count that names only what fits would claim the index holds
+            // fewer pages than it does, so a cut list says so.
+            status.textContent = total === 0
+                ? "no page matches this search"
+                : (total === 1 ? "1 page"
+                    : (total > results.length
+                        ? "showing " + results.length + " of " + total + " pages"
+                        : total + " pages"));
+            setOpen(true);
+        };
+
+        const update = () => {
+            const query = input.value;
+            if (query.trim() === "") {
+                setOpen(false);
+                clear(list);
+                status.textContent = "";
+                return;
+            }
+            if (failed) {
+                status.textContent = "the search index could not be loaded";
+                setOpen(true);
+                return;
+            }
+            if (pages === null) {
+                status.textContent = "searching…";
+                setOpen(true);
+                load().then(() => {
+                    if (input.value === query) update();
+                });
+                return;
+            }
+            const matches = find(query);
+            render(matches.slice(0, LIMIT), termsOf(query), matches.length);
+        };
+
+        input.addEventListener("input", update);
+
+        form.addEventListener("submit", (event) => {
+            // There is no server to submit to: the first result is the answer
+            // a reader who presses Enter is asking for.
+            event.preventDefault();
+            const first = list.querySelector("a");
+            if (first instanceof HTMLAnchorElement) window.location.assign(first.href);
+        });
+
+        input.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                setOpen(false);
+                return;
+            }
+            if (event.key !== "ArrowDown" || panel.hidden) return;
+            const first = list.querySelector("a");
+            if (first instanceof HTMLElement) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
+
+        list.addEventListener("keydown", (event) => {
+            const target = event.target;
+            if (!(target instanceof HTMLAnchorElement)) return;
+            const links = Array.from(list.querySelectorAll("a"));
+            const index = links.indexOf(target);
+            if (event.key === "Escape") {
+                setOpen(false);
+                input.focus();
+            } else if (event.key === "ArrowDown" && index >= 0 && index < links.length - 1) {
+                event.preventDefault();
+                links[index + 1].focus();
+            } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                if (index <= 0) input.focus();
+                else links[index - 1].focus();
+            }
+        });
+
+        document.addEventListener("click", (event) => {
+            if (panel.hidden) return;
+            const target = event.target;
+            if (target instanceof Node && widget.contains(target)) return;
+            setOpen(false);
         });
     })();
 

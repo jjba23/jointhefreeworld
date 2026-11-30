@@ -20,6 +20,7 @@
 ;;   jfw-ui      the navigation, the header and the footer
 ;;   jfw-blog    the articles, the listings and the blog's own pages
 ;;   jfw-radar   the tech radar, drawn from the article when it is exported
+;;   jfw-search  the search index, written from ./docs when the site is published
 ;;   jfw-cards   the social cards, composed and rasterised at build time
 ;;   jfw-jsonld  the structured data every page carries
 ;;   jfw-export  the exporter: template, backend, feed and publish entry
@@ -104,6 +105,7 @@ to it.")
 (require 'jfw-ui)
 (require 'jfw-blog)
 (require 'jfw-radar)
+(require 'jfw-search)
 (require 'jfw-cards)
 (require 'jfw-jsonld)
 (require 'jfw-export)
