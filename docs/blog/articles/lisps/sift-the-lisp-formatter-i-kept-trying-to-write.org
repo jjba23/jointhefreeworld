@@ -6,6 +6,7 @@
 #+date: <2026-12-02 Wed>
 #+HIGHLIGHT: yes
 #+KEYWORDS: sift, Scheme, Racket, Emacs Lisp, Common Lisp, Guile, GNU Guix, formatter, linter, language server, LSP, static analysis, free software
+#+description: an idempotent formatter, a rule-based linter and a language server, for Scheme, Racket, Emacs Lisp and Common Lisp
 
 The story of sift: a voyage of failed attempts, ideas, that eventually came together as a formatter, linter and language server that actually reads Scheme, Racket, Emacs Lisp and Common Lisp.
 
@@ -21,10 +22,6 @@ Find sift at https://github.com/jjba23/sift, and get a taste of it in your brows
   <img src="https://jointhefreeworld.org/ggg/dist/scheme-racket.svg" alt="Racket" />
   <img src="https://jointhefreeworld.org/ggg/dist/emacs-lisp.svg" alt="Emacs Lisp" />
   <img src="https://jointhefreeworld.org/ggg/dist/lisp-sbcl.svg" alt="Common Lisp" />
-  <img src="https://jointhefreeworld.org/ggg/dist/gnu-guix.svg" alt="GNU Guix" />
-  <img src="https://jointhefreeworld.org/ggg/dist/nix-flake.svg" alt="Nix flake" />
-  <img src="https://jointhefreeworld.org/ggg/dist/lsp-server.svg" alt="Language server" />
-  <img src="https://jointhefreeworld.org/ggg/dist/license-mit.svg" alt="MIT" />
 </div>
 #+END_EXPORT
 
