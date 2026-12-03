@@ -10,7 +10,7 @@
 
 The story of sift: a voyage of failed attempts, ideas, that eventually came together as a formatter, linter and language server that actually reads Scheme, Racket, Emacs Lisp and Common Lisp.
 
-It's a solid formatter, highly configurable, got more than 95 lint rules, strong opinions, a WASM browser build, and combines with REPL workflow which makes it all feel like magic if you ask me.
+It's a solid formatter with strong opinions, got more than 95 lint rules you can switch and tune, a WASM browser build, and combines with REPL workflow which makes it all feel like magic if you ask me.
 
 /This is the program I've been trying to write for years. I finally got it./
 
@@ -390,7 +390,7 @@ name: sift
 on: [push, pull_request]
 jobs:
   sift:
-    uses: jjba23/sift/.github/workflows/sift.yml@v1.40.5
+    uses: jjba23/sift/.github/workflows/sift.yml@v1.41.2
 #+end_src
 
 It annotates the diff and uploads SARIF to code scanning, so an unfixed finding becomes an alert instead of a line in a log. There's also a composite action, a pre-commit hook, a [[https://pre-commit.com/][~pre-commit~]] declaration, a [[https://dprint.dev/][dprint]] process plugin, and a [[https://www.docker.com/][Docker]] image.
