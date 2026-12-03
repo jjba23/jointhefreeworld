@@ -557,14 +557,8 @@ sift is useful now, but it isn't finished. The long version is in [[https://gith
 - *The style as a specification.* The rules and the corpus are already there. The next step is a document a second implementation can be checked against. If the style is the artefact, the implementation can be replaced, and the conventions outlive it.
 - *A fifth dialect.* Racket was the fourth and cost a table, a dozen rules re-argued and a corpus of its own. Each one after that is more evidence that the reader, formatter and rule records are the general part and the dialect is the detail.
 
-Smaller things on the list: pull diagnostics, fold ranges, and a ~sift new-rule~ command that writes the record and the test. None of this is a promise with a date. It's the direction. If one of them sounds like your afternoon, open an issue and I'll help you land it.
+Smaller things on the list: pull diagnostics, fold ranges, and a ~sift new-rule~ command that writes the record and the test. None of this is a promise with a date. It's the direction. If one of them sounds like your afternoon, open an issue and I'll help you too
 
-* Closing
 
-The first attempt taught me that a Lisp file is a tree and its indentation is structural. The second taught me that a community can agree on a style and a program can enforce it. The third taught me that the language's own reader and compiler know more than any regex. The detours taught me the rest: never reflow, let one representation win, put the conventions in a program, make the pipeline shape real, ship one executable.
-
-What none of them had was the premise: read the file as a datum with positions, and print it back. Once that was true, formatting became a fixed point, a fix became a range, a finding became data, the editor and the pipeline received the same answer, the browser became a compile instead of a rewrite, and the rules became records instead of prose.
-
-The seeds weren't wasted. They were the reader, the style and the rules, waiting for the thing that would hold them together. The name is the bet: a source file mixes the program with the layout. sift separates them, checks the program, and puts the layout back. It's a sieve, not a sculptor.
 
 If you have a Lisp dialect that deserves a better reader, a rule your project keeps repeating in review, an editor that should have the server, or a sentence that would have saved you five minutes, that's a contribution. The seeds are already there. Come and plant one.
