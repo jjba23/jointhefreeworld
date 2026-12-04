@@ -86,7 +86,7 @@ since the last revision; a note after a dash says why.
 - Nix Flakes
 - Nix dev shells
 - Meson and Ninja (new) — what builds the C desktop apps, with Maak driving the steps around it
-- [[https://github.com/jjba23/sift][Sift]] (new) — the Lisp formatter, linter and language server that never loses a byte; every Scheme repo of mine is linted through it
+- [[https://github.com/jjba23/sift][Sift]] (new) — the Lisp formatter, linter and language server that never loses a byte; the editor and CI run the same program, and my Lisp repos are formatted and linted through it
 - [[https://github.com/jjba23/byggsteg][Byggsteg]] (new) — pipelines described as a list in Lisp, and the CI that runs them
 
 ** 🌐 Platforms & Delivery

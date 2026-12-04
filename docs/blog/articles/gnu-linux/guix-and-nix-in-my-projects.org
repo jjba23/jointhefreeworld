@@ -61,6 +61,8 @@ That is the site's manifest, and every entry has a reason written beside it in t
 
 The rule I follow is that a tool which is needed to run a task belongs in the manifest, whether or not it is a build dependency of the package. The task list and the manifest should describe the same machine.
 
+One tool is in every layer: [[https://github.com/jjba23/sift][sift]], the formatter, linter and language server for Scheme, Emacs Lisp and Common Lisp. It is in the channel and in the manifests of the Lisp projects that use it; the editor starts ~sift lsp~, ~maak fmt~ runs ~sift format --write~, and CI runs ~sift ci~. Because it is Guile 3.0 and the standard library with no C dependency, a checkout, a pinned shell and a Guix package are the same program with no build step -- ~guix install sift~ from the channel gives the editor and the pipeline the executable they both run.
+
 ** ~channels.scm~ answers "which Guix, exactly?"
 
 This is the file that makes the other two reproducible:

@@ -70,7 +70,7 @@ After a few projects the shape settles. These are the ones I reach for first:
 
 | Task | What it does |
 |------+-------------|
-| ~fmt~ | Formats the source: ~guix style~ for Scheme, an indenting batch Emacs for Elisp, the project formatter for the rest. |
+| ~fmt~ | Formats the source: ~sift~ where the project uses it, ~guix style~ or a batch Emacs where it does not, the project formatter for the rest. |
 | ~lint~ | Runs every linter the project has, without changing anything. |
 | ~test~ | Runs the test suite, or the suites: unit, integration, rendered pages. |
 | ~check~ | Lint then test. This is the gate a commit has to pass. |
@@ -81,6 +81,8 @@ After a few projects the shape settles. These are the ones I reach for first:
 | ~release~ | The whole release ritual: version, notes, gate, commit, tag, push. |
 | ~deb-build~, ~arch-build~, ~rpm-build~, ~flatpak-build~, ~nix-build~ | Builds one distribution's package. |
 | ~keys-update~, ~modules-update~, ~stats~ | Writes or refreshes a generated document. |
+
+One of those rows is the same program in most of my Scheme repositories. ~maak fmt~ in the Guix channel runs ~sift format --write~ over every ~.scm~ file, and ~maak check-formatting~ runs ~sift check .~, which prints the patch it would make and exits non-zero. The sift repository formats itself the same way -- a formatter that cannot read its own project is not one to trust with anyone else's -- so the formatter, a pre-commit hook and the CI gate are one executable.
 
 There is a pattern in the right-hand column that took me a while to see. The tasks that *check* a thing and the tasks that *write* it are usually the same program with a flag. ~maak keys~ reads the configuration's key tables and fails on an inconsistency; ~maak keys-update~ runs the same check with ~HEKS_KEYS_WRITE=1~ and writes the reference. ~maak modules~ and ~maak modules-update~ are the same pair. ~maak doctor~ and ~maak doctor-update~ are the same pair. The document is an output of the same code that validates it, so the answer to "the manual is out of date" is never "edit the manual".
 
