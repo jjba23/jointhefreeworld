@@ -84,7 +84,7 @@ Guix is the perfect operating system for a Lisp enthusiast. It embraces the same
 
 SSS, my custom environment, brings the power of s-expressions to every aspect of my workflow. Instead of relying on traditional shell scripting, I use Lisp to configure and automate my system.
 
-If you are interested, read more about it here: https://codeberg.org/jjba23/sss
+If you are interested, read more about it here: https://github.com/jjba23-project-graveyard/legacy-sss
 
 At work, I primarily develop in Scala, and despite my heavily Lisp-centric setup, this laptop functions perfectly for that. Guix allows me to keep isolated, reproducible environments using Guix (and Nix) shell, so I can spin up development environments without polluting my system.
 

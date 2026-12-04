@@ -57,8 +57,8 @@ since the last revision; a note after a dash says why.
 
 - [[https://artanis.dev/][GNU Artanis]]
 - [[https://gnome.pages.gitlab.gnome.org/libadwaita/][GTK4 Libadwaita]]
-- [[https://codeberg.org/jjba23/olive-css][Olive CSS]] for all serious web projects (utility class vanilla CSS)
-- [[https://codeberg.org/jjba23/hygguile][Hygguile UI components]] (batteries included Guile Scheme UI framework built on Olive CSS)
+- [[https://github.com/jjba23/olive-css][Olive CSS]] for all serious web projects (utility class vanilla CSS)
+- [[https://github.com/jjba23/hygguile][Hygguile UI components]] (batteries included Guile Scheme UI framework built on Olive CSS)
 
 ** 🗃️ Data & Storage
 :PROPERTIES:
@@ -69,7 +69,7 @@ since the last revision; a note after a dash says why.
 - PostgreSQL
 - Plain SQL queries
 - Hetzner Storage Volumes with Cron-job based backups and rsync
-- [[https://codeberg.org/jjba23/mutastructura][Mutastructura]] (new) — migrations decreed as Lisp and applied incrementally, so a schema change is a file in the repo rather than a script someone ran once
+- [[https://github.com/jjba23/mutastructura][Mutastructura]] (new) — migrations decreed as Lisp and applied incrementally, so a schema change is a file in the repo rather than a script someone ran once
 
 ** 🧰️ Tools & Environment
 :PROPERTIES:
@@ -79,9 +79,9 @@ since the last revision; a note after a dash says why.
 - [[https://guix.gnu.org/][GNU Guix]]
 - [[https://www.gnu.org/software/emacs/][Emacs]]
 - Org mode
-- [[https://codeberg.org/jjba23/maak][Maak]] build tool and command runner
-- [[https://codeberg.org/jjba23/veritas][Veritas test framework]] (idiomatic unit, integration and black-box testing framework powered by Lisp - Guile Scheme)
-- [[https://codeberg.org/jjba23/scriba][Scriba structured logging framework]] (modular log routing, formatting, and filtering, allowing developers to generate human-readable console logs during development and machine-readable logs for production environments)
+- [[https://github.com/jjba23/maak][Maak]] build tool and command runner
+- [[https://github.com/jjba23/veritas][Veritas test framework]] (idiomatic unit, integration and black-box testing framework powered by Lisp - Guile Scheme)
+- [[https://github.com/jjba23/scriba][Scriba structured logging framework]] (modular log routing, formatting, and filtering, allowing developers to generate human-readable console logs during development and machine-readable logs for production environments)
 - Woodpecker CI/CD — the CI that replaced the Jenkins pipelines I used to maintain
 - Nix Flakes
 - Nix dev shells
@@ -95,7 +95,7 @@ since the last revision; a note after a dash says why.
 :END:
 
 - Custom low-power green VPS (Hetzner)
-- Codeberg — free software's own forge, and the home of every project of mine
+- GitHub — where my projects are developed, reviewed and released
 - Docker images as the delivery unit (new) — every repo builds one and a compose file brings the stack up, so the server needs a container runtime rather than a list of install steps
 
 ** ⚙️ Practice & Craft
@@ -103,7 +103,7 @@ since the last revision; a note after a dash says why.
 :CUSTOM_ID: adopt-practice
 :END:
 
-- Authorization and Authentication with [[https://codeberg.org/jjba23/bewaking][Bewaking]] tokens as cookies
+- Authorization and Authentication with [[https://github.com/jjba23/bewaking][Bewaking]] tokens as cookies
 - Guix Manifests
 - Guix dev shells
 - Hexagonal architecture / ports and adapters (moved in) — the boundary earns its keep wherever the domain is the complicated part; the Hexagon of Doom is the case where it is not
@@ -189,7 +189,7 @@ since the last revision; a note after a dash says why.
 :CUSTOM_ID: assess-tools
 :END:
 
-- Forgejo — a self-hosted forge for code I want to keep closer than Codeberg's public instance
+- Forgejo — a self-hosted forge for code I want to keep closer than GitHub's public instance
 - Guix Home — one declarative description of the machine I actually work on
 
 ** 🌐 Platforms & Delivery

@@ -15,7 +15,7 @@ Are you ocasionally editing YAML files and would like to use JSON Schemas for YA
 
 Let me introduce [[https://github.com/redhat-developer/yaml-language-server][yaml-language-server]] (easily installed from Nix too).
 
-By the way if you want to see advanced Eglot configuration check the manual or my own dotfiles at: [[https://codeberg.org/jjba23/sss][https://codeberg.org/jjba23/sss]].
+By the way if you want to see advanced Eglot configuration check the manual or my own dotfiles at: [[https://github.com/jjba23-project-graveyard/legacy-sss][the SSS repository]].
 
 Say no more, configure Eglot directly like below.
 This will ensure you can load several schemas with semantic / domain meaning, but always have the ~yamllint~ schema as fallback.
@@ -40,4 +40,3 @@ This will ensure you can load several schemas with semantic / domain meaning, bu
 And have Eglot start ~yaml-language-server --stdio~ automatically.
 
 See the language server's documentation for more details on how to load YAML schemas from various sources, even declaratively in the YAML file itself.
-

@@ -52,8 +52,8 @@ This uses SXML, which is HTML as Lisp - kinda like components.
 
 /the progression of one's life and career/
 
-See at codeberg.org
-https://codeberg.org/jjba23/iter-vitae
+See at github.com
+https://github.com/jjba23/iter-vitae
 
 I recommend you to download a zip file and just get a feel
 
@@ -68,5 +68,5 @@ Then if you really wanna go down the rabbit hole check out my Supreme Sexp Syste
 
 With this, you can configure your entire operating system and programs declaratively, with Lisp.
 
-See at codeberg.org
-https://codeberg.org/jjba23/sss
+See at github.com
+https://github.com/jjba23-project-graveyard/legacy-sss

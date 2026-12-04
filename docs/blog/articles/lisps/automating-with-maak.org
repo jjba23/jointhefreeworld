@@ -5,10 +5,11 @@
 #+date: <2026-12-05 Sat>
 #+DESCRIPTION: One Scheme file per repository runs the build, the tests, the linters, the release, the distribution packages and the documentation. This is the shape of that file, the rules behind it, and the tasks every project grows.
 #+KEYWORDS: Maak, Guile Scheme, automation, task runner, release engineering, CI, reproducible builds, GNU Guix, Nix, free software
+#+HIGHLIGHT: yes
 
 Every repository I keep has one file in its root called ~maak.scm~, and that file is the project's control plane. It builds, tests, lints, formats, serves, deploys, packages, releases and writes documentation. If a command matters to the project, it is a task in that file; if it is not in that file, it is a command somebody remembers, which means it is a command that will be forgotten.
 
-[[https://codeberg.org/jjba23/maak][Maak]] is a task runner à la Make whose task list is a Guile Scheme module. That one sentence is the whole design. Every procedure in the file is a task, its docstring is the task's documentation, its lambda list is its argument grammar, and its body is Scheme. There is no configuration language to learn and no second language to quote things in.
+[[https://github.com/jjba23/maak][Maak]] is a task runner à la Make whose task list is a Guile Scheme module. That one sentence is the whole design. Every procedure in the file is a task, its docstring is the task's documentation, its lambda list is its argument grammar, and its body is Scheme. There is no configuration language to learn and no second language to quote things in.
 
 This post is about how I use it, what the tasks look like after a few years, and the rules that keep a task file from becoming a second codebase.
 
@@ -212,7 +213,7 @@ Neither of those is necessary to build the software. Both make the project easie
 
 * CI is the same task
 
-The CI configuration should be a *caller*, not a second implementation. In [[https://codeberg.org/jjba23/guix-jointhefreeworld][the Guix channel]] the Woodpecker job names the tasks:
+The CI configuration should be a *caller*, not a second implementation. In [[https://github.com/jjba23/guix-jointhefreeworld][the Guix channel]] the Woodpecker job names the tasks:
 
 - ~maak check-formatting~ asks the formatter to check rather than write, because ~maak fmt~ rewrites the tree it is judging and therefore cannot fail on a file nobody formatted.
 - ~maak check~ lints offline, builds every package in the pinned Guix revision, and authenticates the channel's history.

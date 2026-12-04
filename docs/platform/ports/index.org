@@ -19,16 +19,16 @@ Note that some of the ports below are not always in use on a production VPS, sin
 
 | Port  | Description           |
 |-------+-----------------------|
-| 50002 | 💼 [[https://codeberg.org/jjba23/byggsteg][Byggsteg]]            |
-| 50009 | 💼 [[https://codeberg.org/jjba23/oculuslambda][Oculuslambda]]        |
-| 50011 | ⚙️ [[https://codeberg.org/jjba23/jointhefreeworld][jointhefreeworld]]    |
-| 50023 | ⚙️ [[https://codeberg.org/jjba23/iter-vitae][Iter Vitae]]          |
-| 50025 | 💼 [[https://codeberg.org/jjba23/lucidplan][Lucidplan]]           |
-| 50050 | 💼 [[https://codeberg.org/jjba23/wikimusic][WikiMusic]]           |
-| 50054 | ⚙️ [[https://codeberg.org/jjba23/hygguile][Hygguile]]            |
-| 50065 | ⚙️ [[https://codeberg.org/jjba23/carvoeiro-water-fun][Carvoeiro Water Fun]] |
-| 50074 | ⚙️ [[https://codeberg.org/jjba23/guile-show-hub][Guile Show Hub]]      |
-| 50077 | 💼 [[https://codeberg.org/jjba23/pingwing][Pingwing]]            |
+| 50002 | 💼 [[https://github.com/jjba23/byggsteg][Byggsteg]]            |
+| 50009 | 💼 [[https://github.com/jjba23-project-graveyard/legacy-oculuslambda][Oculuslambda]]        |
+| 50011 | ⚙️ [[https://github.com/jjba23/jointhefreeworld][jointhefreeworld]]    |
+| 50023 | ⚙️ [[https://github.com/jjba23/iter-vitae][Iter Vitae]]          |
+| 50025 | 💼 [[https://github.com/jjba23/lucidplan][Lucidplan]]           |
+| 50050 | 💼 [[https://github.com/jjba23/wikimusic][WikiMusic]]           |
+| 50054 | ⚙️ [[https://github.com/jjba23/hygguile][Hygguile]]            |
+| 50065 | ⚙️ [[https://github.com/jjba23/carvoeiro-water-fun][Carvoeiro Water Fun]] |
+| 50074 | ⚙️ [[https://github.com/jjba23-project-graveyard/legacy-guile-show-hub][Guile Show Hub]]      |
+| 50077 | 💼 [[https://github.com/jjba23/pingwing][Pingwing]]            |
 
 * System-specific port usage
 

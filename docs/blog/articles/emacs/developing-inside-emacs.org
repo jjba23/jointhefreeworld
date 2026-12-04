@@ -9,7 +9,7 @@
 
 I do not open an editor to write code. I open a Lisp machine that happens to have my project in it.
 
-That sentence sounds like a slogan until you use a configuration where it is literally true. In [[https://codeberg.org/jjba23/heks-emacs][heks-emacs]] every module is an Emacs Lisp file, the key scheme is a data table, the documentation of the keys is written from that table, the package set is a lock file in the repository, and the checks that hold all of it together are Guile programs run through [[https://codeberg.org/jjba23/maak][Maak]]. When something is wrong I can read the form that decides it, change it, and evaluate it in the running session. Nothing in the workflow is a setting I cannot see.
+That sentence sounds like a slogan until you use a configuration where it is literally true. In [[https://github.com/jjba23/heks-emacs][heks-emacs]] every module is an Emacs Lisp file, the key scheme is a data table, the documentation of the keys is written from that table, the package set is a lock file in the repository, and the checks that hold all of it together are Guile programs run through [[https://github.com/jjba23/maak][Maak]]. When something is wrong I can read the form that decides it, change it, and evaluate it in the running session. Nothing in the workflow is a setting I cannot see.
 
 This post is about how that works day to day, why it is built the way it is, and why I think the result is a small repayment of a debt to the GNU Project and to Richard Stallman's argument about software freedom. It is also honest about the price, because a configuration this size is not free to own.
 
@@ -19,7 +19,7 @@ Most editors are programs you configure. Emacs is a program you inhabit. The dif
 
 heks-emacs leans on that rather than hiding it. The repository is a directory of small modules, one per topic, loaded in an order ~init.el~ declares. The modules are grouped by what a person does rather than by what Emacs calls things: core, UI and palettes, development, Org and knowledge, shell and system, search and navigation, mail, music and maps, writing and rendering, the libraries, and AI. A module owns one subject, and the module declarations say which key topics it may bind.
 
-That rule is enforced, which is what makes it a design instead of a convention. ~maak modules~ reads the declarations, the modules on disk, and the keys the configuration actually binds, and fails when a module has no declaration, when a declaration has no module, when a key is bound under a topic its own module did not claim, or when a topic has nobody to answer for it. [[https://codeberg.org/jjba23/heks-emacs/src/branch/trunk/docs][The manual]] is not the authority. The code is, and the manual is written from it.
+That rule is enforced, which is what makes it a design instead of a convention. ~maak modules~ reads the declarations, the modules on disk, and the keys the configuration actually binds, and fails when a module has no declaration, when a declaration has no module, when a key is bound under a topic its own module did not claim, or when a topic has nobody to answer for it. [[https://github.com/jjba23/heks-emacs/tree/trunk/docs][The manual]] is not the authority. The code is, and the manual is written from it.
 
 * One grammar for every key
 
@@ -74,7 +74,7 @@ The project is where the work is, so the configuration treats it as a first-clas
 
 Languages get the same three layers everywhere: a major mode for editing, a language server through [[https://github.com/joaotavora/eglot][Eglot]] for understanding, and [[https://www.gnu.org/software/emacs/manual/html_node/flymake/][Flymake]] for the findings I have to fix. Tree-sitter does the structural work where there is a grammar for it. Formatters are wired so that the formatter and the linter agree; when they disagree, every line gets reported twice and the buffer becomes noise.
 
-For Guile and Guix the language server is not a language server at all: it is [[https://github.com/geiser/geiser][Geiser]] talking to a running Guile, which is better, because a REPL is a more honest description of a Lisp than a static index. Common Lisp goes through [[https://github.com/joaotavora/sly][SLY]] and SBCL for the same reason. C and GTK 4 go under gdb with GTK's warnings fatal and the GTK inspector one key away; Kotlin, Java and Spring Boot go under the JVM debugger. All of them through the same ~C-c b~ session keys, so debugging a new language is learning a language, not learning a new interface.
+For Guile and Guix the language server is not a language server at all: it is [[https://gitlab.com/emacs-geiser/geiser][Geiser]] talking to a running Guile, which is better, because a REPL is a more honest description of a Lisp than a static index. Common Lisp goes through [[https://github.com/joaotavora/sly][SLY]] and SBCL for the same reason. C and GTK 4 go under gdb with GTK's warnings fatal and the GTK inspector one key away; Kotlin, Java and Spring Boot go under the JVM debugger. All of them through the same ~C-c b~ session keys, so debugging a new language is learning a language, not learning a new interface.
 
 ** Asking the editor about itself
 
@@ -90,7 +90,7 @@ The doctor's list is data (~heks/doctor-programs~), and ~maak doctor~ holds the 
 
 Notes are plain Org files in a folder. That is the whole database. There is no sqlite file to rebuild, no UUID in every link, and nothing that stops working if Emacs does. A note lives in a topic folder, so ~ls~ tells you what the knowledge base is about. A link is a relative path, so ~grep~ can follow it and a static site generator can read it. Titles are read from the files, backlinks are a search, and index pages are generated from what is in the folder.
 
-Everything is under ~C-c n~: capture from anywhere, find by title, today's agenda, the week's agenda, the backlinks of this note, the graph. The task inbox is a file, the habits are a file with repeaters, contacts and birthdays are files, bookmarks are files. From a terminal, the ~n~ command in [[https://codeberg.org/jjba23/heks-bash][heks-bash]] reads and writes the same formats, and writes index pages byte-identical to the ones Emacs writes. Two front ends, one format, no server in the middle.
+Everything is under ~C-c n~: capture from anywhere, find by title, today's agenda, the week's agenda, the backlinks of this note, the graph. The task inbox is a file, the habits are a file with repeaters, contacts and birthdays are files, bookmarks are files. From a terminal, the ~n~ command in [[https://github.com/jjba23/heks-bash][heks-bash]] reads and writes the same formats, and writes index pages byte-identical to the ones Emacs writes. Two front ends, one format, no server in the middle.
 
 ** Everything else a day needs
 
@@ -134,7 +134,7 @@ What a bump looks like is ~git diff src/elpaca-lock.eld~: one commit per package
 
 * The editor I actually run
 
-I run GNU Emacs built from the upstream ~master~ branch: pure GTK, native compilation ahead of time, Tree-sitter, ImageMagick. At the time of writing that is 32.0.50. [[https://codeberg.org/jjba23/heks-emacs/src/branch/trunk/docs][The manual]] has a page for the build: the checkout from Savannah, the dependencies and their package names on openSUSE and Debian, the flags with the reason each is there, the install and the uninstall, the rebuild loop, and what to do when the distribution moves a library the binary was linked against.
+I run GNU Emacs built from the upstream ~master~ branch: pure GTK, native compilation ahead of time, Tree-sitter, ImageMagick. At the time of writing that is 32.0.50. [[https://github.com/jjba23/heks-emacs/tree/trunk/docs][The manual]] has a page for the build: the checkout from Savannah, the dependencies and their package names on openSUSE and Debian, the flags with the reason each is there, the install and the uninstall, the rebuild loop, and what to do when the distribution moves a library the binary was linked against.
 
 The price is honest. A distribution's Emacs is built for everybody; mine is built for me. Nothing else on the machine updates it, and a distribution that moves a library ahead of it takes it down until I rebuild. That is the same trade as running a Lisp I can change: the artifact is mine, so its maintenance is mine too. The difference is that this one pays me back every day, because a bug in ~master~ fixed upstream can be in my hands the same day, and because the build is the one the configuration is developed against rather than an approximation of it.
 
@@ -193,12 +193,12 @@ The payoff is not that the configuration is perfect. It is that when it is wrong
 If you want to try it rather than read about it:
 
 #+begin_src sh
-git clone https://codeberg.org/jjba23/heks-emacs.git
+git clone https://github.com/jjba23/heks-emacs.git
 cd heks-emacs
 maak install-emacs-config
 #+end_src
 
-That copies the configuration into =~/.emacs.d=, where ~src/init.el~ reads it and Elpaca installs the packages on the first start. If you would rather read first, the sequence that explains the design is: [[https://codeberg.org/jjba23/heks-emacs/src/branch/trunk/docs][the manual]], then the keybindings reference, then the module table, then ~maak check~. The manual is generated from the same tables the checks use, so it is the shortest honest path into the configuration.
+That copies the configuration into =~/.emacs.d=, where ~src/init.el~ reads it and Elpaca installs the packages on the first start. If you would rather read first, the sequence that explains the design is: [[https://github.com/jjba23/heks-emacs/tree/trunk/docs][the manual]], then the keybindings reference, then the module table, then ~maak check~. The manual is generated from the same tables the checks use, so it is the shortest honest path into the configuration.
 
 If you take one idea away, take the one that survives the specifics: a tool you can change while it runs is a different kind of tool from one you can only configure. Emacs has been that kind of tool for forty years because the GNU Project insisted that it could be. Building on it is the least I can do, and the most useful thing I own.
 

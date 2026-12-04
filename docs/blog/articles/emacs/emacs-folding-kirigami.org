@@ -6,7 +6,7 @@
 #+HIGHLIGHT: yes
 #+DESCRIPTION: Emacs finally folds to my liking ... and understands what folds are in many languages and modes.. this really feels like absolute power and overview capability.
 
-I've been slowly turning [[https://codeberg.org/jjba23/heks-emacs][my Emacs config]] into something I actually /enjoy/ using, not just something that works, and folding was the last place where that wasn't true.
+I've been slowly turning [[https://github.com/jjba23/heks-emacs][my Emacs config]] into something I actually /enjoy/ using, not just something that works, and folding was the last place where that wasn't true.
 
 Every mode had its own idea of what folding is: =treesit-fold= in Tree-sitter modes, Hideshow in the Lisp-ish ones, Outline in everything that resembles text, Org with its own invisible text that no one else's commands can undo.
 
@@ -79,6 +79,6 @@ The end result is that folding is /boring/ now. =C-c v c= in Kotlin, Scheme, Eli
 
 It honestly changes how much I collapse and expand while reading code. I used to avoid folding because it felt fiddly; now it's free and mouse friendly.
 
-If you want to read the actual code: it's in [[https://codeberg.org/jjba23/heks-emacs/src/branch/trunk/src/modules/dev-folding.el][dev-folding.el]] for the engines and indicators, the =heks/fold-*= wrappers in =heks-emacs.el= for the keys, and the Org indicators live in =org.el=. Everything is GPL-3.0, and it's tested: =maak verify= asserts a fold actually covers a whole definition and that the documented keys are bound, and =maak keys= fails on a key that does two jobs or names a command that doesn't exist.
+If you want to read the actual code: it's in [[https://github.com/jjba23/heks-emacs/blob/trunk/src/modules/dev-folding.el][dev-folding.el]] for the engines and indicators, the =heks/fold-*= wrappers in =heks-emacs.el= for the keys, and the Org indicators live in =org.el=. Everything is GPL-3.0, and it's tested: =maak verify= asserts a fold actually covers a whole definition and that the documented keys are bound, and =maak keys= fails on a key that does two jobs or names a command that doesn't exist.
 
 Happy to answer questions about any of it, especially if you've fought the =treesit-fold-indicators= bitmaps yourself, because that one cost me an evening and I'd love to know if there's a cleaner way.

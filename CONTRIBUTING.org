@@ -69,7 +69,7 @@ Keep the subject line short, use the imperative mood ("Add", not "Added"), and e
 
 * Sending a change
 
-1. Fork the repository on [[https://codeberg.org/jjba23/jointhefreeworld][Codeberg]] and create a branch for your work.
+1. Fork the repository on [[https://github.com/jjba23/jointhefreeworld][GitHub]] and create a branch for your work.
 2. Make your change, then build the site and check that it still renders correctly.
 3. Run ~maak fmt~ and ~maak lint-css~ where relevant.
 4. Open a pull request describing what you changed and why.

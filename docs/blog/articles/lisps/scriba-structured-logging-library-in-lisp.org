@@ -19,7 +19,7 @@ level filtering, and minimal runtime overhead achieved through memoization
 and compile-time macros."
 #+end_quote
 
-Find the source code here: https://codeberg.org/jjba23/scriba
+Find the source code here: https://github.com/jjba23/scriba
 
 A Lisp structured logging library with flexibility, performance and configuration in mind, powered by Guile Scheme.
 
@@ -388,7 +388,7 @@ Guile libraries used:
 - Guile JSON v4
 
 Testing:
-- [[https://codeberg.org/jjba23/veritas][Veritas test framework]]  for Guile Scheme
+- [[https://github.com/jjba23/veritas][Veritas test framework]]  for Guile Scheme
 
 ------------------------
 
@@ -419,7 +419,7 @@ Alternatively, you can modify the package definition to your willing, or install
      (origin
        (method git-fetch)
        (uri (git-reference
-             (url "https://codeberg.org/jjba23/scriba.git")
+             (url "https://github.com/jjba23/scriba.git")
              (commit (string-append "v" version))))
        (file-name (git-file-name name version))
        (sha256
@@ -440,7 +440,7 @@ Key features include an auto-logger configured via environment variables,
 dynamically scoped log contexts using Scheme parameters, ahead-of-time log
 level filtering, and minimal runtime overhead achieved through memoization
 and compile-time macros.")
-    (home-page "https://codeberg.org/jjba23/scriba")
+    (home-page "https://github.com/jjba23/scriba")
     (license license:lgpl3+)))
 #+end_src
 

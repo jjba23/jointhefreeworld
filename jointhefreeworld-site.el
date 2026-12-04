@@ -5,7 +5,7 @@
 
 ;; Author: Josep Bigorra <jjbigorra@gmail.com>
 ;; Maintainer: Josep Bigorra <jjbigorra@gmail.com>
-;; URL: https://codeberg.org/jjba23/jointhefreeworld
+;; URL: https://github.com/jjba23/jointhefreeworld
 ;; Package: emacs
 ;; Package-Requires: ((emacs "29.1"))
 
@@ -62,7 +62,7 @@
 (require 'ox-publish)
 (require 'subr-x)
 (require 'cl-lib)
-(require 'json)                          ; JSON-LD structured data
+(require 'json) ; JSON-LD structured data
 
 ;; Install other dependencies
 (use-package esxml

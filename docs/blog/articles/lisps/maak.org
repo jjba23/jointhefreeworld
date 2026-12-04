@@ -9,7 +9,7 @@
 
 /The infinitely extensible command runner, control plane and project automator à la Make (Guile Scheme - Lisp)/
 
-Find the project at https://codeberg.org/jjba23/maak
+Find the project at https://github.com/jjba23/maak
 
 Most build tools invent their own limited domain-specific language.  Maak embraces the powerful *λ Lisp*.
 
@@ -164,13 +164,13 @@ maak -f ./my-tasks.scm -- deploy production
 
 Find below a list of some projects using maak for their automation. Reminder: ~maak.scm~ is the default name of a maak file, but you can choose to use a different one.
 
-- [[https://codeberg.org/jjba23/heks-linux][Heks GNU/Linux]] - The witches' GNU/Linux: modular, flexible, reproducible, powered by Lisp and Fedora / Debian + GNOME / Niri
-- [[https://codeberg.org/jjba23/lucidplan][LucidPlan]] - Project management (CMS) for everyone - free and open
-- [[https://codeberg.org/jjba23/veritas][Veritas]] - Unit, Integration and Black Box testing framework powered by Lisp (Guile Scheme)
-- [[https://codeberg.org/jjba23/mutastructura][Mutastructura]] -  Relational Schema and Database Migrations powered by Lisp (Guile Scheme)
-- [[https://codeberg.org/jjba23/ggg][GGG (Guile Glyph Generator)]] - Create SVG images, handy useful glyphs, org/markdown badges.
-- [[https://codeberg.org/jjba23/hygguile][Hygguile]] - UI framework for cozy and professional user-interfaces for everyone with the power of Scheme.
-- [[https://codeberg.org/jjba23/sss][SSS (Supreme Sexp System)]] - SSS is a Lisp machine adventure, where the hacking culture is celebrated. This custom GNU + Linux setup enhances customization to infinity, encourages the hacking spirit.
+- [[https://github.com/jjba23/heks-linux][Heks GNU/Linux]] - The witches' GNU/Linux: modular, flexible, reproducible, powered by Lisp and Fedora / Debian + GNOME / Niri
+- [[https://github.com/jjba23/lucidplan][LucidPlan]] - Project management (CMS) for everyone - free and open
+- [[https://github.com/jjba23/veritas][Veritas]] - Unit, Integration and Black Box testing framework powered by Lisp (Guile Scheme)
+- [[https://github.com/jjba23/mutastructura][Mutastructura]] -  Relational Schema and Database Migrations powered by Lisp (Guile Scheme)
+- [[https://github.com/jjba23/ggg][GGG (Guile Glyph Generator)]] - Create SVG images, handy useful glyphs, org/markdown badges.
+- [[https://github.com/jjba23/hygguile][Hygguile]] - UI framework for cozy and professional user-interfaces for everyone with the power of Scheme.
+- [[https://github.com/jjba23-project-graveyard/legacy-sss][SSS (Supreme Sexp System)]] - SSS is a Lisp machine adventure, where the hacking culture is celebrated. This custom GNU + Linux setup enhances customization to infinity, encourages the hacking spirit.
 
 --------------
 
@@ -347,7 +347,7 @@ fi
 
 Creating a connection to Maak from your favourite programmable environment should be simple.
 
-You can see an Emacs integration here: [[https://codeberg.org/jjba23/maak.el][maak.el]]
+You can see an Emacs integration here: [[https://github.com/jjba23/maak.el][maak.el]]
 
 [[https://jointhefreeworld.org/static-assets/maak/maak-in-emacs.png]]
 

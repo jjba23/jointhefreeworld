@@ -9,7 +9,7 @@
 
 ** Introduction
 
-~git-riddance~ is an Emacs package available at (https://codeberg.org/jjba23/git-riddance.el)  that will help you completely destroy the Git history of your desired directory, and allow you to start a new one with 1 commit, effectively obliterating other history in that branch.
+~git-riddance~ is an Emacs package that will help you completely destroy the Git history of your desired directory, and allow you to start a new one with 1 commit, effectively obliterating other history in that branch.
 
 *Licensing*
 
@@ -18,11 +18,11 @@ Git Riddance is licensed under the GNU General Public License v3 or newer and is
 
 ** Installing
 
-This package is not (yet) available in popular Emacs repositories such as MELPA or ELPA. You can for example manually copy paste, use the ~:vc~ keyword, or using Elpaca:
+This package is not (yet) available in popular Emacs repositories such as MELPA or ELPA. Copy ~git-riddance.el~ next to your configuration and add it to the load path:
 
 #+begin_src emacs-lisp
-  (use-package git-riddance
-    :ensure (:host codeberg :repo "jjba23/git-riddance.el" :branch "trunk"))
+  (add-to-list 'load-path "~/path/to/git-riddance")
+  (require 'git-riddance)
 #+end_src
 
 ** Using

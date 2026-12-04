@@ -89,7 +89,7 @@ I build all kinds of tech solutions for the day-to-day problems of my clients an
 
 The jointhefreeworld project has an [[/code-of-conduct/][inclusive and community-driven code of conduct]], and an [[/ai-policy/][AI policy that keeps a human in the loop]].
 
-For development convenience in the jointhefreeworld platform, we keep [[../platform/ports/index.html][an overview of reserved ports]] for a [[https://codeberg.org/jjba23/wolk-jjba][VPS / server]].
+For development convenience in the jointhefreeworld platform, we keep [[../platform/ports/index.html][an overview of reserved ports]] for a [[https://github.com/jjba23/wolk-jjba][VPS / server]].
 
 I also maintain a [[/blog/articles/personal/jointhefreeworld-documentation-style-guide/index.html][style guide for documentation]] to help you write better documentation, manuals, tutorials, and READMEs.
 

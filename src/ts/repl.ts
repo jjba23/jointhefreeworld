@@ -176,7 +176,7 @@ const COPYING_LINES = [
     "the MIT License: the copyright notice and this permission notice travel",
     "with every copy or substantial portion of the page.",
     "",
-    "Source: <https://codeberg.org/jjba23/jointhefreeworld>"
+    "Source: <https://github.com/jjba23/jointhefreeworld>"
 ];
 
 /**

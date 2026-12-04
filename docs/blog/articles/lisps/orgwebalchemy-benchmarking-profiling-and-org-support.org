@@ -23,7 +23,7 @@ So: the features I added, how I measured them, what the profiler said, the two r
 - None of this was guessed: there are 155 test definitions and 281 assertions, an equivalence run compared the new parser with the previous one on about 70,000 inputs, and a test sweeps about 390,000 positions to check the scanner's stop set.
 
 #+begin_export html
-<img alt="One Org document, rendered by both renderers. " src="https://codeberg.org/jjba23/orgwebalchemy/media/branch/trunk/assets/orgwebalchemy-demo.gif">
+<img alt="One Org document, rendered by both renderers. " src="https://raw.githubusercontent.com/jjba23/orgwebalchemy/trunk/assets/orgwebalchemy-demo.gif">
 #+end_export
 
 * Free software, and why this is a library
@@ -170,7 +170,7 @@ That's most of what people actually write. Not all of Org, and the manual has a 
 
 Before optimizing anything I wanted a benchmark that could tell me whether a change helped, and that couldn't be fooled by the change itself.
 
-The benchmarks live in ~test/veritas/benchmark/scope.scm~. They use the same [[https://codeberg.org/jjba23/veritas][Veritas]] framework as the unit suite, selected by test type so they never slow down ~maak test~.
+The benchmarks live in ~test/veritas/benchmark/scope.scm~. They use the same [[https://github.com/jjba23/veritas][Veritas]] framework as the unit suite, selected by test type so they never slow down ~maak test~.
 
 #+begin_src shell
 VERITAS_TEST_TYPE=benchmark \
@@ -504,7 +504,7 @@ A library nobody can install is a library nobody uses, so packaging caught up to
 Every number here comes from the repository and from commands the manual documents. If you want to check my work:
 
 #+begin_src shell
-git clone https://codeberg.org/jjba23/orgwebalchemy.git
+git clone https://github.com/jjba23/orgwebalchemy.git
 cd orgwebalchemy
 
 # the unit suite
@@ -529,12 +529,12 @@ This library is a small contribution to that. It lets a Scheme program read what
 
 * Links
 
-- Source code: https://codeberg.org/jjba23/orgwebalchemy
-- Manual, which is the README: https://codeberg.org/jjba23/orgwebalchemy/src/branch/trunk/README.org
+- Source code: https://github.com/jjba23/orgwebalchemy
+- Manual, which is the README: https://github.com/jjba23/orgwebalchemy/blob/trunk/README.org
 - API documentation: https://jointhefreeworld.org/api-docs/orgwebalchemy/index.html
-- Issue tracker: https://codeberg.org/jjba23/orgwebalchemy/issues
+- Issue tracker: https://github.com/jjba23/orgwebalchemy/issues
 - The earlier article on the PEG approach: [[https://jointhefreeworld.org/blog/articles/lisps/parsing-expression-grammar-lisp-org-convert-to-html/][Parsing Expression Grammar in Lisp: Converting Org to HTML]]
-- Veritas, the test framework: https://codeberg.org/jjba23/veritas
-- Programs that use it: [[https://codeberg.org/jjba23/lucidplan][LucidPlan]] and [[https://codeberg.org/jjba23/wikimusic][WikiMusic]]
+- Veritas, the test framework: https://github.com/jjba23/veritas
+- Programs that use it: [[https://github.com/jjba23/lucidplan][LucidPlan]] and [[https://github.com/jjba23/wikimusic][WikiMusic]]
 
 If you build something with OrgWebAlchemy, send a link — it's always good to see where the library travels. And if this is worth supporting, you can [[https://bmc.link/jjbigorra][buy me a cup of coffee ☕]] so I can keep at it.

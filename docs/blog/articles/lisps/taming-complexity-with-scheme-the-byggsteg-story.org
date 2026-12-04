@@ -82,7 +82,7 @@ byggsteg allows you to send code over the wire (HTTP) and save it too, in a thun
     `((project . "free-alacarte")
       (branch-name . "trunk")
       (task . "stack-test")
-      (clone-url . "https://codeberg.org/jjba23/free-alacarte")))
+      (clone-url . "https://github.com/jjba23/free-alacarte")))
 #+end_src
 
 Sending things in thunk form allows one to execute any code arbitrarily, inside the lambda expression. Be responsible and wary of who you give access to your byggsteg instance.
@@ -97,6 +97,6 @@ Sending things in thunk form allows one to execute any code arbitrarily, inside 
   `((project . ,my-project-name)
     (branch-name unquote my-branch-name)
     (task . ("stack-build" "stack-test"))
-    (clone-url unquote (format #f "https://codeberg.org/jjba23/~a" my-project-name))))
+    (clone-url unquote (format #f "https://github.com/jjba23/~a" my-project-name))))
 
 #+end_src

@@ -13,11 +13,11 @@
 
 I noticed there was a blatant lack of resources and documentation on this particular setup. So I rolled up my sleeves and wrote this article, which hopefully you find useful.
 
-[[https://rust-lang.org/][Rust]] is a modern systems programming language with a strong focus on safety and performance.  
+[[https://rust-lang.org/][Rust]] is a modern systems programming language with a strong focus on safety and performance.
 
 In this article, I want to show you how to integrate it with our beloved Emacs text editor power-house, and the great [[https://guix.gnu.org/][GNU Guix package manager]].
 
-[[https://www.gnu.org/s/emacs/][GNU Emacs]] is only the most flexible, programmable editor in existence. GNU Guix is the declarative, reproducible package manager built around the GNU Guile ecosystem.  
+[[https://www.gnu.org/s/emacs/][GNU Emacs]] is only the most flexible, programmable editor in existence. GNU Guix is the declarative, reproducible package manager built around the GNU Guile ecosystem.
 
 Combine the three and you get a clean, reproducible, minimalistic Rust development workflow, without complications, without global toolchain pollution, and without mysterious version drift.
 
@@ -38,7 +38,7 @@ If you’re already using Guix—on Guix System or as a package manager on anoth
 - You can maintain multiple environments with different Rust versions by using different manifests and using the Guix time machine
 
   ----------------------
-  
+
 * A Minimal Guix Manifest for Rust
 We start with the smallest useful manifest. Read more [[https://guix.gnu.org/manual/en/html_node/Writing-Manifests.html][about manifests here]]
 
@@ -169,7 +169,7 @@ echo /home/my-repo >> /home/me/.config/guix/shell-authorized-directories
 
 * A simple guix.scm
 
-You might also want to build production binaries/releases via Guix. This is easy to accomplish thanks to the amazing =cargo-build-system=. See an example for [[https://codeberg.org/jjba23/inkaartbrenger][my simple sitemap generator]]. You can create a ~guix.scm~ with the contents, and use it with ~guix shell~ too.
+You might also want to build production binaries/releases via Guix. This is easy to accomplish thanks to the amazing =cargo-build-system=. See an example for [[https://github.com/jjba23/inkaartbrenger][my simple sitemap generator]]. You can create a ~guix.scm~ with the contents, and use it with ~guix shell~ too.
 
 #+begin_src scheme
 (use-modules (guix gexp)
@@ -201,7 +201,7 @@ You might also want to build production binaries/releases via Guix. This is easy
     (arguments
      `(#:install-source? #f
        #:tests? #f))
-    (home-page "https://codeberg.org/jjba23/inkaartbrenger")
+    (home-page "https://github.com/jjba23/inkaartbrenger")
     (synopsis "")
     (description "")
     (license license:agpl3+)))
@@ -213,10 +213,10 @@ inkaartbrenger
 ----------------
 
 * Benefits of This Setup
-- **Reproducible**: environments are fully declarative and shareable  
-- **Clean**: maintain multiple toolchains easily  
+- **Reproducible**: environments are fully declarative and shareable
+- **Clean**: maintain multiple toolchains easily
 - **Editor-friendly**: this approach works perfect for Emacs, but also  for most other editors
-- **Minimalistic**: small footprint, no rustup, no global package installs  
+- **Minimalistic**: small footprint, no rustup, no global package installs
 
 This is an excellent foundation for serious Rust work.
 
@@ -226,4 +226,3 @@ This is an excellent foundation for serious Rust work.
 With a tiny manifest and a small Emacs configuration, you get a powerful, reproducible, elegant Rust development environment.
 
 No matter what kind of developing you are doing, this setup provides a clean and reliable environment you can build on.
-

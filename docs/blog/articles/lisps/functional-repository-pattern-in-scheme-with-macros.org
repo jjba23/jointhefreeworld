@@ -29,7 +29,7 @@ Recently, I noticed a common anti-pattern in my own Scheme projects: a tight cou
 So, I set out to decouple my data layer from my controller layer in the  MVC architecture I love. I wanted to do this using pure functional  programming, and I ended up building something really fun using *Scheme's hygienic macros*.
 
 (If you want to see this implemented in a real project, check out my example repos here:
-[[https://codeberg.org/jjba23/lucidplan][lucidplan]], and [[https://codeberg.org/jjba23/byggsteg][byggsteg]]
+[[https://github.com/jjba23/lucidplan][lucidplan]], and [[https://github.com/jjba23/byggsteg][byggsteg]]
 
 I plan to bring this pattern to many of my projects to reap the benefits of the eDSL, better decoupling, and easier testing.
 

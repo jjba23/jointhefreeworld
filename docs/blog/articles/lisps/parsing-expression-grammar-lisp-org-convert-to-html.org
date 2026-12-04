@@ -13,7 +13,7 @@ I wanted to share something with you all that I've been working on for a while. 
 
 I thought it might be interesting to people here who enjoy Lisp, Scheme, parsing, Org mode, or the general idea of meta-meta-meta-programming as I like to call it. Disclosure, AI has helped me get a grip of PEG and debug some things, but development of OrgWebAlchemy is "my own spaghetti" and the unit tests and manual verification (and lots of pretty printing the AST) has guided me towards quite a nice implementation (if I may say so myself).
 
-*Project's source code* @ Codeberg: https://codeberg.org/jjba23/orgwebalchemy
+*Project's source code* @ GitHub: https://github.com/jjba23/orgwebalchemy
 
 OrgWebAlchemy is a Guile Scheme library for parsing Org-mode documents into an AST and rendering them to HTML. My main use-case is to export Org to HTML without needing Emacs, and to integrate this feature into some projects of mine, allowing me to write Org mode and have it pretty rendered.
 

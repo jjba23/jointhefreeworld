@@ -12,9 +12,9 @@ Free monads based on  from intuitions from the Data types à la Carte paper. Com
 
 See the original paper, by Wouter Swierstra: https://webspace.science.uu.nl/~swier004/publications/2008-jfp.pdf .
 
-See the Haskell library I built around it: https://codeberg.org/jjba23/free-alacarte .
+See the Haskell library I built around it: https://hackage.haskell.org/package/free-alacarte .
 
-* How do you use this ?  
+* How do you use this ?
 
 This section gives a brief demonstration of using free monads to model effects.
 
@@ -26,7 +26,7 @@ Four effectful functions are defined, categorized into two separate data types.
     | PutChar Char a
     deriving (Functor)
 
-   
+
   data FileSystem a
     = ReadFile FilePath (String -> a)
     | WriteFile FilePath String a
@@ -61,7 +61,7 @@ You should then write the ~Exec~ instances, in other words, the concrete impleme
   instance (Exec f, Exec g) => Exec (f :+: g) where
     execAlgebra = \case
       Left' e -> execAlgebra e
-      Right' e -> execAlgebra e    
+      Right' e -> execAlgebra e
 #+end_src
 
 Then you can write the actual implementations of those effects:
@@ -71,7 +71,7 @@ Then you can write the actual implementations of those effects:
       GetChar f    -> Prelude.getChar >>= f
       PutChar c io -> Prelude.putChar c >> io
 
-    
+
   instance Exec FileSystem where
     execAlgebra (ReadFile path f) = Prelude.readFile path >>= f
     execAlgebra (WriteFile path s f) = Prelude.writeFile path s >> f
@@ -115,4 +115,3 @@ I can only extremely recommend the following resources to gain more understandin
 - Original paper, by Wouter Swierstra: https://webspace.science.uu.nl/~swier004/publications/2008-jfp.pdf
 - Powerpoint explanation, by Wouter Swierstra: https://webspace.science.uu.nl/~swier004/talks/2018-fp-ams.pdf
 - Good alternative explanation and implementation, by Travis Cardwell: https://www.extrema.is/blog/2022/04/04/data-types-a-la-carte
-

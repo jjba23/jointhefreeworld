@@ -19,7 +19,7 @@ Advanced Features: Hyprland offers built-in window animations, hybrid tiling and
 
 Modern Approach: The configuration syntax is modern and expressive, making it easier to maintain.
 
-Check my latest Lisp based configuration of Hyprland here: https://codeberg.org/jjba23/sss/src/branch/trunk/lib/hyprland.scm
+Check my Lisp based configuration of Hyprland in the SSS repository: https://github.com/jjba23-project-graveyard/legacy-sss
 
 * SwayFX Configuration (For Posterity)
 

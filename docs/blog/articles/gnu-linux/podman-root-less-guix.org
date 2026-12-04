@@ -19,7 +19,7 @@ By leveraging Podman, a daemonless container engine, we can achieve rootless con
 
 In this post I will explain what it takes to setup Podman in a root-less manner, for your user in Guix.
 
-Every engineer in anno 2024 ends up spinning a "Docker" container or two in their job or as a hobby, so for me it's important to be able to do this seamlessly in my beloved Guix system, or as I have recently taken to calling it, Supreme Sexp System - see more [[https://codeberg.org/jjba23/sss][here]].
+Every engineer in anno 2024 ends up spinning a "Docker" container or two in their job or as a hobby, so for me it's important to be able to do this seamlessly in my beloved Guix system, or as I have recently taken to calling it, Supreme Sexp System - see more [[https://github.com/jjba23-project-graveyard/legacy-sss][here]].
 
 
 ** Why not Docker?

@@ -15,48 +15,48 @@ Take a look around, and feel free to explore the code and the ideas behind each 
 
 *** Scheme (Lisp - Guile) projects
 
-[[https://codeberg.org/jjba23/sss][SSS - Supreme Sexp System]] - This custom GNU Guix + Linux setup pushes customization to infinity, encourages the hacking spirit, and offers a superior user experience thanks in part to the REPL (Read Eval Print Loop), Lisps, GTK, Hyprland, Nyxt, Firefox, and more.
+[[https://github.com/jjba23-project-graveyard/legacy-sss][SSS - Supreme Sexp System]] - This custom GNU Guix + Linux setup pushes customization to infinity, encourages the hacking spirit, and offers a superior user experience thanks in part to the REPL (Read Eval Print Loop), Lisps, GTK, Hyprland, Nyxt, Firefox, and more.
 
-[[https://codeberg.org/jjba23/wolk-jjba][Wolk JJBA]] - My web server, running CI/CD, custom services, Nginx, Minecraft, and more, all configured and managed with Lisp (Guix and Guile Scheme).
+[[https://github.com/jjba23/wolk-jjba][Wolk JJBA]] - My web server, running CI/CD, custom services, Nginx, Minecraft, and more, all configured and managed with Lisp (Guix and Guile Scheme).
 
-[[https://codeberg.org/jjba23/iter-vitae][Iter Vitae]] - Iter Vitae, "Journey of Life": the progression of a life and a career. My curriculum vitae / résumé generator, built with Guile Scheme and Tailwind CSS.
+[[https://github.com/jjba23/iter-vitae][Iter Vitae]] - Iter Vitae, "Journey of Life": the progression of a life and a career. My curriculum vitae / résumé generator, built with Guile Scheme and Tailwind CSS.
 
-[[https://codeberg.org/jjba23/byggsteg][Byggsteg]] - Byggsteg is the free-as-in-freedom CI/CD orchestrator written in Guile Scheme.
+[[https://github.com/jjba23/byggsteg][Byggsteg]] - Byggsteg is the free-as-in-freedom CI/CD orchestrator written in Guile Scheme.
 
-[[https://codeberg.org/jjba23/lucidplan][LucidPlan]] - Free and open project management for everyone.
+[[https://github.com/jjba23/lucidplan][LucidPlan]] - Free and open project management for everyone.
 
-[[https://codeberg.org/jjba23/wikimusic][WikiMusic]] - A free music-knowledge encyclopaedia.
+[[https://github.com/jjba23/wikimusic][WikiMusic]] - A free music-knowledge encyclopaedia.
 
-[[https://codeberg.org/jjba23/hygguile][hygguile]] - Cozy and professional user interfaces for everyone, with the power of Scheme.
+[[https://github.com/jjba23/hygguile][hygguile]] - Cozy and professional user interfaces for everyone, with the power of Scheme.
 
 -----
 
 *** Scala projects
 
-[[https://codeberg.org/jjba23/zzspec][ZZSpec]] - A library that helps you write better tests by leveraging ZIO and ZIO Test, as well as testcontainers, black-box, and integration tests.
+[[https://github.com/jjba23/zzspec][ZZSpec]] - A library that helps you write better tests by leveraging ZIO and ZIO Test, as well as testcontainers, black-box, and integration tests.
 
-[[https://codeberg.org/jjba23/dmtscala][DMTScala]] - A data-model translator that can take Scala case classes and other data models and convert them to several programming languages.
+[[https://github.com/jjba23-project-graveyard/legacy-dmtscala][DMTScala]] - A data-model translator that can take Scala case classes and other data models and convert them to several programming languages.
 
 -----
 
 *** Emacs and Elisp packages
 
-[[https://codeberg.org/jjba23/modusregel][modusregel]] - A clean and beautiful mode line for Emacs, with customization and performance in mind.
+[[https://github.com/jjba23/modusregel][modusregel]] - A clean and beautiful mode line for Emacs, with customization and performance in mind.
 
-[[https://codeberg.org/jjba23/tekengrootte.el][tekengrootte.el]] - Proportionally sized face sizes for Emacs.
+[[https://github.com/jjba23/tekengrootte.el][tekengrootte.el]] - Proportionally sized face sizes for Emacs.
 
-[[https://codeberg.org/jjba23/welkomscherm.el][welkomscherm.el]] - A simple, elegant welcome screen / dashboard for Emacs.
+[[https://github.com/jjba23/welkomscherm.el][welkomscherm.el]] - A simple, elegant welcome screen / dashboard for Emacs.
 
-[[https://codeberg.org/jjba23/dagboek.el][dagboek.el]] - Effectively manage and create diary/journal entries.
+[[https://github.com/jjba23/dagboek.el][dagboek.el]] - Effectively manage and create diary/journal entries.
 
-[[https://codeberg.org/jjba23/git-riddance.el][git-riddance.el]] - Completely nuke the Git history of a repository from Emacs.
+git-riddance.el - Completely nuke the Git history of a repository from Emacs.
 
 -----
 
 *** Pages of mine
 
-[[https://codeberg.org/jjba23/jointhefreeworld][jointhefreeworld]] - My personal homepage, blog, and the “jointhefreeworld.org” movement website.
+[[https://github.com/jjba23/jointhefreeworld][jointhefreeworld]] - My personal homepage, blog, and the “jointhefreeworld.org” movement website.
 
 *** Pages of my clients
 
-[[https://codeberg.org/jjba23/carvoeiro-water-fun][carvoeiro-water-fun]] - A boat- and kayak-rental website built as a Svelte SPA (single-page application).
+[[https://github.com/jjba23/carvoeiro-water-fun][carvoeiro-water-fun]] - A boat- and kayak-rental website built as a Svelte SPA (single-page application).

@@ -15,8 +15,6 @@
 (require 'jfw-core)
 (require 'jfw-pages)
 
-
-
 (defun jfw/json-ld-script (json)
   "Return JSON-LD JSON that is safe to inline inside a script element.
 A literal < cannot end a script element on its own, but a title holding
@@ -39,7 +37,6 @@ WebPage anywhere else — and closes with a breadcrumb trail."
                    ("email" . "mailto:jjbigorra@gmail.com")
                    ("url" . ,site)
                    ("sameAs" . ("https://github.com/jjba23"
-                                "https://codeberg.org/jjba23"
                                 "https://www.linkedin.com/in/josepjba/"
                                 "https://www.youtube.com/channel/UCdIkk-5jPA2HaAEB5a5X6XA"))))
          (website `(("@type" . "WebSite")
@@ -57,22 +54,22 @@ WebPage anywhere else — and closes with a breadcrumb trail."
          (site-ref (list (cons "@id" (concat site "#website"))))
          (page-node
           (if (jfw/article-path-p path)
-              (append
-               `(("@type" . "BlogPosting")
-                 ("@id" . ,(concat url "#article"))
-                 ("headline" . ,title)
-                 ("description" . ,description)
-                 ("url" . ,url)
-                 ("mainEntityOfPage" . (("@type" . "WebPage") ("@id" . ,url)))
-                 ("image" . ,image-node)
-                 ("inLanguage" . "en")
-                 ("author" . ,author-ref)
-                 ("publisher" . ,author-ref)
-                 ("isPartOf" . ,site-ref))
-               (when section (list (cons "articleSection" section)))
-               (when published (list (cons "datePublished" published)))
-               (when modified (list (cons "dateModified" modified)))
-               (when keywords (list (cons "keywords" keywords))))
+            (append
+             `(("@type" . "BlogPosting")
+               ("@id" . ,(concat url "#article"))
+               ("headline" . ,title)
+               ("description" . ,description)
+               ("url" . ,url)
+               ("mainEntityOfPage" . (("@type" . "WebPage") ("@id" . ,url)))
+               ("image" . ,image-node)
+               ("inLanguage" . "en")
+               ("author" . ,author-ref)
+               ("publisher" . ,author-ref)
+               ("isPartOf" . ,site-ref))
+             (when section (list (cons "articleSection" section)))
+             (when published (list (cons "datePublished" published)))
+             (when modified (list (cons "dateModified" modified)))
+             (when keywords (list (cons "keywords" keywords))))
             `(("@type" . "WebPage")
               ("@id" . ,(concat url "#webpage"))
               ("url" . ,url)
@@ -87,10 +84,10 @@ WebPage anywhere else — and closes with a breadcrumb trail."
              . ,(cl-loop for (label . step-url) in (jfw/breadcrumb-steps path title index-p)
                          for position from 1
                          collect (if step-url
-                                     `(("@type" . "ListItem")
-                                       ("position" . ,position)
-                                       ("name" . ,label)
-                                       ("item" . ,(jfw/absolute-url step-url)))
+                                   `(("@type" . "ListItem")
+                                     ("position" . ,position)
+                                     ("name" . ,label)
+                                     ("item" . ,(jfw/absolute-url step-url)))
                                    `(("@type" . "ListItem")
                                      ("position" . ,position)
                                      ("name" . ,label))))))))

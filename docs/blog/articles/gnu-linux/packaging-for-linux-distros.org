@@ -5,6 +5,7 @@
 #+date: <2026-12-05 Sat>
 #+DESCRIPTION: A package is how a program reaches somebody who did not build it. This is the layout I use for Debian, Arch, openSUSE, Void, Homebrew and Flatpak, the traps that only appear in a clean chroot, and the release loop that keeps one version honest across all of them.
 #+KEYWORDS: packaging, Debian, Arch Linux, openSUSE, RPM, Void Linux, Homebrew, Flatpak, GNU Guix, Nix, release engineering, free software
+#+HIGHLIGHT: yes
 
 Writing the program is half the work. The other half is making it installable by somebody who did not build it, on a machine you have never seen, with a toolchain you do not control.
 

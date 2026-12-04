@@ -5,6 +5,7 @@
 #+date: <2026-12-05 Sat>
 #+DESCRIPTION: Every repository I keep carries a Guix package, a Guix manifest, a pinned channel set and a Nix flake. This is how they are arranged, why the pin is the point, and how the two worlds stay in step.
 #+KEYWORDS: GNU Guix, Nix, flake, guix.scm, manifest.scm, channels.scm, reproducibility, Guile Scheme, packaging, free software
+#+HIGHLIGHT: yes
 
 I do not install a toolchain on a machine any more. I describe one in the repository, and enter it.
 
