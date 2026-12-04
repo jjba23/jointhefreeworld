@@ -19,14 +19,13 @@
 
 Every article is also indexed two other ways: the [[/blog/archive/][archive]] by the year it was written, and the [[/blog/keywords/][keyword index]] by subject.
 
-On their own pages, outside the blog: the [[/code-of-conduct/][Code of Conduct]] and the [[/ai-policy/][AI Policy]].
-
-*** 📜 Highlighted articles
 
 #+begin_listing highlighted
 #+end_listing
 
-*** 🔗 Elsewhere
+On their own pages, outside the blog: the [[/code-of-conduct/][Code of Conduct]] and the [[/ai-policy/][AI Policy]].
+
+-----------
 
 Kept by hand, because these are not articles of this blog.
 
