@@ -305,7 +305,7 @@ If you find a class that paints nothing, a name the pruner misses, or a family y
 
 * Closing
 
-A stylesheet is one of the few things on a web page you can still read all the way down: rules, selectors, values. Having a generator in front of it isn't a problem. Having a black box in front of it is. Mostly this year went into making the box see-through: a build I can call from a Scheme prompt, a pruner that tells me which classes it kept and which names nothing defines, and a served file I can account for line by line.
+A stylesheet is one of the few things on a web page you can still read all the way down: rules, selectors, values. Having a generator in front of it isn't a problem. Having a black box in front of it is. This year's work was making that box less opaque: a build I can call from a Scheme prompt, a pruner that tells me which classes it kept and which names nothing defines, and a served file I can account for line by line.
 
 So it isn't that Lisp makes CSS faster, and it isn't that a framework should be a language. It's that a framework you can rewrite is a better neighbour to a browser than one you can only configure.
 
