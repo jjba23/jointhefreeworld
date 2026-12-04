@@ -1,0 +1,368 @@
+#+title: Olive CSS: Tailwind's class names, a Lisp engine, no JavaScript
+#+options: num:nil toc:nil
+#+author: Josep Bigorra
+#+email: jjbigorra@gmail.com
+#+language: en
+#+date: <2026-12-04 Fri>
+#+HIGHLIGHT: yes
+#+KEYWORDS: Olive CSS, Tailwind CSS, utility classes, CSS, Scheme, Guile, GNU Guix, tree shaking, WikiMusic, free software
+#+description: a utility-class framework whose generator is a Guile program: 3.8 MB of rules pruned to 23 KB for WikiMusic, without npm, Node or a runtime
+
+Olive CSS is a utility-class framework. You write the class names you already know from Tailwind in your markup, and one plain CSS file comes out. What is different sits behind the class names.
+
+The generator is a Lisp (Guile Scheme) program, so a build is a function you call with the colours, breakpoints and variants you want, and every rule between the palette and the stylesheet is code you can read.
+
+/Tailwind's syntax, a Lisp engine, Vanilla CSS and a utility class stylesheet you own./
+
+The source is at https://github.com/jjba23/olive-css under the MIT licence, the API reference is at https://jointhefreeworld.org/api-docs/olive-css/index.html, and the guide is in the repository's ~docs/~ directory.
+
+There is no npm, no Node, no watcher and no bundler involved.
+
+One command writes the stylesheet, and the *Vanilla CSS* stylesheet is the only thing the browser sees.
+
+I have spent most of this year on it, and the project is quite polished and battle tested at this point.
+
+I also have increasingly more numbers to prove why it's good and more real-life usage of it.
+
+Also there is a good tree shaking mechanism, for example one of my projects sheets (WikiMusic's large stylesheet is pruned to 23 KB) is done intelligently at build time, by reading its own  Lisp sources, the pruner has thirteen scan modes supporting many frameworks and languages.
+
+#+BEGIN_EXPORT html
+<p style="text-align: center;"><img src="/static/img/olive-css-logo.svg" alt="The Olive CSS logo: an olive branch between two curly braces" style="width: 140px; box-shadow: none; border-radius: 0;" /></p>
+#+END_EXPORT
+
+-----
+
+* What you write, and what comes out
+
+The markup is the part a Tailwind user already knows:
+
+#+begin_src html
+<div class="group m-2 px-4 py-6 bg-jeans-blue-500
+            md:bg-asparagus-300 hover:bg-tawny-700">
+  <span class="text-white font-bold font-serif group-hover:text-tawny-700">
+    Hello Olive CSS!
+  </span>
+</div>
+#+end_src
+
+Five of those classes become these rules, copied from the build this repository ships:
+
+#+begin_src css
+.px-4{padding-inline:1.12rem;}
+.bg-jeans-blue-500{background:oklch(0.452 0.0712 256.28/1);}
+.hover\:bg-tawny-700:hover{background:oklch(0.5683 0.1557 45.26/1);}
+.group:hover .group-hover\:text-tawny-700{color:oklch(0.5683 0.1557 45.26/1);}
+/* and, inside @media (width >= 48rem) { ... } */
+.md\:bg-asparagus-300{background:oklch(0.6512 0.0882 137.17/1);}
+#+end_src
+
+Read those five rules and you know what the framework does. A class name is escaped the way CSS escapes a name. A colour is an ~oklch()~ triple, so the shades of a palette stay perceptually even instead of drifting the way hand-picked hex values do.
+
+A breakpoint is a media query with range syntax. A hover rule is flat rather than nested. The dark theme is a single ~:where([data-theme=dark], [data-theme=dark] *)~ scope, and every ~dark:~ rule lives inside it.
+
+That is modern CSS used as it is: no ~@supports~ feature detection, no custom property for every declaration, no polyfill, no JavaScript.
+
+* The year in numbers
+
+At the start of September the project was at =v0.4.6=: a README, a script that wrote a stylesheet, and a tree-shaker that lived beside the script as a second script. Thirty-seven releases later it is at =v2.3.0=, out of sixty-five tagged this year.
+
+| Release                | What it brought                                                                                                                                                      |
+|------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ~v0.6.0~ (2026-10-11)  | grid, positioning, effects, transforms, transitions, interactivity, tables, SVG; the tree-shaker moved into the library with a test suite                            |
+| ~v0.8.1~ (2026-11-07)  | a command line (=generate=, =tree-shake=, =list=), a release task, MIT throughout, the guide moved into =docs/=, distribution packaging                               |
+| ~v1.0.1~ (2026-11-07)  | gradients and gradient stops, =color-scheme=, background images                                                                                                       |
+| ~v2.0.0~ (2026-11-14)  | masks, variants that reshape the selector (=group-hover:=, =peer-checked:=, =has-=, =aria-*=, =data-*=), print and motion variants, container queries, 3D transforms, shadow colours |
+| ~v2.1.0~ (2026-12-03)  | stacked variants, and nine more scanning languages for the pruner                                                                                                    |
+| ~v2.2.0~ (2026-12-03)  | the =scheme= scan mode, and writing the pruned file outside the scanned tree                                                                                          |
+| ~v2.3.0~ (2026-12-03)  | modes named for the shape they read, and ~scan-extractors~ so a build can add its own reader                                                                          |
+
+The parts that are not visible in a release note matter as much:
+
+#+begin_example
+7,345   lines of Guile in src/olive-css, nineteen of them one module per CSS area
+52      built-in colours, each five shades derived from one oklch triple
+9       shipped builds, one per application this repository generates for
+13      scanning modes in the tree-shaker
+102     test forms across five Veritas files
+~96%    estimated parity with Tailwind v4's core utility families
+#+end_example
+
+The parity figure is the project's own estimate, an unweighted average over the families, and it is written down with its weak spots in =docs/comparison.org= rather than rounded up: SVG is around 90%, and arbitrary values are missing entirely. A number you can find the holes in is worth more than one you cannot.
+
+** The build got bigger on purpose
+
+Somewhere in November the complete stylesheet went from 5.5 MB to 9.1 MB, and the build time with it. That was not an accident.
+
+Selector-shaped variants, container queries and the composed filter and transform values are all generated as whole layers, and every layer costs bytes and seconds.
+
+The reason it is affordable is the other half of the project: nobody downloads the complete stylesheet.
+
+What a page downloads is the pruned one, and the pruning runs on the finished output.
+
+So the framework can afford to be generous where it is generated once per release, as long as it is stingy where it is served once per visit.
+
+* Generate everything, prune what a page uses
+
+The generator does not know which classes a site uses, and it is not going to parse your templates to find out.
+
+It emits everything (by default, it's highly configurable): every family, every shade, every state, every breakpoint, the container variants, the dark layer. Then a second entrypoint reads a built site and keeps the rules that site can reach.
+
+The pruner loads one module, ~(olive-css license)~, for the header it writes, so pruning never pulls in the generator or the nineteen declaration modules. It works in five steps:
+
+1. It walks the directory and reads class names out of the files the chosen mode brings with it: =class= attributes in HTML, ~(@ (class "..."))~ in SXML, ~className={...}~ in JSX, ~:class~ in Vue, ~class:name~ in Svelte, hiccup vectors, Elm calls, the literal classes of a PHP or Jinja or HEEx template, and so on.
+2. It escapes each name the way CSS escapes it (~hover:bg-x~ becomes ~hover\:bg-x~, ~@sm:flex~ becomes ~\@sm\:flex~) and de-duplicates them.
+3. It parses the stylesheet into nested blocks instead of matching lines, so a rule inside =@media=, =@container=, =@supports=, =@layer= or the dark-mode scope is understood as nested, not as a line that happens to contain a dot.
+4. It keeps a rule when any selector in it references a used class, keeps the rules that carry no class at all (the reset, =@keyframes=), and drops a grouping block that ends up empty.
+5. It writes the result minified, with the same licence header.
+
+On this machine that is 1.3 seconds for the 9.07 MB build. The tool prints what it did:
+
+#+begin_src shell
+$ olive-css tree-shake
+Tree-shaking (html mode): 89 classes kept
+  resources/css/olive.min.css: 9065114 bytes
+  public/olive.min.css: 7153 bytes
+#+end_src
+
+Two details are worth more than the headline number. A variant can put two class names in one selector, as in ~.group:hover .group-hover\:flex~; only the utility class is matched, so a page that uses ~group~ somewhere does not drag every group-hover rule into the output. And a class the pruner cannot enumerate is a class it cannot keep, which is why there are no arbitrary values in this framework: =w-[13px]= has no finite list to generate, so it would be the one class the pruner could not answer for. That is a design decision, not an oversight, and it is the first thing under *What is missing* below.
+
+** When a page builds its class at run time
+
+A template that assembles a name from data, =(string-append "text-" colour "-500")=, cannot be scanned: the name is in no file. Two parameters cover it, and they compose. ~preserved-classes~ keeps names as written, and ~preserved-patterns~ keeps a family by regular expression, so ~text-.*-500~ survives the prune whatever the template does.
+
+#+begin_src scheme
+(use-modules (olive-css tree-shaking))
+
+(parameterize ((artifact-path "_site")
+               (scan-mode 'manifest)
+               (preserved-classes '("bg-onyx-900" "text-floral-white-100"))
+               (preserved-patterns '("text-.*-500")))
+  (tree-shake))
+#+end_src
+
+** What it is worth, measured
+
+Scanning each application's whole source tree, and pruning the stylesheet this repository generates for it:
+
+| Application           | Classes | Stylesheet | Pruned  |
+|-----------------------+---------+------------+---------|
+| =wikimusic=           | 503     | 3.80 MB    | 16.1 KB |
+| =lucidplan=           | 358     | 3.80 MB    | 14.5 KB |
+| =byggsteg=            | 254     | 3.87 MB    | 12.8 KB |
+| =torikomi=            | 144     | 3.97 MB    | 7.5 KB  |
+| =carvoeiro-water-fun= | 239     | 4.49 MB    | 6.7 KB  |
+| =iter-vitae=          | 201     | 3.80 MB    | 6.6 KB  |
+
+The scan includes each project's tests and documentation, so those are upper bounds. The count is a count of names rather than of rules, and the prune keeps every rule a name reaches: a shade, its opacity modifiers, its states and its variants. The method behind the table, and how to reproduce it, is in the [[https://github.com/jjba23/olive-css/blob/trunk/docs/tree-shaking.org][tree-shaking guide]].
+
+#+BEGIN_EXPORT html
+<figure>
+  <img src="/static/img/olive-css-pruned.svg" alt="Bar chart of the pruned stylesheet size for six sites, from 6.6 KB to 16.1 KB" style="width: 100%;" loading="lazy" />
+  <figcaption>What a browser downloads, after pruning. The same stylesheets as generated are 3.80 to 4.49 MB, so the largest bar here is about 230 times smaller than the input it came from.</figcaption>
+</figure>
+#+END_EXPORT
+
+* WikiMusic, and the prune that taught me the most
+
+[[https://wikimusic.jointhefreeworld.org][WikiMusic]] is a free music knowledge encyclopaedia: songs, artists and genres, with guitar and bass tabs, chords, lyrics, keys, tunings and sheet music, written by musicians for anyone learning to play. It is a Guile application on GNU Artanis, and its views build markup with ~mk-class~:
+
+#+begin_src scheme
+(class ,(mk-class '(h-16 w-auto)))
+#+end_src
+
+That shape is why the =scheme= scan mode exists: it reads every quoted list inside a call to ~mk-class~, follows the call into its own ~cond~ and ~append~ branches, and reads SXML attributes too. Point it at the sources and the prune needs no rendering and no browser.
+
+Then the interesting part. WikiMusic hands classes to more than one helper: a framework component takes them as ~#:extra-classes '(...)~, and one of its own helpers takes a quasiquoted list built around a variable. The =mk-class= reader saw none of those classes, and the prune dropped their rules. The site still rendered a page. It rendered one with no gutter in the footer, no ink on a link and no colour behind the page, which took me an embarrassing afternoon to notice.
+
+The fix is the extension point I am most pleased with. ~scan-extractors~ takes procedures, each from a file's text to class names, and runs them beside the mode's own readers. WikiMusic's reader takes *every* quoted list in a file, using Guile's ~read~ rather than a regular expression:
+
+#+begin_src scheme
+;; shortened: `quoted-classes' and `datum-classes' recurse into the datum.
+(define (quoted-class-lists text)
+  "The class names every quoted list in TEXT names."
+  (let loop ((port (open-input-string text))
+             (found '()))
+    (catch #t
+           (lambda ()
+             (let ((form (read port)))
+               (if (eof-object? form)
+                   found
+                   (loop port (append (quoted-classes form) found)))))
+           ;; A file the reader cannot finish -- the scripts under `pub/js' are
+           ;; not Scheme -- keeps what was read of it: a name kept by mistake
+           ;; costs a few bytes, a name missed paints nothing.
+           (lambda (key . args) found))))
+#+end_src
+
+A reader, not a pattern, because a class list nests in the row it belongs to (~'(500 warning (text-redwood-700 dark:text-redwood-300))~) and because only a reader tells a word inside a string or a comment from a class. A file that will not read to the end, the JavaScript under =pub/js=, keeps whatever was read of it: erring towards keeping a name costs a few bytes, and missing one costs a colour.
+
+The scan also covers the framework modules the views build markup with, hygguile and kracht and orgwebalchemy, because a component names classes of its own (~sr-only~, ~animate-spin~, ~hidden~, the ink a button takes on hover) that no view names again.
+
+** The pruner is also a checker
+
+Reading every quoted list means the report gets noisy: a quoted list also holds a status code, a locale, a route path. So WikiMusic builds its report from a narrower reading, the names a view hands to ~mk-class~ or writes in a class attribute, and asks two questions of them.
+
+- ~undefined-classes~ :: every name no stylesheet defines. Most are hooks a script reads, icon names, or the framework's own inline sheet; the count is printed.
+- ~unsupported-steps~ :: names that ask for an opacity step the generator does not produce. The steps are 1, 5, 10, 25, 50, 75, 90 and 95, and a class such as ~bg-redwood-500/15~ paints nothing at all: no rule, no error, a page quietly missing a tint.
+
+The second one fails the build and names the class. It is about forty lines, and it is the =olive-css check= command that the roadmap still lists as not built. That is the argument for making the pruner a library rather than a tool: a project can ask its own questions about its own output without waiting for me to invent a verb for them.
+
+** What it comes to
+
+WikiMusic's generated stylesheet is 3,803,213 bytes. The pruned file the instance serves is 23,457 bytes, checked in, because it is what the site links. It sits beside 76 KB of the project's own CSS, and the two together are what a page waits for.
+
+The difference between 16.1 KB in the table above and the 23 KB the site really serves is the reader: WikiMusic reads every quoted list, so it keeps rules for classes its components name and no view repeats. Reading more names keeps more rules. That is the direction the error goes in by design.
+
+#+BEGIN_EXPORT html
+<figure>
+  <img src="/static/img/wikimusic-genres.jpg" alt="WikiMusic's genre list: a responsive grid of illustrated tiles, each naming a genre" style="width: 100%;" loading="lazy" />
+  <figcaption>The genre list at wikimusic.jointhefreeworld.org. The tiles, the hairlines, the pink button and the grid that reflows on a narrow screen are utility classes in the views; the project's own stylesheet paints the palette and the type over them.</figcaption>
+</figure>
+#+END_EXPORT
+
+#+BEGIN_EXPORT html
+<figure>
+  <img src="/static/img/wikimusic-song-dark.jpg" alt="The top of a WikiMusic song page in dark mode: title, key and tuning chips, artwork, and the metronome controls" style="width: 100%;" loading="lazy" />
+  <figcaption>The same stylesheet with <code>data-theme="dark"</code> set: the dark layer, not a second build. Chord diagrams, selects and the rest of the controls are drawn with the same utilities.</figcaption>
+</figure>
+#+END_EXPORT
+
+* Why Lisp, concretely
+
+Every framework calls itself configurable. The question is what the configuration is made of. In Olive CSS every knob is a Guile parameter, and a build is a ~parameterize~ around one function:
+
+#+begin_src scheme
+(use-modules (olive-css main)
+             (olive-css decl colors))
+
+(define my-project-palettes
+  (list (cons 'onyx (onyx))
+        (cons 'floral-white (floral-white))))
+
+(parameterize ((with-dark-mode? #f)
+               (minified? #t)
+               (state-variants '(hover focus))
+               (responsive reduced-responsive)
+               (responsive-classes (core-utility-classes))
+               (palettes my-project-palettes))
+  (write-css-to-file #:file "my-build.css"
+                     #:css-lines (olive-css-gen)))
+#+end_src
+
+Run that file with ~guile -L src my-build.scm~ and you have a stylesheet. There is no config file to learn, no plugin protocol, no escape hatch into a second language, because the thing you are configuring already *is* a program. The whole surface fits in one table in =docs/customization.org=.
+
+A colour is three numbers. ~make-palette~ takes an ~oklch~ triple and derives the five shades, and every family that mentions a colour picks up the new one:
+
+#+begin_src scheme
+(use-modules (olive-css dsl)
+             (olive-css main))
+
+(define my-colour (make-palette '(0.62 0.15 250)))
+
+(parameterize ((palettes (append (palettes) (list (cons 'my-colour my-colour)))))
+  (write-css-to-file #:file "my-build.css"
+                     #:css-lines (olive-css-gen)))
+#+end_src
+
+After that, ~bg-my-colour-500~ and ~text-my-colour-300/50~ exist, and so do the ring, outline, accent, caret, fill and stroke forms, because those families read the palette instead of restating it. That is the difference between a value and a copy of a value.
+
+There are three more places where the language does work that would otherwise be a feature request:
+
+- The tree-shaker's readers are data plus procedures: a mode names a shape, and a build that has a shape no mode knows passes a procedure. The extension WikiMusic needed was not a patch to a framework; it was a function in its own build script.
+- The CLI is importable and returns a status instead of exiting. The tests drive the same entry point a build script does: ~(run-cli '("generate" "--build" "lucidplan"))~ answers 0.
+- The scales are values, not prose. ~sizes.scm~ holds the t-shirt steps, numeric steps, fractions, trackings and alphas, and every family reads that list instead of restating its steps, so changing a multiplier changes the framework coherently.
+
+The honest cost: to change a family you have to be willing to read Scheme. If all you want is class names, that cost buys you nothing and the defaults are for you. The source is for the day the defaults are not enough, and it is the reason the answer to "can it do what my design needs" is usually a small diff in one module rather than a fork.
+
+* Against Tailwind, honestly
+
+Tailwind is a serious piece of software, and a framework that borrows its vocabulary owes it a straight comparison.
+
+|                        | Tailwind CSS                                              | Olive CSS                                                    |
+|------------------------+-----------------------------------------------------------+---------------------------------------------------------------|
+| What you install       | a JavaScript package, or its standalone CLI                | a Guile library and its command                               |
+| How classes are found  | the tool parses your source files                          | the pruner reads built output, or the sources, or a list you declare |
+| Arbitrary values       | yes: ~w-[13px]~, ~content-['x']~, ~[&>svg]~                | no                                                            |
+| Configuration          | a CSS-first file, with a JavaScript escape hatch            | ~parameterize~ around a function                              |
+| What it emits          | one CSS file                                               | one CSS file                                                  |
+| Reproducible build     | the Node toolchain                                         | Guix, bit for bit                                             |
+| Licence                | MIT, with a paid UI kit beside it                          | MIT throughout                                                |
+
+The two are not competing on the same axis. Tailwind's generator reads your source files and produces classes on demand; it ships as a JavaScript package, with a native CLI beside it, so adopting it means adopting a toolchain and a version to keep in step with everything else in your front end. Olive CSS generates everything once and prunes the output, which is why it can read HTML, SXML, JSX, hiccup, Elm, PHP or a declared list with the same pass, and why it needs no part of your build to be JavaScript.
+
+So: choose Tailwind if its ecosystem is the point, if arbitrary values are load-bearing in your design, or if you want a component kit with a support contract. Choose Olive CSS if you want a stylesheet you can read end to end, a build that is a program you own, no runtime to keep alive between other projects' releases, and a served file measured in kilobytes rather than in a build log.
+
+** Native CSS, no JavaScript
+
+The output is plain CSS because plain CSS is now enough: ~oklch()~ for colour, container queries for components that respond to their box rather than the viewport, ~:has()~ and ~:where()~ for selectors that used to need a class in the markup, range syntax in media queries. What the browser lacks is not a feature but a *vocabulary*: a scale of names that a designer, a template and a stylesheet can agree on, and a way to keep only the part a site uses. That is what a utility framework is, and that is what Olive CSS generates.
+
+Nothing about that vocabulary needs a runtime, and this is the part that ages well: there is no watcher process to restart, no plugin to re-audit, no bundler integration to repair after a major version. A site that uses Olive CSS has a =make= target that regenerates one file, and that is the whole build.
+
+* Fast
+
+Numbers from this machine, today:
+
+#+begin_example
+generate the WikiMusic build (3,803,213 bytes)     2.3 s
+generate the complete build (9.07 MB)             6.7 s
+prune the complete build with 89 classes kept     1.3 s   (9,065,114 -> 7,153 bytes)
+#+end_example
+
+Both generate times include Guile's start-up. A release regenerates all nine stylesheets in under a minute, and a site's prune is a second in its build, which is why it can be an ordinary step rather than a special one.
+
+Speed that matters more is the reader's: 7 KB for the sample page, 23 KB for WikiMusic, 6.6 to 16.1 KB across the applications above. When the stylesheet is this small, CSS stops being a performance topic and goes back to being a design one.
+
+* Easy to learn, easy to hack
+
+If you know Tailwind, you already know the class names, the variants and the ordering of ~md:group-hover:~. What you have to learn fits on one page: the differences. ~max-w-sm~ names a container width rather than a spacing step; arbitrary values are absent; a stacked variant is one entry in ~stacked-variants~ rather than a free combination; and the colour names are this project's own (onyx, jeans-blue, asparagus, tawny), with 52 of them to choose from or replace.
+
+For the generator, the entry point is small. A utility family is one module under ~src/olive-css/decl/~, its tests go in one file, and the vocabulary it draws from is a list in ~sizes.scm~. Adding a family means writing the rules you want and letting the existing scales, palettes and variants apply to them, which is why the framework grew from five areas to nineteen in a year without the code turning into a pile of special cases.
+
+There is a second kind of hacking, and it is the one I did not plan for: changing what the *pruner* knows. ~scan-extractors~ and ~class-call-names~ came out of projects asking for them, and a reader is a procedure from a file's text to class names. If your markup has a shape the thirteen modes do not cover, you do not open an issue and wait; you write eight lines and pass them:
+
+#+begin_src scheme
+(define (marked-classes text)
+  "The classes TEXT names after a `data-classes:' marker."
+  (let ((at (string-contains text "data-classes:")))
+    (if at
+        (map escape-class-name
+             (string-tokenize (substring text (+ at 13))))
+        '())))
+
+(parameterize ((artifact-path "src")
+               (scanned-file-types '(".tpl" ".conf"))
+               (scan-extractors (list marked-classes)))
+  (tree-shake))
+#+end_src
+
+* What is missing
+
+The project keeps a list of what it cannot do, and it is worth reading before you decide anything:
+
+- *Arbitrary values.* =w-[13px]=, =content-['x']=, =[&>svg]=. A static generator cannot enumerate them, and a class it cannot enumerate is a class the pruner cannot keep. There is a design for one small, recognised shape, and it is not built.
+- *Stacked variants by default.* =md:group-hover:= exists, one entry per combination in ~stacked-variants~, because each combination costs its product in bytes. The machinery is there; the cross-product is a budget question.
+- *Mask colour stops and =stroke-dasharray=.* Two small gaps in the families that Tailwind has.
+- *Cascade layers.* The pruner understands =@layer= blocks; the generator does not emit them yet, so a site's own CSS still needs the usual specificity care.
+- *=olive-css check= and =olive-css size=.* The pruner already scans and already knows every selector it kept, so both are reporting modes rather than new machinery. WikiMusic wrote the first one in its own build script; the second would put a byte count on every release.
+
+None of that is a promise with a date.
+
+* Try it
+
+From a checkout:
+
+#+begin_src shell
+guix time-machine --channels=channels.scm -- shell -m manifest.scm -- maak build
+./bin/olive-css generate --build full --output app.css
+./bin/olive-css tree-shake --directory public --output app.min.css
+#+end_src
+
+There are install routes for Guix, Nix, a container, and Debian, openSUSE and Arch recipes under =packaging/=; the Guix one needs the =guix-jointhefreeworld= channel checked out beside the project. The guide's four install routes and a first page are in =docs/getting-started.org=.
+
+If you find a class that paints nothing, a name the pruner misses, or a family you would rather have written yourself, that is exactly the kind of report this project is built to act on. The backlog is at https://lucidplan.jointhefreeworld.org/tickets/olive-css.
+
+* Closing
+
+A stylesheet is one of the few things on a web page that a person can still read all the way down: rules, selectors, values. A generator in the middle of it is only a problem when the generator is a black box. The year's work was making that box glass: a build you can call from a Scheme prompt, a pruner that says which classes it kept and which names nothing defines, and a served file of 23 KB that I can account for line by line.
+
+That is the whole pitch. Not that Lisp makes CSS faster, or that a framework should be a language, but that a framework you can rewrite is a better neighbour to a browser than one you can only configure.

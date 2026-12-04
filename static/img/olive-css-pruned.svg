@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 404" width="100%" style="max-width:880px"
+     role="img" aria-labelledby="title desc">
+ <title id="title">Stylesheet size a browser downloads for six Olive CSS sites</title>
+ <desc id="desc">Horizontal bars of the pruned stylesheet: wikimusic 16.1 KB, lucidplan 14.5 KB, byggsteg 12.8 KB, torikomi 7.5 KB, carvoeiro-water-fun 6.7 KB, iter-vitae 6.6 KB. The same stylesheets before pruning are 3.80 to 4.49 megabytes.</desc>
+ <style>
+  .ink { fill: #2b3320; }
+  .muted { fill: #6b7353; }
+  .bar { fill: #7b8f4e; }
+  .grid { stroke: #dde3ce; stroke-width: 1; }
+  .axis { stroke: #c3cbb0; stroke-width: 1; }
+  .value { fill: #4c5733; font-weight: 600; }
+  text { font-family: "Work Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  @media (prefers-color-scheme: dark) {
+   .ink { fill: #e7eedb; }
+   .muted { fill: #a9b394; }
+   .bar { fill: #8ba86a; }
+   .grid { stroke: #333d27; }
+   .axis { stroke: #4a5539; }
+   .value { fill: #cfdcb5; }
+  }
+ </style>
+ <rect width="880" height="404" fill="none"/>
+ <text class="ink" x="20" y="36" font-size="16" font-weight="600">the stylesheet a browser downloads</text>
+ <text class="muted" x="20" y="60" font-size="13">before pruning, every one of these sheets is 3.80 to 4.49 MB: the largest bar here is about 230 times smaller</text>
+ <line class="grid" x1="226.0" y1="86" x2="226.0" y2="362"/>
+ <text class="muted" x="226.0" y="382" font-size="13" text-anchor="middle">0</text>
+ <line class="grid" x1="417.3" y1="86" x2="417.3" y2="362"/>
+ <text class="muted" x="417.3" y="382" font-size="13" text-anchor="middle">6</text>
+ <line class="grid" x1="608.7" y1="86" x2="608.7" y2="362"/>
+ <text class="muted" x="608.7" y="382" font-size="13" text-anchor="middle">12</text>
+ <line class="grid" x1="800.0" y1="86" x2="800.0" y2="362"/>
+ <text class="muted" x="800.0" y="382" font-size="13" text-anchor="middle">18</text>
+ <line class="axis" x1="226" y1="362" x2="800" y2="362"/>
+ <text class="muted" x="513" y="398" font-size="13" text-anchor="middle">kilobytes kept</text>
+ <text class="ink" x="210" y="114" font-size="15" text-anchor="end">wikimusic</text>
+ <rect class="bar" x="226" y="96" width="513.4" height="26" rx="3"/>
+ <text class="value" x="749.4" y="114" font-size="14">16.1 KB</text>
+ <text class="ink" x="210" y="160" font-size="15" text-anchor="end">lucidplan</text>
+ <rect class="bar" x="226" y="142" width="462.4" height="26" rx="3"/>
+ <text class="value" x="698.4" y="160" font-size="14">14.5 KB</text>
+ <text class="ink" x="210" y="206" font-size="15" text-anchor="end">byggsteg</text>
+ <rect class="bar" x="226" y="188" width="408.2" height="26" rx="3"/>
+ <text class="value" x="644.2" y="206" font-size="14">12.8 KB</text>
+ <text class="ink" x="210" y="252" font-size="15" text-anchor="end">torikomi</text>
+ <rect class="bar" x="226" y="234" width="239.2" height="26" rx="3"/>
+ <text class="value" x="475.2" y="252" font-size="14">7.5 KB</text>
+ <text class="ink" x="210" y="298" font-size="15" text-anchor="end">carvoeiro-water-fun</text>
+ <rect class="bar" x="226" y="280" width="213.7" height="26" rx="3"/>
+ <text class="value" x="449.7" y="298" font-size="14">6.7 KB</text>
+ <text class="ink" x="210" y="344" font-size="15" text-anchor="end">iter-vitae</text>
+ <rect class="bar" x="226" y="326" width="210.5" height="26" rx="3"/>
+ <text class="value" x="446.5" y="344" font-size="14">6.6 KB</text>
+</svg>
