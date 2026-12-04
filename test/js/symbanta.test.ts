@@ -91,12 +91,21 @@ interface Page {
     hide: () => void;
 }
 
-const installPage = (): { page: Page; restore: () => void } => {
+const installPage = (options: { refusesStorage?: boolean } = {}): { page: Page; restore: () => void } => {
     const sent: EventPayload[] = [];
     const intervals: number[] = [];
     const storage = new Map<string, string>();
     const onVisibilityChange: Array<() => void> = [];
     let beat = (): void => {};
+
+    /*
+     * Safari with cookies blocked, and a page in a partitioned frame, hand a
+     * script a `sessionStorage` whose every method throws. That is a page a
+     * reader is on, so it is a page the client has to survive.
+     */
+    const refuse = (): never => {
+        throw new Error("SecurityError: storage is not available");
+    };
 
     const globals = {
         document: {
@@ -120,12 +129,14 @@ const installPage = (): { page: Page; restore: () => void } => {
             },
         },
         navigator: { userAgent: "agent", language: "nl-NL" },
-        sessionStorage: {
-            getItem: (key: string): string | null => storage.get(key) ?? null,
-            setItem: (key: string, value: string): void => {
-                storage.set(key, value);
+        sessionStorage: options.refusesStorage
+            ? { getItem: refuse, setItem: refuse }
+            : {
+                getItem: (key: string): string | null => storage.get(key) ?? null,
+                setItem: (key: string, value: string): void => {
+                    storage.set(key, value);
+                },
             },
-        },
         fetch: (url: string, init: { body: string }): Promise<void> => {
             assert.equal(url, DEFAULT_ENDPOINT);
             sent.push(JSON.parse(init.body) as EventPayload);
@@ -191,5 +202,18 @@ describe("initAnalytics", () => {
 
         assert.deepEqual(page.sent.map((event) => event.name),
                          ["page-view", "visibility-change"]);
+    });
+
+    it("still reports when the browser refuses storage", (t) => {
+        const { page, restore } = installPage({ refusesStorage: true });
+        t.after(restore);
+
+        initAnalytics();
+        page.beat();
+
+        assert.deepEqual(page.sent.map((event) => event.name), ["page-view", "heartbeat"]);
+        // One id for the page, not one per event: a refused read must not turn
+        // every event into a visitor of its own.
+        assert.equal(new Set(page.sent.map((event) => event.sessionId)).size, 1);
     });
 });

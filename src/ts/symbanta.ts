@@ -92,12 +92,23 @@ const generateUUID = (): string => {
     });
 };
 
-/** Return this tab's session identifier, creating it on first use. */
+/**
+ * Return this tab's session identifier, creating it on first use.
+ *
+ * A browser that refuses storage -- Safari with cookies blocked, a page in a
+ * partitioned frame -- throws on the read, so the id it throws for is this
+ * page's own rather than the script's last line: the first event is worth more
+ * than the id that would have named it.
+ */
 const sessionId = (): string => {
-    const stored = sessionStorage.getItem(SESSION_KEY);
-    if (stored) return stored;
     const created = generateUUID();
-    sessionStorage.setItem(SESSION_KEY, created);
+    try {
+        const stored = sessionStorage.getItem(SESSION_KEY);
+        if (stored) return stored;
+        sessionStorage.setItem(SESSION_KEY, created);
+    } catch {
+        // The id this page made is the one it reports with.
+    }
     return created;
 };
 
@@ -109,9 +120,13 @@ export function initAnalytics(): void {
     const domain = scriptTag?.getAttribute("data-domain") || window.location.hostname;
     const interval = heartbeatInterval(scriptTag?.getAttribute("data-interval") ?? null);
 
+    // Asked once per page rather than once per event: a refused storage read
+    // would otherwise give every event an id of its own.
+    const id = sessionId();
+
     const environment = (): EventEnvironment => ({
         domain,
-        sessionId: sessionId(),
+        sessionId: id,
         userAgent: navigator.userAgent,
         url: window.location.href,
         referrer: document.referrer || null,
