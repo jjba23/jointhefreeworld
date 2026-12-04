@@ -309,6 +309,6 @@ If you find a class that paints nothing, a name the pruner misses, or a family y
 
 * Closing
 
-A stylesheet is one of the few things on a web page that a person can still read all the way down: rules, selectors, values. A generator in the middle of it is only a problem when the generator is a black box. The year's work was making that box glass: a build you can call from a Scheme prompt, a pruner that says which classes it kept and which names nothing defines, and a served file I can account for line by line.
+A stylesheet is one of the few things on a web page that a person can still read all the way down: rules, selectors, values. A generator in the middle of it is only a problem when the generator is a black box.
 
-That is the whole pitch. Not that Lisp makes CSS faster, or that a framework should be a language, but that a framework you can rewrite is a better neighbour to a browser than one you can only configure.
+This year's work was making that box less opaque: a build you can call from a Scheme prompt, a pruner that says which classes it kept and which names nothing defines, and a served file I can account for line by line.
