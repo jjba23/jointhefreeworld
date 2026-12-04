@@ -157,3 +157,11 @@ export function initAnalytics(): void {
         if (document.visibilityState === "hidden") sendEvent("visibility-change");
     });
 }
+
+/*
+ * The tag is the switch: a page fetches this module and the module runs. Node
+ * imports it too, for the values above, and has no `document` -- that absence,
+ * not a browser check, is what the guard tests. Without this call the page
+ * loads the file and the file says nothing at all.
+ */
+if (typeof document !== "undefined") initAnalytics();

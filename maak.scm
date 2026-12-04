@@ -59,6 +59,14 @@
 (define js-test-files
   '("search" "theme" "symbanta" "repl"))
 
+;; Page scripts a test loads the way a browser does. A test bundle inlines what
+;; it imports, so an entry point's own top-level code has already run by then;
+;; bundling the entry beside the tests lets the test import the file at run
+;; time, with the page's globals in place first -- which is what a script tag
+;; does. Only the ones with something to say about being loaded are listed.
+(define js-test-page-files
+  '("symbanta"))
+
 (define (js-run args)
   "Run ARGS with the pinned Node, which is where the js tools get a runtime.
 
@@ -99,6 +107,15 @@ the site and a CI run builds it with the Node the channels name."
                          (~ "test/js/~a.test.ts" test)) js-test-files)
                   (list "--bundle" "--platform=node" "--format=esm"
                         "--outdir=.js-tests" "--log-level=warning")))
+  ;; A page's entry point keeps its own name, so a test can import it by the
+  ;; address the browser would fetch it from.
+  (for-each (lambda (page)
+              (js-run (list (js-tool "esbuild")
+                            (~ "~a/~a.ts" js-source-dir page)
+                            "--bundle" "--platform=node" "--format=esm"
+                            "--log-level=warning"
+                            (~ "--outfile=.js-tests/~a.js" page))))
+            js-test-page-files)
   (js-run (cons "node"
                 (cons "--test"
                       (map (lambda (test)
