@@ -1,5 +1,4 @@
-.org-cache/
-.packages/
 public/
 node_modules/
 .js-tests/
+reports/

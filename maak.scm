@@ -6,7 +6,7 @@
 (define-module (maak)
   #:export (agents build build-and-serve build-js check default deploy dev 
             fetch-skill fmt hot-reload hr kill-server lint lint-css 
-            lint-elisp lint-js serve share-card slurp test test-js version 
+            lint-guile lint-js serve share-card slurp test test-js version
             version-check sync-version release)
   #:declarative? #t
   #:use-module (maak maak)
@@ -26,17 +26,8 @@
 (define deploy-dir
   "/srv/http/jointhefreeworld.org")
 
-;; The Emacs Lisp script to run for indenting ELisp files.
-(define emacs-lisp-indent-cmd
-  '(progn (indent-region (point-min)
-                         (point-max) nil)
-          (untabify (point-min)
-                    (point-max))
-          (delete-trailing-whitespace)
-          (save-buffer)))
-
 (define hot-reload-file-types
-  '(org el scm css ts))
+  '(org scm css ts))
 
 ;; ====== The client side ======
 
@@ -44,7 +35,7 @@
 ;; published script directory and tsc checks their types.  Both come from the
 ;; pinned devDependencies in package.json, and the first task that needs them
 ;; installs them once into ./node_modules -- the same bargain the build makes
-;; with its Emacs packages in ./.packages.
+;; with its Guile packages in manifest.scm.
 (define js-source-dir
   "src/ts")
 
@@ -70,7 +61,7 @@
 (define (js-run args)
   "Run ARGS with the pinned Node, which is where the js tools get a runtime.
 
-The build already goes through `guix time-machine' for Emacs; the client side
+The build already goes through `guix time-machine' for Guile; the client side
 goes through it for the same reason, so a machine without Node can still build
 the site and a CI run builds it with the Node the channels name."
   (time-machine-manifest-shell args
@@ -125,23 +116,17 @@ the site and a CI run builds it with the Node the channels name."
 
 (define* (build #:key ci?)
   "Build the project."
-  (delete-file-recursively ".org-cache")
   (remkdir-p "./public")
   ;; CI goes through `#:env' rather than as a `CI=... ' prefix: `env' sets it
-  ;; for the pinned shell itself, which is what makes it reach emacs inside it.
-  (time-machine-manifest-shell (list "emacs"
-                                     "-Q"
-                                     "--batch"
-                                     "-l"
-                                     "./jointhefreeworld-site.el"
-                                     "--funcall"
-                                     "jfw/publish")
+  ;; for the pinned shell itself, which is what makes it reach Guile inside it.
+  (time-machine-manifest-shell (list "guile"
+                                     "-L"
+                                     "./src"
+                                     "-s"
+                                     "./jointhefreeworld-site.scm")
                                #:env (list (~ "CI=~a"
                                               (if ci? "true" "false")))
                                #:verbose? #t)
-  (cp "./static" "./public/static")
-  (cp "./static/robots.txt" "./public/robots.txt")
-  (cp "./static/sitemap.xml" "./public/sitemap.xml")
   ;; The scripts are the one part of ./static that is compiled rather than
   ;; copied, so they are written after the copy and beside the rest.
   (build-js))
@@ -161,25 +146,6 @@ the site and a CI run builds it with the Node the channels name."
              "style"
              "-f"
              "{}"
-             ";")
-       #:verbose? #t)
-  ;; The elisp pass works on absolute paths, which is what `find ~+' used to
-  ;; ask the shell for; the indenting form reaches emacs as one word.
-  (run (list "find"
-             (getcwd)
-             "-maxdepth"
-             "8"
-             "-name"
-             "*.el"
-             "-type"
-             "f"
-             "-exec"
-             "emacs"
-             "-Q"
-             "--batch"
-             "{}"
-             "--eval"
-             (~ "~s" emacs-lisp-indent-cmd)
              ";")
        #:verbose? #t))
 
@@ -240,33 +206,37 @@ the site and a CI run builds it with the Node the channels name."
              "static/css/*.css")
        #:expand? #t))
 
-(define (lint-elisp)
-  "Load the build script in batch mode to catch load-time errors."
-  ;; Loading the entry point is the check; an `--eval (message ...)' would be
-  ;; handed to `sh' unquoted, because Maak runs a command as one string, and
-  ;; the parenthesis would end the command there.
-  (time-machine-manifest-shell (list "emacs" "-Q" "--batch" "-l"
-                                     "./jointhefreeworld-site.el")))
+(define (lint-guile)
+  "Load the build modules to catch load-time errors."
+  ;; Loading the entry module is the check; the expression is quoted as one
+  ;; word because Maak runs a command as one shell line.
+  (time-machine-manifest-shell (list "guile"
+                                     "-L"
+                                     "./src"
+                                     "-c"
+                                     "'(use-modules (jfw site))'")
+                               #:verbose? #t))
 
 (define (lint)
   "Run every project linter."
   (lint-css)
-  (lint-elisp)
+  (lint-guile)
   (lint-js))
 
 (define (test)
-  "Run the ERT test suite for the build script, then the JS unit tests."
-  ;; The tests load jointhefreeworld-site.el itself rather than a copy of its
-  ;; rules, so a run also proves that the script still loads.  They run in
-  ;; the same pinned environment as the build, which is what makes a failure
-  ;; mean a defect rather than a missing package.
-  (time-machine-manifest-shell (list "emacs"
-                                     "-Q"
-                                     "--batch"
-                                     "-l"
-                                     "./test/jointhefreeworld-site-test.el"
-                                     "-f"
-                                     "ert-run-tests-batch-and-exit"))
+  "Run the Veritas test suite for the build, then the JS unit tests."
+  ;; The tests use the site's own modules rather than a copy of their rules,
+  ;; so a run also proves that the modules still load.  They run in the same
+  ;; pinned environment as the build, which is what makes a failure mean a
+  ;; defect rather than a missing package.
+  (time-machine-manifest-shell (list "guile"
+                                     "-L"
+                                     "./src"
+                                     "-L"
+                                     "./test"
+                                     "-c"
+                                     "'((@ (veritas runner) run-tests))'")
+                               #:verbose? #t)
   ;; The client-side tests come after them and are just as much a part of
   ;; what a change has to keep true.
   (test-js))
@@ -302,9 +272,13 @@ the site and a CI run builds it with the Node the channels name."
   "Deploy the project."
   (build #:ci? #t)
   (delete-file-recursively (~ "~a/index.html" deploy-dir))
+  (delete-file-recursively (~ "~a/404.html" deploy-dir))
   (delete-file-recursively (~ "~a/blog" deploy-dir))
   (delete-file-recursively (~ "~a/portfolio" deploy-dir))
-  (delete-file-recursively (~ "~a/documentation/index.html" deploy-dir))
+  (delete-file-recursively (~ "~a/documentation" deploy-dir))
+  (delete-file-recursively (~ "~a/platform" deploy-dir))
+  (delete-file-recursively (~ "~a/ai-policy" deploy-dir))
+  (delete-file-recursively (~ "~a/code-of-conduct" deploy-dir))
   ;; The social cards are generated from the articles that exist today, so
   ;; the directory goes the same way as the pages: a card for a deleted
   ;; article must not survive its article.

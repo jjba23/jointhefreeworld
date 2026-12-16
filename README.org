@@ -1,11 +1,11 @@
 #+title: jointhefreeworld
-#+subtitle: a static web-site built from Org mode with GNU Emacs
+#+subtitle: a static web-site built from Org mode with GNU Guile
 #+author: Josep Bigorra
 #+email: jjbigorra@gmail.com
 #+language: en
 #+options: num:nil toc:nil
 
-[[./badges/emacs-lisp.svg]] [[./badges/maak.svg]] [[./badges/license-mit.svg]] [[./badges/jointhefreeworld-org.svg]]
+[[./badges/guile.svg]] [[./badges/maak.svg]] [[./badges/license-mit.svg]] [[./badges/jointhefreeworld-org.svg]]
 
 #+attr_html: :width 160 :alt jointhefreeworld logo
 [[file:logo.svg]]
@@ -20,14 +20,14 @@ If you like my work, please support me by [[https://bmc.link/jjbigorra][buying m
 
 * What this project is
 
-Everything here is free software. The sources are Org mode files, and the build is a single Emacs Lisp program that exports those files into a static web-site.
+Everything here is free software. The sources are Org mode files, and the build is a Guile Scheme program that exports those files into a static web-site.
 
 A static web-site is a directory of finished HTML, CSS, JavaScript and image files. A web server hands those files to a browser without running any program of its own, so there is no database to administer, no server-side language to keep patched, and no page that can fail to render because a daemon is down. The price is that anything dynamic happens in the browser instead.
 
 That trade is deliberate here, and its consequences shape the whole design:
 
 - *Org is the source of truth.* You write prose, headings, lists, tables and code blocks in Org mode, and the exporter turns them into HTML. There is no second copy of the content in a template language.
-- *The build is a small library, not one file.* =jointhefreeworld-site.el= installs the packages and publishes the site; the work itself lives in =lisp/jfw-*.el=, one module per subject: the export backend, the page layout, the pages themselves, the blog, the radar, the social cards, the structured data and the feed. The build script is also its own documentation: every function carries a docstring explaining why it exists.
+- *The build is a small library, not one file.* =jointhefreeworld-site.scm= publishes the site; the work itself lives in =src/jfw/*.scm=, one module per subject: the Org reader, the export backend, the page layout, the pages themselves, the blog, the radar, the social cards, the structured data, the search index and the feed. The build script is also its own documentation: every function carries a docstring explaining why it exists.
 - *Nothing reaches the reader that a page did not ask for.* The REPL is a small interpreter in its own right, and a page downloads it only when it names it. The tech radar needs no script at all: the build draws it.
 - *Pages degrade gracefully.* The REPL's answers are in the Org source as well, and everything else dynamic — the radar, the archive, the keyword index, the previous and next links — is written into the page by the build, so a reader without JavaScript still gets every fact the site has.
 
@@ -98,9 +98,9 @@ Work Sans sets the prose, Source Serif 4 the serif runs, and JuliaMono everythin
 
 | Surface                                    | Source of truth                                              |
 |--------------------------------------------+--------------------------------------------------------------|
-| The line, and the front page's title        | =lisp/jfw-core.el= (=jfw/brand-line=, =jfw/site-title=)       |
-| The default meta description and card alt   | =lisp/jfw-core.el=, =lisp/jfw-pages.el=                       |
-| The footer's wordmark and line              | =lisp/jfw-ui.el=                                              |
+| The line, and the front page's title        | =src/jfw/core.scm= (=brand-line=, =site-title=)               |
+| The default meta description and card alt   | =src/jfw/core.scm=, =src/jfw/pages.scm=                        |
+| The footer's wordmark and line              | =src/jfw/ui.scm=                                              |
 | The mark, at 64 units square                | =logo.svg=                                                    |
 | The favicon                                 | =static/img/favicon.png=, rasterised from the mark            |
 | The site-wide social card                   | =static/img/share-default.svg=, rasterised with =maak share-card= |
@@ -114,21 +114,21 @@ A change of brand is a change to those files and a =maak test= run: the suite fa
 
 * What you need
 
-- *GNU Emacs 29.1 or newer.* Older releases lack parts of the publishing API the build relies on.
+- *GNU Guile 3.0 or newer.* The build is written in Guile Scheme, parses Org with OrgWebAlchemy and writes JSON with guile-json. All three are declared in =manifest.scm=, so the pinned Guix shell has what the build needs.
 - *Git.* The build reads the repository for two things: the short commit hash printed in the footer, and the date each Org file was last changed, which becomes the page's modification date. Without a repository, the build continues and prints =unknown= instead.
-- *Network access on the first build.* The build installs its Emacs packages into =./.packages=, a directory of its own rather than your =~/.emacs.d/elpa=, and the first client-side task installs the pinned TypeScript and esbuild from =package.json= into =./node_modules=.
-- *GNU Guix and Maak, optionally.* The task runner described below drives development, linting and deployment. You can publish the site with plain Emacs and skip all of it.
+- *Network access on the first client-side task.* The first JavaScript task installs the pinned TypeScript and esbuild from =package.json= into =./node_modules=.
+- *GNU Guix and Maak, optionally.* The task runner described below drives development, linting and deployment. You can run the build with plain Guile when the Guile libraries are on the load path, and skip all of it.
 - *Node.js, for stylesheet work only.* The CSS linter is a Node program.
 - *Two extra Guix packages, for one task only.* Regenerating the site-wide social card by hand needs Inkscape and pngquant; nothing else touches them.
 - *A rasteriser and a font, declared in the manifest.* The per-article social cards are drawn during the build by =rsvg-convert= from librsvg, using the DejaVu fonts; both are in =manifest.scm=, so the build's own environment has what a card needs. A build outside it still succeeds: those pages keep the site-wide card and the log says so once.
 
-The Emacs packages the build installs are =use-package=, =esxml= for building HTML out of s-expressions, =htmlize= for colouring source blocks, =webfeeder= for the RSS feed, and the major modes =haskell-mode=, =rust-mode= and =kotlin-mode=, which fontify code blocks written in those languages. All of them come from MELPA and MELPA Stable, except =use-package=, which is built in.
+The Guile libraries the build uses are =guile-orgwebalchemy= for parsing Org, =guile-json= for the search index and structured data, and =guile-veritas= for the test suite. Guix declares all of them in =manifest.scm=.
 
 * How the build works
 
 Publishing the site happens in five stages, in this order:
 
-1. *Export.* =org-publish-all= walks the projects in =org-publish-project-alist= and exports every Org file below =./docs= to HTML below =./public=, drawing each blog article's social card while that article is in front of it, writing the blog's index pages out of the articles they list, and drawing the tech radar from the article that describes it. The export is forced, so every page is written again rather than skipped as unchanged.
+1. *Export.* =publish-site!= walks every Org file below =./docs=, parses it with OrgWebAlchemy in =src/jfw/org.scm=, and writes HTML below =./public= through the site renderer, drawing each blog article's social card while that article is in front of it, writing the blog's index pages out of the articles they list, and drawing the tech radar from the article that describes it. The export is forced, so every page is written again rather than skipped as unchanged.
 2. *Wrap.* Each exported page passes through a template that adds the document head, the shared header and footer, the metadata and the structured data.
 3. *Feed.* The blog articles are collected into =./public/rss.xml=.
 4. *Index.* The Org files below =./docs= are read back into =./public/search.json=, the one file the site's search box fetches. Only the sources are read: neither the build's own files nor the server's directory are indexed, and nothing is searched at request time.
@@ -138,25 +138,27 @@ The export stage is worth understanding first, because it decides where every UR
 
 ** The modules
 
-The build is split by subject rather than written as one long file, so that a change to the blog does not mean reading the radar's geometry to find it. =jointhefreeworld-site.el= is the entry point: it installs the packages, puts =lisp/= on the load path, requires the modules and provides =jfw/publish=.
+The build is split by subject rather than written as one long file, so that a change to the blog does not mean reading the radar's geometry to find it. =jointhefreeworld-site.scm= is the entry point: it puts =src/= on the load path, loads =(jfw site)= and calls =publish-site!=.
 
 | File                        | What lives there                                                                 |
 |-----------------------------+----------------------------------------------------------------------------------|
-| =lisp/jfw-core.el=          | The site's constants: what it is called, where it lives, its colours and the scripts a page may ask for. |
-| =lisp/jfw-pages.el=         | The URL layout, the text and date helpers, the rail, and the publish projects.    |
-| =lisp/jfw-ui.el=            | The header, the footer and the theme chooser.                                     |
-| =lisp/jfw-blog.el=          | Article metadata, the listings, the archive, the keyword index, related reading and the radar's special block. |
-| =lisp/jfw-search.el=        | The search index: the words each page contributes, and where the file is written. |
-| =lisp/jfw-radar.el=         | Reading the radar article and drawing it as SVG, at build time.                   |
-| =lisp/jfw-cards.el=         | The social cards, drawn from the title the page already carries.                   |
-| =lisp/jfw-jsonld.el=        | The structured data block.                                                       |
-| =lisp/jfw-export.el=        | The export backend, the page template, the code blocks, the feed and the task entry point. |
+| =src/jfw/core.scm=          | The site's constants: what it is called, where it lives, its colours and the scripts a page may ask for, plus paths, dates and file helpers. |
+| =src/jfw/pages.scm=         | The URL layout, the rail, and the publish projects.                              |
+| =src/jfw/org.scm=           | Reading Org with OrgWebAlchemy, the preprocessor and the HTML renderer.          |
+| =src/jfw/ui.scm=            | The header, the footer and the theme chooser.                                    |
+| =src/jfw/blog.scm=          | Article metadata, the listings, the archive, the keyword index and related reading. |
+| =src/jfw/search.scm=        | The search index: the words each page contributes, and where the file is written. |
+| =src/jfw/radar.scm=         | Reading the radar article and drawing it as SVG, at build time.                  |
+| =src/jfw/cards.scm=         | The social cards, drawn from the title the page already carries.                 |
+| =src/jfw/jsonld.scm=        | The structured data block.                                                       |
+| =src/jfw/export.scm=        | The export backend, the page template, the code blocks, the feed and the page entry point. |
+| =src/jfw/site.scm=          | The publish pipeline: export, copy, search index, feed and cards.                 |
 
-A module is loaded once per run and may require another; =jfw-export= requires all of them, because it is the one that writes the pages.
+A module is loaded once per run and may load another; =(jfw site)= loads the modules that write the pages.
 
 ** The publish projects
 
-A publish project pairs a directory of Org files with a directory of HTML output. Editing the table in =lisp/jfw-pages.el= moves the pages and their canonical URLs together, because the build reads the URL prefix back out of this same table.
+A publish project pairs a directory of Org files with a directory of HTML output. Editing the table in =src/jfw/pages.scm= moves the pages and their canonical URLs together, because the build reads the URL prefix back out of this same table.
 
 | Project                     | Org sources           | Output             | URL prefix       |
 |-----------------------------+-----------------------+--------------------+------------------|
@@ -210,21 +212,21 @@ Two more touches are worth naming because you will see them in a browser. The th
 
 ** The header and the navigation
 
-The bar's links come from one table in the build script, =jfw/nav-links=, which pairs each label with either a site-relative path or an absolute URL. A second table, =jfw/nav-primary-paths=, says which of them stay on the bar: five places a reader goes next are worth naming, and the four they go once — the two policies, the source host, the professional profile — wait behind a =more= disclosure that is a real =details= element, so it opens with no script at all.
+The bar's links come from one table in =src/jfw/ui.scm=, =nav-links=, which pairs each label with either a site-relative path or an absolute URL. A second table, =nav-primary-paths=, says which of them stay on the bar: five places a reader goes next are worth naming, and the four they go once — the two policies, the source host, the professional profile — wait behind a =more= disclosure that is a real =details= element, so it opens with no script at all.
 
 The entry the build marks as current is the longest site-relative link the page sits under, so an article marks its own section rather than the whole blog, and the marker is a dot of gold plus =aria-current="page"= rather than a colour alone, so it survives a reader who cannot see the difference.
 
-Adding a link means adding one entry to =jfw/nav-links= and, unless it belongs behind =more=, one path to =jfw/nav-primary-paths=; the tests check that every link ends up in exactly one of the two groups, so a link cannot go missing between them. A page that no entry covers, such as the portfolio, leaves the bar unmarked.
+Adding a link means adding one entry to =nav-links= and, unless it belongs behind =more=, one path to =nav-primary-paths=; the tests check that every link ends up in exactly one of the two groups, so a link cannot go missing between them. A page that no entry covers, such as the portfolio, leaves the bar unmarked.
 
-The footer is written by =jfw/site-footer=: what the site is and who made it on the left, the places that are about the site rather than in it on the right, and the commit hash of the build underneath.
+The footer is written by =site-footer-html=: what the site is and who made it on the left, the places that are about the site rather than in it on the right, and the commit hash of the build underneath.
 
 ** Site search
 
 The field on the bar searches every page the site publishes, and it does so from one file. The build reads =./docs= and writes each page's title, section, date, keywords and prose into =./public/search.json=; the browser fetches that file on the first keystroke and filters it. Nothing queries the server at search time, nothing walks a server directory, and a reader who never searches never downloads it.
 
-What goes in is the prose and the code of every Org file under =./docs=, at the address =jfw/file-page-path= already computes for it. What stays out is the Org bookkeeping — =#+TITLE:=, =#+KEYWORDS:=, block fences and comments — and the pages that only forward readers elsewhere with =#+REDIRECT:=, because a result that lands on a forwarding page is a result that lands nowhere. The title and the keywords are kept as fields of their own, so a match in them counts for more than a match in the prose when results are ordered.
+What goes in is the prose and the code of every Org file under =./docs=, at the address =file-page-path= already computes for it. What stays out is the Org bookkeeping — =#+TITLE:=, =#+KEYWORDS:=, block fences and comments — and the pages that only forward readers elsewhere with =#+REDIRECT:=, because a result that lands on a forwarding page is a result that lands nowhere. The title and the keywords are kept as fields of their own, so a match in them counts for more than a match in the prose when results are ordered.
 
-The search needs scripting, so the field is hidden until the inline script has marked the document as JS-capable: a reader without scripting keeps the bar it had before rather than a field that cannot answer. The index is a build artifact like the pages and the feed, written by =jfw/write-search-index=, which =jfw/publish= calls after the export; a new Org file under =./docs= is in it on the next build, and a deleted one is gone.
+The search needs scripting, so the field is hidden until the inline script has marked the document as JS-capable: a reader without scripting keeps the bar it had before rather than a field that cannot answer. The index is a build artifact like the pages and the feed, written by =write-search-index=, which =publish-site!= calls after the export; a new Org file under =./docs= is in it on the next build, and a deleted one is gone.
 
 Two more listings answer questions that are not about one category:
 
@@ -477,7 +479,7 @@ What a page downloads:
 
 The rule is the one the rest of the site keeps: a page downloads a script only if it asks for it. Two files are site-wide because their job is site-wide; the landing page's file is a request the other pages never make, and the REPL's file is fetched only by the page that asked for it. Nothing is preloaded speculatively — the search index is the clearest case, fetched on the first keystroke and not before.
 
-The sources are built by =maak build=, which runs =esbuild= after copying =./static=. The tools come from the pinned =devDependencies= in =package.json=: the first JavaScript task installs them with =npm ci= into =./node_modules=, the same way the first build installs its Emacs packages into =./.packages=. =tsc= checks the types and never emits; =esbuild= does the emitting, and it runs inside the pinned Guix shell, so a machine without Node can still build the site.
+The sources are built by =maak build=, which runs =esbuild= after copying =./static=. The tools come from the pinned =devDependencies= in =package.json=: the first JavaScript task installs them with =npm ci= into =./node_modules=, and both tools are declared in =manifest.scm=. =tsc= checks the types and never emits; =esbuild= does the emitting, and it runs inside the pinned Guix shell, so a machine without Node can still build the site.
 
 Because a module is fetched in CORS mode, a page's scripts are referenced by their path on the page's own host (=/static/js/site.js=) rather than by the absolute URL the rest of the metadata uses. Open the development build at =http://localhost:50011=, the address it was built for: opening it at =127.0.0.1= makes the module fetches cross-origin, and the browser refuses them.
 
@@ -489,13 +491,13 @@ Because a module is fetched in CORS mode, a page's scripts are referenced by the
 
 ** Adding a page script
 
-A script that only some pages need is an entry point of its own: a file under =src/ts/=, a name in =jfw/page-script-alist= in =lisp/jfw-core.el=, and a name in =js-entry-points= in =maak.scm=. A page asks for it with =#+SCRIPTS: name=, and the build reports a name it does not know rather than silently doing nothing. A script that every page needs goes into =site.ts= instead, and a script that only one kind of page needs can be a dynamic import like =home.js=.
+A script that only some pages need is an entry point of its own: a file under =src/ts/=, a name in =page-script-alist= in =src/jfw/core.scm=, and a name in =js-entry-points= in =maak.scm=. A page asks for it with =#+SCRIPTS: name=, and the build reports a name it does not know rather than silently doing nothing. A script that every page needs goes into =site.ts= instead, and a script that only one kind of page needs can be a dynamic import like =home.js=.
 
 ** Testing the client side
 
 The tests are =test/js/*.test.ts=, run by =node:test= and =node:assert=, and they are why the search and the interpreter are split the way they are: =search.ts= exports the ranking and the quoting as functions over plain values, and =repl-core.ts= has no browser in it, so a test can state what a query scores, what a quote looks like and what =(+ 1 2)= answers without a page.
 
-The browser-only half — the DOM, the keyboard, the clipboard — is checked in a browser, which is what =maak build-and-serve= is for. The tests are bundled with =esbuild= before they run, so Node needs to understand neither TypeScript nor the import graph: =maak test-js= writes them to =./.js-tests= and points =node --test= at them. =maak test= runs them after the Emacs suite, so a deploy is gated on both.
+The browser-only half — the DOM, the keyboard, the clipboard — is checked in a browser, which is what =maak build-and-serve= is for. The tests are bundled with =esbuild= before they run, so Node needs to understand neither TypeScript nor the import graph: =maak test-js= writes them to =./.js-tests= and points =node --test= at them. =maak test= runs them after the Veritas suite, so a deploy is gated on both.
 
 
 ** Analytics and privacy
@@ -522,7 +524,7 @@ Only the blog articles get a card. An index, a landing page, a policy or a docum
 
 That task exports the SVG with Inkscape and compresses the result with pngquant, both of which you must have available. It concerns the site-wide card only.
 
-The type on a generated card is measured with the glyph advances of DejaVu Sans, which are declared in the build script because Emacs cannot measure a font in a batch build. Those advances decide how a title wraps and at which size it is set, so a title is laid out the way the rasteriser will draw it: no card overflows its own frame, and none is shrunk past legibility — a title that no size can hold is cut at a word boundary and marked with an ellipsis. Because a card is drawn during the build and not by a step of its own, a missing =rsvg-convert= does not fail the build: it reports how many cards it could not draw, and those pages keep the site-wide card rather than pointing a crawler at a file that is not there.
+The type on a generated card is measured with the glyph advances of DejaVu Sans, which are declared in the build script because the build cannot measure a font in a batch build. Those advances decide how a title wraps and at which size it is set, so a title is laid out the way the rasteriser will draw it: no card overflows its own frame, and none is shrunk past legibility — a title that no size can hold is cut at a word boundary and marked with an ellipsis. Because a card is drawn during the build and not by a step of its own, a missing =rsvg-convert= does not fail the build: it reports how many cards it could not draw, and those pages keep the site-wide card rather than pointing a crawler at a file that is not there.
 
 ** Structured data
 
@@ -540,10 +542,11 @@ Both files are static and live in =static/=, copied into the output on every bui
 
 * Building the site
 
-The whole publish is one command:
+The whole publish is one command inside the pinned environment:
 
 #+begin_src sh
-  emacs -Q --batch -l ./jointhefreeworld-site.el --funcall jfw/publish
+  guix time-machine --channels=channels.scm -- shell -m manifest.scm \
+    -- guile -L ./src -s ./jointhefreeworld-site.scm
 #+end_src
 
 With Maak installed, the same work is wrapped with the housekeeping the project expects:
@@ -552,13 +555,12 @@ With Maak installed, the same work is wrapped with the housekeeping the project 
   maak build
 #+end_src
 
-That task does three things the bare command does not:
+That task does two things the bare command does not:
 
-- It deletes =./.org-cache=, the directory where Emacs records what it last exported, so a build starts from a known state instead of from whatever the previous one left behind.
-- It empties =./public= before the export, so a file that no longer has a source cannot survive in the output.
-- It copies =./static=, =robots.txt= and =sitemap.xml= beside the generated pages afterwards.
+- It runs the build in the pinned Guix shell described by =channels.scm= and =manifest.scm=, so the Guile, OrgWebAlchemy and guile-json versions are reproducible.
+- It bundles the TypeScript sources into =./public/static/js= with =esbuild= after the site pages are written.
 
-The batch invocation is not incidental. =maak build= runs Emacs through =guix time-machine= against the pinned channels in =channels.scm= and the manifest in =manifest.scm=, which is what makes the build reproducible. The tooling matters less than the property, though: the exporter itself is Emacs's own Org publishing machinery, so a build on any Emacs 29.1 or newer produces the same site.
+The publish itself writes every page into =./public=, copies =./static=, =robots.txt= and =sitemap.xml= beside them, writes =rss.xml=, =search.json= and the social cards, and leaves no dependence on a previous build's page cache.
 
 ** Where the output goes
 
@@ -595,36 +597,36 @@ One consequence of the build's design is worth knowing before you test a change:
 
 | Task                  | What it does                                                                 |
 |-----------------------+------------------------------------------------------------------------------+
-| =maak dev=            | Watches Org, Emacs Lisp, Scheme and CSS files and reruns the build and the server on every change |
+| =maak dev=            | Watches Org, Scheme, CSS and TypeScript files and reruns the build and the server on every change |
 | =maak hr=             | An alias for =dev=                                                             |
 | =maak build=          | One production build into =./public=                                           |
 | =maak serve=          | Serves the existing =./public= on port 50011                                   |
 | =maak build-and-serve= | Builds, then serves                                                           |
-| =maak fmt=            | Formats the Scheme and Emacs Lisp sources                                      |
+| =maak fmt=            | Formats the Scheme sources                                                     |
 | =maak lint-css=       | Runs stylelint with fixes over the stylesheet                                  |
 | =maak lint-js=        | Type-checks the TypeScript sources and their tests with =tsc=                  |
-| =maak lint-elisp=     | Loads the build script in batch mode, to catch a load-time error early         |
+| =maak lint-guile=     | Loads the build modules, to catch a load-time error early                      |
 | =maak lint=           | Runs both linters                                                              |
-| =maak test=           | Runs the ERT suite for the build script, then the client-side unit tests        |
+| =maak test=           | Runs the Veritas suite for the build script, then the client-side unit tests    |
 | =maak test-js=        | Bundles and runs the client-side unit tests only                                |
 | =maak build-js=       | Bundles the TypeScript into =public/static/js= without rebuilding the site       |
 | =maak check=          | Runs every linter, then the tests                                              |
 | =maak share-card=     | Regenerates the site-wide social card from its SVG                             |
 | =maak deploy=         | Builds for production and copies the result to the deployment directory        |
 
-=maak fmt= runs =guix style= over the Scheme files and indents the Emacs Lisp files, removing tabs and trailing whitespace. Run it before committing; it is the reason the sources look uniform.
+=maak fmt= runs =guix style= over the Scheme files, removing tabs and trailing whitespace. Run it before committing; it is the reason the sources look uniform.
 
-=maak check= is the gate to run before pushing: it lints the stylesheet, loads the build script, and then runs the tests described below.
+=maak check= is the gate to run before pushing: it lints the stylesheet, loads the Guile modules, and then runs the tests described below.
 
 * Tests
 
-The build is a program, and the tests treat it as one. =test/jointhefreeworld-site-test.el= is an ERT suite that loads =jointhefreeworld-site.el= itself rather than a copy of its rules, so a rule that changes shape in the build fails the suite instead of quietly disagreeing with a second copy of itself.
+The build is a program, and the tests treat it as one. =test/veritas/unit/site-spec.scm= is a Veritas suite that loads the =(jfw ...)= modules themselves rather than a copy of their rules, so a rule that changes shape in the build fails the suite instead of quietly disagreeing with a second copy of itself.
 
 #+begin_src sh
   maak test
 #+end_src
 
-The suite needs no site build and writes nothing outside a temporary directory; a run takes well under a second once the Emacs packages the build installs are present. It covers:
+The suite needs no site build and writes nothing outside a temporary directory; a run takes well under a minute once the Guile libraries are on the load path. It covers:
 
 | Area            | What is checked                                                                |
 |-----------------+--------------------------------------------------------------------------------|
@@ -638,6 +640,8 @@ The suite needs no site build and writes nothing outside a temporary directory; 
 | Structured data | That an article is a BlogPosting with its dates and section, that any other page is a WebPage, and that a title cannot close the script element |
 | Tech radar      | That the article leads with the four rings in order, that each ring names layers from the known set, and that DeepSeek is trialled as a tool |
 | Template        | That a generated page carries the document head, the chrome, the footer and the content, and that no placeholder survives |
+| Site search     | That the index keeps a page's prose and code, drops its Org metadata, covers every published page under =./docs=, and writes valid JSON |
+| Brand           | That the home page title leads with the brand, the footer carries the line, and the logo is well-formed SVG in the site palette |
 | Client side     | That the page's scripts are ES modules asked for by the page's own address, that the search ranks a title above a keyword above the prose and quotes around the hit, that the analytics interval refuses a bad value, and that the whole interpreter still answers |
 
 Because the tests read the real content as well, they also catch a repository problem that has nothing to do with code: an article with no title, or with a date the build cannot read, fails the suite rather than the build log.
@@ -666,14 +670,14 @@ Nothing here replaces looking at the site. The tests prove that the pages say th
   package.json              the pinned client-side devDependencies, and nothing else
   package-lock.json         the exact versions npm ci installs
   tsconfig.json             the TypeScript settings, strict and noEmit
-  jointhefreeworld-site.el  the build: export backend, layout, metadata, feed, entry point
-  test/                     the ERT suite for the build, run by `maak test'
+  jointhefreeworld-site.scm the build entry point: runs the complete publish
+  src/jfw/                  the Guile modules that build the site
+  test/veritas/unit/        the Veritas suite for the build, run by `maak test'
   maak.scm                  the task runner
-  manifest.scm channels.scm the Guix packages and the pinned channels
-  batch-indent.el           the indentation helper used by the formatting task
+  manifest.scm channels.scm the Guile packages and the pinned channels
   .stylelintrc.yml          the stylesheet rules
   .github/workflows/ci.yml  the continuous integration configuration
-  .gitignore                ignores the build outputs: .org-cache/, .packages/, public/
+  .gitignore                ignores the build outputs: public/, node_modules/, .js-tests/
 #+end_example
 
 * Deployment
@@ -682,7 +686,7 @@ Deployment is a copy. The site is served from =/srv/http/jointhefreeworld.org= b
 
 The build that runs for the live site differs in exactly one way: the =CI= environment variable. The build script chooses the absolute URL it writes into canonical links, cards and the feed based on it, using the real host when =CI=true= and the local address otherwise. That is why a development build's absolute URLs point at your own machine and a deployed build's do not.
 
-=maak deploy= performs the copy in a careful order. It builds with =CI=true=, then removes the previously published =index.html=, =blog=, =portfolio=, =documentation/index.html= and =og= from the deployment directory before copying the new output over it. Those deletions exist so that pages and cards you removed from the sources do not linger on the server: a card is generated from the articles that exist today, so last year's card for a deleted article is exactly the kind of file that would survive a plain copy.
+=maak deploy= performs the copy in a careful order. It builds with =CI=true=, then removes the previously published =index.html=, =404.html=, =blog=, =portfolio=, =documentation=, =platform=, =ai-policy=, =code-of-conduct=, =og= and =static/js= from the deployment directory before copying the new output over it. Those deletions exist so that pages and cards you removed from the sources do not linger on the server: a card is generated from the articles that exist today, so last year's card for a deleted article is exactly the kind of file that would survive a plain copy.
 
 On [[https://github.com/jjba23/jointhefreeworld][GitHub]], a push to the =trunk= branch triggers continuous integration. The workflow in =.github/workflows/ci.yml= has no steps of its own: it calls the shared =byggsteg-github= workflow, which asks Byggsteg, the Guile Scheme build orchestrator, for a token, submits a job naming the =maak-test= and =maak-deploy= tasks, and follows that job's log to a green or a red build. The heavy work happens on the build host, not on the forge, and the workflow needs only the =BYGGSTEG_EMAIL= and =BYGGSTEG_PASSWORD= repository secrets, which it inherits.
 
@@ -690,7 +694,7 @@ On [[https://github.com/jjba23/jointhefreeworld][GitHub]], a push to the =trunk=
 
 ** A page did not change after a build
 
-The export is forced, so every page is written again on every build rather than skipped as unchanged; a page you did not touch simply comes out the same. What a build does remember is the cards: an article whose card SVG comes out identical keeps the PNG an earlier build drew, and an article whose title changed has its card redrawn and rasterised in that same build. If a build looks stale anyway, remove =./.org-cache= and build again, which is what =maak build= does for you.
+The export is forced, so every page is written again on every build rather than skipped as unchanged; a page you did not touch simply comes out the same. What a build does remember is the blog catalogue cache for the duration of one run, so a build reads the articles once. If a build looks stale anyway, remove =./public= and build again.
 
 ** The wrong typeface is showing
 
@@ -729,9 +733,9 @@ Enter the development environment with the pinned channels, then work as usual:
 Four properties make this worth the trouble:
 
 - *Pinned inputs.* =channels.scm= names one commit of Guix, so the environment is the same for everyone who asks for it.
-- *Declared packages.* =manifest.scm= lists exactly what the build needs: Emacs without a window system, the development server, the file watcher and Texinfo.
+- *Declared packages.* =manifest.scm= lists exactly what the build needs: Guile, OrgWebAlchemy, guile-json, Veritas, librsvg, the development server and the file watcher.
 - *Time travel.* =guix time-machine= can rebuild the exact environment of any point in the repository's history, which is how a build from a year ago can still be diagnosed.
-- *Nothing global.* No part of the project installs into your profile or writes outside the repository, apart from the package directory the build creates for itself.
+- *Nothing global.* No part of the project installs into your profile or writes outside the repository.
 
 * Contributing
 
