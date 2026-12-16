@@ -1437,6 +1437,28 @@ img {
   box-shadow: var(--box-shadow), 0 0 0 1px var(--color-border);
 }
 
+/* A captioned image is a figure rather than a paragraph that happens to
+   contain one: the picture is centred and the caption sits under it as
+   quiet annotation, not as another paragraph. */
+figure {
+  margin: var(--spacing-xxl) 0;
+  text-align: center;
+}
+
+/* `#+ATTR_HTML: :align center' writes the legacy attribute; honour it so
+   an article that asks for a centred image gets one. */
+img[align="center"] {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+figcaption {
+  margin-top: var(--spacing-md);
+  font-size: var(--text-sm);
+  color: var(--color-header-3);
+}
+
 /* A heading's anchor is there when it is wanted and quiet when it is not:
    faint until the pointer or the keyboard finds it, so it does not vie with
    the heading itself for attention. The identifier a deep link lands on is
