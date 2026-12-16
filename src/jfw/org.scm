@@ -497,7 +497,10 @@ heading index to its drawer alist and SPECIALS maps a marker to
 
 (define* (render-ast ast properties specials resolve-special)
   "Render AST to HTML, maintaining open container elements by heading level."
-  (let ((flat (if (and (pair? ast) (pair? (car ast))) ast (list ast))))
+  (let ((flat (if (or (null? ast)
+                      (and (pair? ast) (pair? (car ast))))
+                  ast
+                  (list ast))))
     (let loop ((nodes flat) (open '()) (out '()) (heading-index 0) (caption #f))
       (define (close-until level)
         (let close ((stack open) (acc out))
