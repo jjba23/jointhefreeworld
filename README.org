@@ -296,6 +296,19 @@ A heading that names a property block looks as follows:
 
 The leading commas are Org's way of writing a heading inside an example. Org removes them when it renders the example, and you must not remove them from this document: without them the example would end at its first line and the rest of it would become headings of this README.
 
+** Images and figures
+
+An Org link to an image renders as an =<img>=. The build recognises the extensions Org knows: =png=, =jpg=, =jpeg=, =gif=, =svg=, =webp=, =avif=, =bmp=, =tiff=, =tif= and =ico=, plus =data:image/...= URIs. The extension is read before any query string, so a remote thumbnail such as =photo.png?raw=1= is still an image. A =file:= prefix is dropped from the source, and the link's description becomes the image's alternative text.
+
+A paragraph that holds exactly one image becomes a figure when a caption precedes it:
+
+#+begin_example
+  #+CAPTION: The architecture
+  [[file:diagram.png][a diagram]]
+#+end_example
+
+=#+CAPTION:= may be repeated; the lines are joined with a space, and the caption is also the image's alternative text when the link itself has no description. =#+NAME:= gives the figure an identifier a link can point at. =#+ATTR_HTML:= applies to the image tag inside the figure, so =:width=, =:style= and =:alt= work as they do on an uncaptioned image.
+
 ** Adding a blog article
 
 A blog article lives under =docs/blog/articles/= in the directory of its category, and the category is part of its URL. The categories in use are =ci=, =development=, =emacs=, =freebsd=, =gnu-linux=, =go=, =haskell=, =lisps=, =personal= and =rust=.
@@ -612,11 +625,21 @@ One consequence of the build's design is worth knowing before you test a change:
 | =maak build-js=       | Bundles the TypeScript into =public/static/js= without rebuilding the site       |
 | =maak check=          | Runs every linter, then the tests                                              |
 | =maak share-card=     | Regenerates the site-wide social card from its SVG                             |
+| =maak version=        | Prints the version this checkout would be released as                         |
+| =maak version-check=  | Checks that every file naming the version names the same one                  |
+| =maak sync-version=   | Writes the version into the files that carry a copy                            |
+| =maak release=        | Cuts a release: the gate, the commit, the tag, the push and the forge release  |
 | =maak deploy=         | Builds for production and copies the result to the deployment directory        |
 
 =maak fmt= runs =guix style= over the Scheme files, removing tabs and trailing whitespace. Run it before committing; it is the reason the sources look uniform.
 
 =maak check= is the gate to run before pushing: it lints the stylesheet, loads the Guile modules, and then runs the tests described below.
+
+** Releasing
+
+This repository keeps no version file of its own: the newest tag is the version, and =maak release X.Y.Z= moves it. The task refuses to run on a dirty worktree, runs the tests and both linters as its gate, commits the release, tags it =vX.Y.Z=, pushes the branch and the tag, and opens the release on the forge with the notes it was given. The notes are a sentence or the name of a file that holds them; they become the release body.
+
+The project follows SemVer 2.0.0 for its public API: a breaking change bumps MAJOR, a new feature MINOR and a fix PATCH.
 
 * Tests
 
