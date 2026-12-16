@@ -83,6 +83,9 @@
       (assert-equal #:got (plain-text "caf&#233;")
                     #:expect "café"
                     #:name "numeric entities decode")
+      (assert-equal #:got (plain-text "&euro;")
+                    #:expect "&euro;"
+                    #:name "unknown named entities are preserved")
       (assert-equal #:got (plain-text "  ")
                     #:expect ""
                     #:name "blank input is empty"))
@@ -316,6 +319,71 @@
                         #:name "wrapped paragraph lines are joined")
            (assert-false (contains? html "CUSTOM_ID")
                          #:name "a property drawer is not in the output")))))
+    (test "HTML attribute keywords apply to the following element"
+      (let ((list-html (org->body-html "#+ATTR_HTML: :class categories :align center\n- One\n- Two\n"))
+            (image-html (org->body-html (string-append
+                                         "#+ATTR_HTML: :style display: block; margin-left: auto; margin-right: auto;\n"
+                                         "[[https://example.org/x.png]]\n")))
+            (sized-html (org->body-html "#+ATTR_HTML: :width 160 :alt jointhefreeworld logo\n[[file:logo.svg]]\n")))
+        (assert-true (contains? list-html "<ul class=\"categories\" align=\"center\">")
+                     #:name "list attributes reach the list element")
+        (assert-false (contains? list-html "ATTR_HTML")
+                      #:name "the keyword does not leak into the output")
+        (assert-true (contains? image-html
+                                "style=\"display: block; margin-left: auto; margin-right: auto;\"")
+                     #:name "style attributes keep their spaces and punctuation")
+        (assert-equal #:got (count-occurrences image-html "style=")
+                      #:expect 1
+                      #:name "the attribute replaces the default style")
+        (assert-true (contains? sized-html "width=\"160\"")
+                     #:name "image width attributes reach the image")
+        (assert-true (contains? sized-html "alt=\"jointhefreeworld logo\"")
+                     #:name "an unquoted alt value keeps all its words")
+        (assert-equal #:got (count-occurrences sized-html "alt=")
+                      #:expect 1
+                      #:name "the attribute replaces the default alt text")))
+    (test "Wrapped list items join their continuation lines"
+      (let ((flat (org->body-html "- Solid knowledge and problem-solving\n  expertise.\n- Next item\n"))
+            (ordered (org->body-html "1. First item\n   continued\n2. Second item\n"))
+            (nested (org->body-html "- Parent item\n  - Child item\n    continues here\n- Sibling\n")))
+        (assert-true (contains? flat "<li>Solid knowledge and problem-solving expertise.</li>")
+                     #:name "continuation text completes its list item")
+        (assert-false (contains? flat "<p>expertise.</p>")
+                      #:name "continuation text does not become a paragraph")
+        (assert-equal #:got (count-occurrences flat "<ul>")
+                      #:expect 1
+                      #:name "the items stay in one list")
+        (assert-true (contains? ordered "<li>First item continued</li>")
+                     #:name "ordered list continuations join too")
+        (assert-true (contains? nested "<li>Child item continues here</li>")
+                     #:name "nested list continuations join their own item")
+        (assert-true (contains? nested "<li>Parent item<ul>")
+                     #:name "nested list indentation is retained")
+        (assert-false (contains? nested "<p>continues here</p>")
+                      #:name "nested continuation text stays out of a paragraph")))
+    (test "Prose before a block renders once"
+      (let ((html (org->body-html (string-append
+                                   "Before the block.\n"
+                                   "#+begin_src scheme\n"
+                                   "(+ 1 2)\n"
+                                   "#+end_src\n"
+                                   "After the block.\n"))))
+        (assert-equal #:got (count-occurrences html "Before the block.")
+                      #:expect 1
+                      #:name "the paragraph before the block is not repeated")
+        (assert-true (contains? html "<p>Before the block.</p>")
+                     #:name "the paragraph before the block is present")
+        (assert-true (contains? html "<p>After the block.</p>")
+                     #:name "the paragraph after the block is present")))
+    (test "Empty and named documents render without errors"
+      (let ((empty (org->body-html ""))
+            (named (org->body-html "#+NAME: example\n#+begin_src scheme\n(+ 1 2)\n#+end_src\n")))
+        (assert-equal #:got empty #:expect ""
+                      #:name "an empty document has no output")
+        (assert-true (contains? named "<div id=\"example\">")
+                     #:name "a named block keeps its wrapper")
+        (assert-true (contains? named "class=\"jfw-copy\"")
+                     #:name "a named source block keeps its copy button")))
     (test "Special blocks keep their type and parameters and reach callbacks"
       (call-with-temp-org
        "#+begin_listing highlighted\n#+end_listing\n\n#+begin_radar\n#+end_radar\n"

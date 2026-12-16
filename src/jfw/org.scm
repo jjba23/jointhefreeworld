@@ -9,7 +9,7 @@
   #:use-module (ice-9 regex)
   #:use-module (ice-9 format)
   #:use-module (srfi srfi-1)
-  #:use-module ((srfi srfi-13) #:select (string-join string-concatenate string-index string-prefix? string-suffix? string-trim))
+  #:use-module ((srfi srfi-13) #:select (string-join string-concatenate string-index string-prefix? string-suffix? string-trim string-contains))
   #:use-module (orgwebalchemy peg)
   #:use-module (jfw core)
   #:export (org->body-html org-file->body-html
@@ -58,6 +58,9 @@
 (define (heading-line? line)
   (string-match "^\\*+[[:space:]]" line))
 
+(define (list-item-line? line)
+  (string-match "^[[:space:]]*([-+]|[0-9]+[.)])[[:space:]]" line))
+
 (define (join-paragraph-lines lines)
   "Join consecutive plain text lines into single Org paragraphs."
   (define (plain-line? line)
@@ -65,7 +68,7 @@
       (and (not (string-empty? trimmed))
            (not (string-prefix? "#+" trimmed))
            (not (heading-line? line))
-           (not (string-match "^[[:space:]]*([-+]|[0-9]+[.)])[[:space:]]" line))
+           (not (list-item-line? line))
            (not (string-match "^[[:space:]]*\\|" line))
            (not (string-match "^[[:space:]]*:" line))
            (not (string-match "^[[:space:]]*-{5,}[[:space:]]*$" line))
@@ -93,6 +96,15 @@
            (block-open
              (loop (cdr ls) (car block-open) '()
                   (cons line (flush-para para out))))
+           ((and (plain-line? line) (not end)
+                 (null? para) (pair? out) (list-item-line? (car out))
+                 (> (string-length line) 0)
+                 (char-set-contains? char-set:whitespace (string-ref line 0)))
+            ;; OrgWebAlchemy list items are one line.  Fold wrapped item text
+            ;; into the item line, keeping the item's own indentation.
+            (loop (cdr ls) in-block para
+                  (cons (string-append (car out) " " (trim-string line))
+                        (cdr out))))
            ((and (plain-line? line) (not end))
             (loop (cdr ls) in-block (cons line para) out))
            (else
@@ -178,7 +190,7 @@ heading index to its drawer alist and SPECIALS maps a marker to
                             (record-special marker type arg inner)
                             (loop (cdr rest)))
                           (collect (cdr rest) (cons (car rest) inner)))))))
-             ((and kw (not (member kw '("caption" "name"))))
+             ((and kw (not (member kw '("caption" "name" "attr_html"))))
               ;; Metadata keywords are consumed by the page builder.
               (loop (cdr ls)))
              (else
@@ -299,9 +311,10 @@ heading index to its drawer alist and SPECIALS maps a marker to
          (attrs (property-ref props "ATTR_HTML")))
     (let* ((attr-string
             (if attrs
-                (let ((trimmed (trim-string attrs)))
-                  (string-append " " (if (string-prefix? ":" trimmed)
-                                         trimmed "")))
+                (attributes->html-string
+                 (merge-html-attributes
+                  '()
+                  (parse-html-attributes (trim-string attrs))))
                 ""))
            (open-tag
             (and container
@@ -495,6 +508,147 @@ heading index to its drawer alist and SPECIALS maps a marker to
          "</figure>"))))
     (_ "")))
 
+(define (parse-html-attributes raw)
+  "Parse an Org ATTR_HTML value into an alist of (NAME . VALUE)."
+  (if (or (not raw) (string-empty? raw))
+      '()
+      (let ((n (string-length raw)))
+        (define (skip-space i)
+          (if (and (< i n)
+                   (char-set-contains? char-set:whitespace (string-ref raw i)))
+              (skip-space (+ i 1))
+              i))
+        (define (attribute-name-char? c)
+          (or (char-alphabetic? c) (char-numeric? c)
+              (char=? c #\-) (char=? c #\_) (char=? c #\:)))
+        (define (next-name-start i)
+          (cond
+           ((>= i n) n)
+           ((char-set-contains? char-set:whitespace (string-ref raw i))
+            (let ((j (skip-space i)))
+              (if (and (< j n)
+                       (char=? (string-ref raw j) #\:)
+                       (< (+ j 1) n)
+                       (attribute-name-char? (string-ref raw (+ j 1))))
+                  i
+                  (next-name-start (+ i 1)))))
+           (else (next-name-start (+ i 1)))))
+        (define (read-value i)
+          (let ((i (skip-space i)))
+            (cond
+             ((>= i n) (values "" n))
+             ((or (char=? (string-ref raw i) #\")
+                  (char=? (string-ref raw i) #\'))
+              (let ((quote-char (string-ref raw i)))
+                (let value-loop ((j (+ i 1)))
+                  (if (>= j n)
+                      (values (substring raw (+ i 1) j) n)
+                      (if (char=? (string-ref raw j) quote-char)
+                          (values (substring raw (+ i 1) j) (+ j 1))
+                          (value-loop (+ j 1)))))))
+             (else
+              (let ((end (next-name-start i)))
+                (values (trim-string (substring raw i end)) end))))))
+        (let loop ((i (skip-space 0)) (attrs '()))
+          (if (or (>= i n)
+                  (not (char=? (string-ref raw i) #\:)))
+              (reverse attrs)
+              (let* ((start (+ i 1))
+                     (end (let scan ((j start))
+                            (if (and (< j n)
+                                     (attribute-name-char? (string-ref raw j)))
+                                (scan (+ j 1))
+                                j)))
+                     (name (string-downcase (substring raw start end))))
+                (if (string-empty? name)
+                    (loop (skip-space end) attrs)
+                    (call-with-values
+                        (lambda () (read-value end))
+                      (lambda (value value-end)
+                        (loop (skip-space value-end)
+                              (cons (cons name value) attrs)))))))))))
+
+(define (tag-attributes attr-text)
+  "Read the quoted NAME=\"VALUE\" attributes of a generated HTML tag."
+  (let loop ((pos 0) (attrs '()))
+    (let ((m (string-match "([A-Za-z0-9:_-]+)=\"([^\"]*)\"" attr-text pos)))
+      (if m
+          (loop (match:end m 0)
+                (cons (cons (string-downcase (match:substring m 1))
+                            (match:substring m 2))
+                      attrs))
+          (reverse attrs)))))
+
+(define (merge-html-attributes existing additions)
+  "Merge ADDITIONS into EXISTING, escaping new values and replacing duplicates."
+  (let ((escaped (map (lambda (pair)
+                        (cons (string-downcase (car pair))
+                              (escape-html (cdr pair))))
+                      additions)))
+    (let loop ((rest escaped) (out existing))
+      (if (null? rest)
+          out
+          (let* ((pair (car rest))
+                 (key (car pair))
+                 (existing-pair (assoc key out)))
+            (if existing-pair
+                (loop (cdr rest)
+                      (map (lambda (p)
+                             (if (eq? p existing-pair) pair p))
+                           out))
+                (loop (cdr rest) (append out (list pair)))))))))
+
+(define (attributes->html-string attrs)
+  (string-concatenate
+   (map (lambda (pair)
+          (format #f " ~a=\"~a\"" (car pair) (cdr pair)))
+        attrs)))
+
+(define (attribute-target-start html)
+  (cond
+   ((or (string-prefix? "<p><img" html)
+        (string-prefix? "<figure" html))
+    (string-contains html "<img"))
+   (else (string-index html #\<))))
+
+(define (apply-html-attributes html additions)
+  "Apply ATTR_HTML ADDITIONS to HTML's element or image tag."
+  (if (or (null? additions) (string-empty? html))
+      html
+      (let* ((start (attribute-target-start html))
+             (end (and start (string-index html #\> (+ start 1)))))
+        (if (not (and start end))
+            html
+            (let* ((inner (substring html (+ start 1) end))
+                   (space (string-index inner #\space))
+                   (tag-name (if space (substring inner 0 space) inner))
+                   (attr-text (if space
+                                  (substring inner (+ space 1)
+                                             (string-length inner))
+                                  ""))
+                   (merged (merge-html-attributes
+                            (tag-attributes attr-text) additions)))
+              (string-append
+               (substring html 0 start)
+               "<" tag-name (attributes->html-string merged) ">"
+               (substring html (+ end 1) (string-length html))))))))
+
+(define (join-rendered-pieces pieces)
+  "Join rendered HTML pieces, applying pending ATTR_HTML markers."
+  (let loop ((items pieces) (pending '()) (out '()))
+    (cond
+     ((null? items)
+      (apply string-append (reverse out)))
+     ((and (pair? (car items)) (eq? (car (car items)) 'html-attrs))
+      (loop (cdr items) (append pending (cdr (car items))) out))
+     ((string-empty? (car items))
+      (loop (cdr items) pending out))
+     (else
+      (let ((piece (if (null? pending)
+                       (car items)
+                       (apply-html-attributes (car items) pending))))
+        (loop (cdr items) '() (cons piece out)))))))
+
 (define* (render-ast ast properties specials resolve-special)
   "Render AST to HTML, maintaining open container elements by heading level."
   (let ((flat (if (or (null? ast)
@@ -510,7 +664,7 @@ heading index to its drawer alist and SPECIALS maps a marker to
       (if (null? nodes)
           (let close-all ((stack open) (acc out))
             (if (null? stack)
-                (apply string-append (reverse acc))
+                (join-rendered-pieces (reverse acc))
                 (close-all (cdr stack) (cons (caddr (car stack)) acc))))
           (let* ((node (car nodes)))
             (match node
@@ -578,6 +732,12 @@ heading index to its drawer alist and SPECIALS maps a marker to
                    (loop (cdr nodes) open out heading-index value))
                   ((string=? k "name")
                    (loop (cdr nodes) open out heading-index caption))
+                  ((string=? k "attr_html")
+                   (loop (cdr nodes) open
+                         (cons (cons 'html-attrs
+                                     (parse-html-attributes (trim-string value)))
+                               out)
+                         heading-index caption))
                   (else
                    (loop (cdr nodes) open
                          (cons (format #f "<div>~a: ~a</div>" (escape-html key) (escape-html value)) out)
