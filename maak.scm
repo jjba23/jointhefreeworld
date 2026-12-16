@@ -565,7 +565,7 @@ over general advice, and the narrowest rule here wins over the broadest.
 (define spec-file #f)
 
 ;; What has to pass before the release commit is made, as tasks of this file.
-(define release-gate '("test"))
+(define release-gate '("test" "lint-guile" "lint-js"))
 
 ;; #t when the tag workflow publishes the release itself, with the artefacts
 ;; that repository ships; #f when `maak release' opens it on the forge.
