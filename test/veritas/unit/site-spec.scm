@@ -483,7 +483,9 @@
                      #:name "the repository has articles")
         (assert-true (every? (lambda (article) (cdr (assq 'title article))) articles)
                      #:name "every article has a title")
-        (let ((keys (filter-map (lambda (article) (cdr (assq 'date-key article))) articles)))
+         (assert-true (every? (lambda (article) (cdr (assq 'date-key article))) articles)
+                      #:name "every article has a readable date")
+         (let ((keys (filter-map (lambda (article) (cdr (assq 'date-key article))) articles)))
           (assert-equal #:got keys
                         #:expect (sort (list-copy keys) >)
                         #:name "articles are sorted newest first"))))
