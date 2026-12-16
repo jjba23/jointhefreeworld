@@ -342,6 +342,68 @@
         (assert-equal #:got (count-occurrences sized-html "alt=")
                       #:expect 1
                       #:name "the attribute replaces the default alt text")))
+    (test "Image links render as images and captioned images as figures"
+      (let ((bare (org->body-html "[[file:photo.png]]\n"))
+            (described (org->body-html "[[https://example.org/x.jpg][a photo]]\n"))
+            (captioned (org->body-html "#+CAPTION: New Project\n[[https://example.org/x.png]]\n"))
+            (markup (org->body-html "#+CAPTION: A *bold* caption\n[[https://example.org/z.png]]\n"))
+            (named (org->body-html (string-append
+                                    "#+NAME: fig:arch\n"
+                                    "#+CAPTION: The architecture\n"
+                                    "[[file:diagram.png][a diagram]]\n")))
+            (two-captions (org->body-html (string-append
+                                           "#+CAPTION: One\n"
+                                           "#+CAPTION: Two\n"
+                                           "[[https://example.org/y.png]]\n")))
+            (query (org->body-html "[[https://example.org/photo.JPEG?raw=1]]\n"))
+            (movie (org->body-html "[[/static/img/demo.gif]]\n"))
+            (vector (org->body-html "[[https://example.org/logo.svg]]\n"))
+            (data-uri (org->body-html "[[data:image/png;base64,AAAA]]\n"))
+            (not-image (org->body-html "[[https://example.org/page.svg.html]]\n")))
+        (assert-true (contains? bare "<img")
+                     #:name "a bare file link renders as an image")
+        (assert-true (contains? bare "src=\"photo.png\"")
+                     #:name "the file: prefix is stripped from the image source")
+        (assert-true (contains? described "alt=\"a photo\"")
+                     #:name "the link description becomes the alternative text")
+        (assert-true (contains? captioned "<figure>")
+                     #:name "a caption turns a standalone image into a figure")
+        (assert-true (contains? captioned "<figcaption>New Project</figcaption>")
+                     #:name "the caption is shown under the image")
+        (assert-true (contains? captioned "alt=\"New Project\"")
+                     #:name "the caption also describes the image")
+        (assert-true (contains? markup "<figcaption>A <strong>bold</strong> caption</figcaption>")
+                     #:name "inline markup in a caption renders")
+        (assert-true (contains? markup "alt=\"A bold caption\"")
+                     #:name "the alternative text strips the markup")
+        (assert-true (contains? named "id=\"fig:arch\"")
+                     #:name "a named figure keeps its identifier")
+        (assert-true (contains? named "<figcaption>The architecture</figcaption>")
+                     #:name "a file: figure keeps its caption")
+        (assert-true (contains? two-captions "<figcaption>One Two</figcaption>")
+                     #:name "two caption lines become one caption")
+        (assert-true (contains? query "src=\"https://example.org/photo.JPEG?raw=1\"")
+                     #:name "a query string does not hide the image extension")
+        (assert-true (contains? movie "<img")
+                     #:name "a gif link renders as an image")
+        (assert-true (contains? vector "<img")
+                     #:name "an svg link renders as an image")
+        (assert-true (contains? data-uri "<img")
+                     #:name "a data:image URI renders as an image")
+        (assert-false (contains? not-image "<img")
+                      #:name "a page named like an image is still a link"))
+      (for-each
+       (lambda (source)
+         (let ((attributed (org->body-html
+                            (string-append
+                             "#+ATTR_HTML: :width 160\n"
+                             "#+CAPTION: A caption\n"
+                             source))))
+           (assert-true (contains? attributed "<figure>")
+                        #:name "attributes keep the figure wrapper")
+           (assert-true (contains? attributed "width=\"160\"")
+                        #:name "attributes reach an image inside a figure")))
+       '("[[file:logo.svg]]\n" "[[https://example.org/logo.svg]]\n")))
     (test "Wrapped list items join their continuation lines"
       (let ((flat (org->body-html "- Solid knowledge and problem-solving\n  expertise.\n- Next item\n"))
             (ordered (org->body-html "1. First item\n   continued\n2. Second item\n"))

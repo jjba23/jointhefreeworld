@@ -9,7 +9,7 @@
   #:use-module (ice-9 regex)
   #:use-module (ice-9 format)
   #:use-module (srfi srfi-1)
-  #:use-module ((srfi srfi-13) #:select (string-join string-concatenate string-index string-prefix? string-suffix? string-trim string-contains))
+  #:use-module ((srfi srfi-13) #:select (string-join string-concatenate string-index string-index-right string-prefix? string-suffix? string-trim string-contains))
   #:use-module (orgwebalchemy peg)
   #:use-module (jfw core)
   #:export (org->body-html org-file->body-html
@@ -211,14 +211,32 @@ heading index to its drawer alist and SPECIALS maps a marker to
       (string-downcase (substring target 5 (- (string-length target) 4)))
       target))
 
+(define image-extensions
+  '("png" "jpg" "jpeg" "gif" "svg" "webp" "avif" "bmp" "tiff" "tif" "ico"))
+
 (define (image-target? target)
-  (let ((lower (string-downcase target)))
-    (or (string-suffix? ".jpg" lower)
-        (string-suffix? ".jpeg" lower)
-        (string-suffix? ".png" lower)
-        (string-suffix? ".webp" lower)
-        (string-suffix? ".gif" lower)
-        (string-suffix? ".svg" lower))))
+  "Return #t when TARGET names an image.
+The extension is read from the path before any query or fragment, so
+`photo.png?raw=1' counts, as does a `data:image/...' URI."
+  (and target
+       (let ((trimmed (trim-string target)))
+         (or (string-prefix? "data:image/" (string-downcase trimmed))
+             (let* ((path (car (string-split trimmed #\?)))
+                    (path (car (string-split path #\#)))
+                    (lower (string-downcase path))
+                    (dot (string-index-right lower #\.))
+                    (slash (string-index-right lower #\/)))
+               (and dot
+                    (or (not slash) (> dot slash))
+                    (member (substring lower (+ dot 1) (string-length lower))
+                            image-extensions)
+                    #t))))))
+
+(define (image-html src alt)
+  "Return the IMG tag for SRC carrying ALT as its alternative text."
+  (format #f "<img loading=\"lazy\" alt=\"~a\" style=\"\" src=\"~a\">"
+          (escape-html (or alt ""))
+          (escape-html src)))
 
 (define (inline-nodes-list ast)
   (inline-nodes ast))
@@ -265,17 +283,15 @@ heading index to its drawer alist and SPECIALS maps a marker to
       ('link-description-content description))
      (let ((target (rewrite-org-link-target url)))
        (if (image-target? target)
-           (format #f "<img loading=\"lazy\" alt=\"~a\" style=\"\" src=\"~a\">"
-                   (escape-html (plain-text (render-inline-ast description)))
-                   (escape-html (org-link-href url)))
+           (image-html (org-link-href url)
+                       (plain-text (render-inline-ast description)))
            (format #f "<a href=\"~a\">~a</a>"
                    (escape-html (org-link-href target))
                    (render-inline-ast description)))))
     (('inline-link-no-desc ('link-target-content url))
      (let ((target (rewrite-org-link-target url)))
        (if (image-target? target)
-           (format #f "<img loading=\"lazy\" alt=\"\" style=\"\" src=\"~a\">"
-                   (escape-html (org-link-href url)))
+           (image-html (org-link-href url) "")
            (format #f "<a href=\"~a\">~a</a>"
                    (escape-html (org-link-href target))
                    (escape-html (org-link-display target))))))
@@ -466,7 +482,7 @@ heading index to its drawer alist and SPECIALS maps a marker to
 (define (render-image-link text)
   "Return (TARGET . ALT) when TEXT is a single image link, else #f."
   (let* ((trimmed (trim-string text))
-         (m (string-match "^\\[\\[([^\\]]+)\\](\\[([^\\]]*)\\])?\\]$" trimmed)))
+         (m (string-match "^\\[\\[([^]]+)\\](\\[([^]]*)\\])?\\]$" trimmed)))
     (and m
          (let* ((target (match:substring m 1))
                 (desc (and (match:substring m 2) (match:substring m 3))))
@@ -474,38 +490,38 @@ heading index to its drawer alist and SPECIALS maps a marker to
                 (image-target? (rewrite-org-link-target target))
                 (cons target (or desc "")))))))
 
-(define (render-paragraph-html node render-block pending-caption)
-  (match node
-    (('paragraph ('line-content text))
-     (let ((img (render-image-link text)))
-       (if img
-           (let ((html (format #f "<img loading=\"lazy\" alt=\"~a\" style=\"\" src=\"~a\">"
-                               (escape-html (plain-text (render-inline-ast (cdr img))))
-                               (escape-html (org-link-href (car img))))))
-             (if (and pending-caption (not (string-empty? pending-caption)))
-                 (string-append "<figure>" html "<figcaption>"
-                                (render-inline-ast pending-caption)
-                                "</figcaption></figure>")
-                 (string-append "<p>" html "</p>")))
-           (string-append "<p>" (render-inline-ast text) "</p>"))))
-    (_ "")))
+(define (image-alt description caption)
+  "Return the alternative text for an image, from DESCRIPTION or CAPTION."
+  (let ((from-description (and description
+                               (not (string-empty? description))
+                               (plain-text (render-inline-ast description))))
+        (from-caption (and caption
+                           (not (string-empty? caption))
+                           (plain-text (render-inline-ast caption)))))
+    (cond ((and from-description (not (string-empty? from-description)))
+           from-description)
+          ((and from-caption (not (string-empty? from-caption)))
+           from-caption)
+          (else ""))))
 
 (define (render-figure node)
   (match node
     (('figure _ ...)
      (match (figure-parts node)
        ((name caption target description)
-        (string-append
-         "<figure"
-         (if name (format #f " id=\"~a\"" (escape-html name)) "")
-         ">"
-         (format #f "<img loading=\"lazy\" alt=\"~a\" style=\"\" src=\"~a\">"
-                 (escape-html (or description caption (org-link-display target)))
-                 (escape-html (org-link-href target)))
-         (if caption
-             (string-append "<figcaption>" (render-inline-ast caption) "</figcaption>")
-             "")
-         "</figure>"))))
+        (let ((alt (image-alt description caption)))
+          (string-append
+           "<figure"
+           (if name (format #f " id=\"~a\"" (escape-html name)) "")
+           ">"
+           (image-html (org-link-href target)
+                       (if (string-empty? alt)
+                           (org-link-display target)
+                           alt))
+           (if caption
+               (string-append "<figcaption>" (render-inline-ast caption) "</figcaption>")
+               "")
+           "</figure>")))))
     (_ "")))
 
 (define (parse-html-attributes raw)
@@ -700,9 +716,8 @@ heading index to its drawer alist and SPECIALS maps a marker to
               (('paragraph ('line-content text))
                (let* ((img (render-image-link text)))
                  (if img
-                     (let ((html (format #f "<img loading=\"lazy\" alt=\"~a\" style=\"\" src=\"~a\">"
-                                         (escape-html (plain-text (render-inline-ast (cdr img))))
-                                         (escape-html (org-link-href (car img))))))
+                     (let ((html (image-html (org-link-href (car img))
+                                             (image-alt (cdr img) caption))))
                        (loop (cdr nodes) open
                              (cons (if (and caption (not (string-empty? caption)))
                                        (string-append "<figure>" html "<figcaption>"
@@ -729,7 +744,12 @@ heading index to its drawer alist and SPECIALS maps a marker to
                (let ((k (string-downcase key)))
                  (cond
                   ((string=? k "caption")
-                   (loop (cdr nodes) open out heading-index value))
+                   ;; Org gives one caption line per keyword and joins them,
+                   ;; so a figure can say what it needs in two lines.
+                   (loop (cdr nodes) open out heading-index
+                         (if (and caption (not (string-empty? caption)))
+                             (string-append caption " " value)
+                             value)))
                   ((string=? k "name")
                    (loop (cdr nodes) open out heading-index caption))
                   ((string=? k "attr_html")
@@ -810,9 +830,7 @@ heading index to its drawer alist and SPECIALS maps a marker to
     (('paragraph ('line-content text))
      (let ((img (render-image-link text)))
        (if img
-           (format #f "<img loading=\"lazy\" alt=\"~a\" style=\"\" src=\"~a\">"
-                   (escape-html (plain-text (render-inline-ast (cdr img))))
-                   (escape-html (org-link-href (car img))))
+           (image-html (org-link-href (car img)) (image-alt (cdr img) #f))
            (string-append "<p>" (render-inline-ast text) "</p>"))))
     (('org-list items ...)
      (render-list items (lambda (n) (render-block-node n properties specials resolve-special))))
