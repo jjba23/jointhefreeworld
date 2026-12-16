@@ -225,8 +225,8 @@
     ("rdquo" . "”") ("times" . "×") ("copy" . "©")))
 
 (define (decode-html-entity match)
-  (or (cdr (assoc (match:substring match 1) html-entities))
-      (match:substring match 0)))
+  (let ((entity (assoc (match:substring match 1) html-entities)))
+    (if entity (cdr entity) (match:substring match 0))))
 
 (define (string-regexp-replace pattern text replacement)
   "Replace all matches of PATTERN in TEXT.  REPLACEMENT is a string or
