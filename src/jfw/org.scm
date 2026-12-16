@@ -656,10 +656,7 @@ heading index to its drawer alist and SPECIALS maps a marker to
     (('table items ...)
      (render-table items (lambda (n) (render-block-node n properties specials resolve-special))))
     (_
-     (call-with-values
-         (lambda ()
-           (render-ast (list node) properties specials resolve-special))
-       (lambda (html _) html)))))
+      (render-ast (list node) properties specials resolve-special))))
 
 (define* (render-org-fragment source #:key (resolve-special (lambda (marker) "")))
   (call-with-values
