@@ -91,7 +91,7 @@
                   para
                   (cons line out)))
            (block-open
-            (loop (cdr ls) (car block-open) para
+             (loop (cdr ls) (car block-open) '()
                   (cons line (flush-para para out))))
            ((and (plain-line? line) (not end))
             (loop (cdr ls) in-block (cons line para) out))
