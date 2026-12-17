@@ -5,7 +5,7 @@
 
 (define-module (maak)
   #:export (agents build build-and-serve build-js check default deploy dev 
-            fetch-skill fmt hot-reload hr kill-server lint lint-css 
+            favicon fetch-skill fmt hot-reload hr kill-server lint lint-css 
             lint-guile lint-js serve share-card slurp test test-js version
             version-check sync-version release)
   #:declarative? #t
@@ -250,23 +250,28 @@ the site and a CI run builds it with the Node the channels name."
   "Rasterise the social sharing card from its SVG source."
   ;; The SVG is the source of truth and the PNG is what social platforms
   ;; fetch, so the two are kept in step by regenerating rather than editing.
-  ;; Both tools come from Guix: `guix shell inkscape pngquant -- maak
-  ;; share-card`.
-  (run (list "inkscape"
-             "--export-type=png"
-             "--export-width=1200"
-             "--export-height=630"
-             "--export-filename=/tmp/jfw-share-default.png"
-             "static/img/share-default.svg"))
-  (run (list "pngquant"
-             "--quality=70-95"
-             "--speed"
-             "1"
-             "--strip"
-             "--force"
-             "--output"
-             "static/img/share-default.png"
-             "/tmp/jfw-share-default.png")))
+  ;; The rasteriser is the one the manifest already declares for article
+  ;; cards, so this task needs no package beyond the build's own shell.
+  (time-machine-manifest-shell (list "rsvg-convert"
+                                     "--format" "png"
+                                     "--width" "1200"
+                                     "--height" "630"
+                                     "--output" "static/img/share-default.png"
+                                     "static/img/share-default.svg")
+                               #:verbose? #t))
+
+(define (favicon)
+  "Rasterise the favicon from the mark."
+  ;; The mark is the source of truth and the favicon is the rasterised tile
+  ;; a browser tab shows, so a palette change is a change to logo.svg and one
+  ;; task run rather than an edit in an image editor.
+  (time-machine-manifest-shell (list "rsvg-convert"
+                                     "--format" "png"
+                                     "--width" "192"
+                                     "--height" "192"
+                                     "--output" "static/img/favicon.png"
+                                     "logo.svg")
+                               #:verbose? #t))
 
 (define (deploy)
   "Deploy the project."
