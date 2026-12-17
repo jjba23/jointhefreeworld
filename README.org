@@ -69,18 +69,18 @@ It is a joke about the hobby it describes, and it is deliberately not the positi
 
 ** The mark
 
-The mark is a gold lambda on an espresso tile, with the meridians of a world drawn faint behind it: the world in the name, the Lisp in the build. =logo.svg= is its source of truth at 64 units square, =static/img/favicon.png= is the same drawing rasterised, the header draws it in CSS rather than shipping an image, and a shared card carries it in the corner. The old indigo orb and the magenta favicon are gone, because a mark outside the palette is a second brand.
+The mark is a brass lambda on a charcoal tile, with the meridians of a world drawn faint behind it: the world in the name, the Lisp in the build. =logo.svg= is its source of truth at 64 units square, =static/img/favicon.png= is the same drawing rasterised, the header draws it in CSS rather than shipping an image, and a shared card carries it in the corner. The old indigo orb and the magenta favicon are gone, because a mark outside the palette is a second brand.
 
 | Colour    | Value     | Used for                                                    |
 |-----------+-----------+-------------------------------------------------------------|
-| Espresso  | =#0e0a09= | The mark's tile, and the ground of every social card         |
-| Gold      | =#e8c07a= | The lambda, the footer's wordmark, what the page wants read first |
-| Cream     | =#f2e8de= | The ink of a drawn card                                     |
-| Terracotta | =#d4914e= | The accent of a drawn card, and the glow behind it          |
-| Paper     | =#faf3e8= | The page, in the light theme                                 |
-| Night     | =#18181b= | The page, in the dark theme                                  |
+| Charcoal  | =#14171a= | The mark's tile, and the ground of every social card         |
+| Brass     | =#c2a26a= | The lambda, the footer's wordmark, what the page wants read first |
+| Cream     | =#ece9e2= | The ink of a drawn card                                     |
+| Slate     | =#8d98a3= | Card annotations and the quieter half of the drawn artwork  |
+| Paper     | =#f6f4ef= | The page, in the light theme                                 |
+| Night     | =#17191c= | The page, in the dark theme                                  |
 
-The page's own gold is =#b8863b= and its hover =#c96a44=; the drawn artwork uses the brighter pair above because it is ink on espresso rather than ink on paper. Both pairs are warm. Code highlighting is the one place with a wider palette, and syntax is not brand.
+The page's own brass is =#8a6a3a= and its hover =#8a6a3a= in the light theme, =#c2a26a= in the dark one; the drawn artwork uses the brighter pair above because it is ink on charcoal rather than ink on paper. The palette is deliberately restrained: ink, paper, charcoal and a single brass accent. Code highlighting is the one place with a wider palette, and syntax is not brand.
 
 ** The type
 
@@ -98,12 +98,13 @@ Work Sans sets the prose, Source Serif 4 the serif runs, and JuliaMono everythin
 
 | Surface                                    | Source of truth                                              |
 |--------------------------------------------+--------------------------------------------------------------|
-| The line, and the front page's title        | =src/jfw/core.scm= (=brand-line=, =site-title=)               |
-| The default meta description and card alt   | =src/jfw/core.scm=, =src/jfw/pages.scm=                        |
-| The footer's wordmark and line              | =src/jfw/ui.scm=                                              |
+| The line, title, description and identity   | =src/jfw/site-config.scm= (=line=, =title=, =description=, =name=, =author=, =handle=, =email=, =license=) |
+| The default card alt                        | =src/jfw/core.scm= (=og-image-alt=)                           |
+| The footer's wordmark, line and links       | =src/jfw/site-config.scm=, =src/jfw/ui.scm=                   |
 | The mark, at 64 units square                | =logo.svg=                                                    |
-| The favicon                                 | =static/img/favicon.png=, rasterised from the mark            |
+| The favicon                                 | =static/img/favicon.png=, rasterised from the mark with =maak favicon= |
 | The site-wide social card                   | =static/img/share-default.svg=, rasterised with =maak share-card= |
+| Card palette and credit                     | =src/jfw/site-config.scm= (=card-colours=, =domain=, =author=, =handle=, =license=) |
 | Colour and type                             | The custom properties of =static/css/jointhefreeworld.css=    |
 | The acronym, spelled out                    | =docs/home/index.org=                                         |
 | The umbrella and its projects               | =docs/home/index.org=, and the API list in =docs/documentation/index.org= |
@@ -119,8 +120,7 @@ A change of brand is a change to those files and a =maak test= run: the suite fa
 - *Network access on the first client-side task.* The first JavaScript task installs the pinned TypeScript and esbuild from =package.json= into =./node_modules=.
 - *GNU Guix and Maak, optionally.* The task runner described below drives development, linting and deployment. You can run the build with plain Guile when the Guile libraries are on the load path, and skip all of it.
 - *Node.js, for stylesheet work only.* The CSS linter is a Node program.
-- *Two extra Guix packages, for one task only.* Regenerating the site-wide social card by hand needs Inkscape and pngquant; nothing else touches them.
-- *A rasteriser and a font, declared in the manifest.* The per-article social cards are drawn during the build by =rsvg-convert= from librsvg, using the DejaVu fonts; both are in =manifest.scm=, so the build's own environment has what a card needs. A build outside it still succeeds: those pages keep the site-wide card and the log says so once.
+- *A rasteriser and a font, declared in the manifest.* The per-article social cards are drawn during the build by =rsvg-convert= from librsvg, using the DejaVu fonts; both are in =manifest.scm=, so the build's own environment has what a card needs. The same rasteriser regenerates the site-wide card with =maak share-card=. A build outside it still succeeds: those pages keep the site-wide card and the log says so once.
 
 The Guile libraries the build uses are =guile-orgwebalchemy= for parsing Org, =guile-json= for the search index and structured data, and =guile-veritas= for the test suite. Guix declares all of them in =manifest.scm=.
 
@@ -142,8 +142,9 @@ The build is split by subject rather than written as one long file, so that a ch
 
 | File                        | What lives there                                                                 |
 |-----------------------------+----------------------------------------------------------------------------------|
-| =src/jfw/core.scm=          | The site's constants: what it is called, where it lives, its colours and the scripts a page may ask for, plus paths, dates and file helpers. |
-| =src/jfw/pages.scm=         | The URL layout, the rail, and the publish projects.                              |
+| =src/jfw/site-config.scm=   | The descriptor of one publication: name, domain, author, palette, navigation, publish table and content settings, read through =site-ref= and scoped with =with-site-config=. |
+| =src/jfw/core.scm=          | Accessors over the site descriptor, plus paths, dates, text and file helpers.     |
+| =src/jfw/pages.scm=         | The URL layout, the rail and the publish projects read from the descriptor.      |
 | =src/jfw/org.scm=           | Reading Org with OrgWebAlchemy, the preprocessor and the HTML renderer.          |
 | =src/jfw/ui.scm=            | The header, the footer and the theme chooser.                                    |
 | =src/jfw/blog.scm=          | Article metadata, the listings, the archive, the keyword index and related reading. |
@@ -156,9 +157,15 @@ The build is split by subject rather than written as one long file, so that a ch
 
 A module is loaded once per run and may load another; =(jfw site)= loads the modules that write the pages.
 
+** The site descriptor
+
+Everything a site says about itself is a plain alist in =src/jfw/site-config.scm=, not a constant scattered through the modules. =site-ref= reads a setting from the current descriptor and fails loudly on a misspelled key; =with-site-config= merges a partial descriptor over the current one for the duration of a thunk. That scope is the seam a second publication uses: the page template, navigation, footer, feed, structured data and social cards all read the descriptor, so driving them for another site is a matter of parameterising the build rather than editing the modules.
+
+The default descriptor is this repository's own. Its keys name a publication's identity (=name=, =domain=, =url=, =author=, =handle=, =email=, =license=, =same-as=), its content layout (=docs-directory=, =articles-directory=, =articles-url-prefix=, =publish-projects=), its chrome (=nav-links=, =nav-primary-paths=, =footer-links=, =scripts=), its palette (=theme-colors=, =card-colours=) and its crawler metadata (=favicon=, =share-image=, =og-image-width=, =og-image-height=). A setting the build needs but the descriptor does not carry is an error rather than a silent fallback to jointhefreeworld's value.
+
 ** The publish projects
 
-A publish project pairs a directory of Org files with a directory of HTML output. Editing the table in =src/jfw/pages.scm= moves the pages and their canonical URLs together, because the build reads the URL prefix back out of this same table.
+A publish project pairs a directory of Org files with a directory of HTML output. Editing =publish-projects= in =src/jfw/site-config.scm= moves the pages and their canonical URLs together, because the build reads the URL prefix back out of this same table.
 
 | Project                     | Org sources           | Output             | URL prefix       |
 |-----------------------------+-----------------------+--------------------+------------------|
@@ -410,7 +417,7 @@ The page also carries a grain tile, drawn as an inline SVG and attached to the b
 Every page is the same four things, top to bottom, and the Org file only ever writes the third:
 
 1. *A bar.* One thin pill of glass, pinned to the top: the wordmark on the left, the five places a reader goes next, the four they go once behind =more=, and the theme chooser at the far end where a status item lives. Everything else scrolls underneath it and is blurred by it.
-2. *A hero.* A monospaced line naming the part of the site the page is in, the title set as a headline and left-aligned rather than centred, the date and the reading time as a stamp, and a rule of gold that fades out to the right. The hero sits on the paper, not inside the sheet, which is what gives a page a front matter instead of a paragraph that happens to be bigger.
+2. *A hero.* A monospaced line naming the part of the site the page is in, the title set as a headline and left-aligned rather than centred, the date and the reading time as a stamp, and a rule of brass that fades out to the right. The hero sits on the paper, not inside the sheet, which is what gives a page a front matter instead of a paragraph that happens to be bigger.
 3. *A body.* The article in a sheet of glass, and beside it the rail. The rail takes a column only above 1100 pixels and only when the page has at least three headings, so a short page gets the whole width for its text.
 4. *A footer.* Two columns: what the site is and who made it, then the places that are about the site rather than in it.
 
@@ -422,8 +429,8 @@ The site follows the reader's system preference by default and lets them overrid
 
 The two palettes are not each other's inverse, and they are not the same idea twice:
 
-- *Light is warm paper.* Cream newsprint, terracotta links, a pumpkin glow: a printed page with a lamp near it.
-- *Dark is graphite.* The neutrals are the greys a Mac uses for its windows, panels and separators — a near-black page, panels a step lighter, hairlines of white at about a tenth of an opacity — and the warmth is spent only where it carries meaning: a link, the place the reader is, the rule under a title, a keyword in a code block. That restraint is the whole trick: orange reads as an accent on grey and as a wash on brown.
+- *Light is warm paper.* Cool newsprint, muted bronze links and a faint neutral glow: a printed page with a lamp near it.
+- *Dark is graphite.* The neutrals are the greys a Mac uses for its windows, panels and separators — a near-black page, panels a step lighter, hairlines of white at about a tenth of an opacity — and the warmth is spent only where it carries meaning: a link, the place the reader is, the rule under a title, a keyword in a code block. That restraint is the whole trick: brass reads as an accent on grey and as a wash on brown.
 
 Surfaces get lighter as they get closer to the reader, which is the one rule that makes a stack of dark panes read as depth rather than as a flat field. When you edit one of the two palettes, edit its twin in the system-preference block as well; the comment beside each reminds you, and the build's =theme-color= values must agree with both.
 
@@ -504,7 +511,7 @@ Because a module is fetched in CORS mode, a page's scripts are referenced by the
 
 ** Adding a page script
 
-A script that only some pages need is an entry point of its own: a file under =src/ts/=, a name in =page-script-alist= in =src/jfw/core.scm=, and a name in =js-entry-points= in =maak.scm=. A page asks for it with =#+SCRIPTS: name=, and the build reports a name it does not know rather than silently doing nothing. A script that every page needs goes into =site.ts= instead, and a script that only one kind of page needs can be a dynamic import like =home.js=.
+A script that only some pages need is an entry point of its own: a file under =src/ts/=, a name in =scripts= in =src/jfw/site-config.scm=, and a name in =js-entry-points= in =maak.scm=. A page asks for it with =#+SCRIPTS: name=, and the build reports a name it does not know rather than silently doing nothing. A script that every page needs goes into =site.ts= instead, and a script that only one kind of page needs can be a dynamic import like =home.js=.
 
 ** Testing the client side
 
@@ -527,7 +534,7 @@ Every page declares one canonical URL, and the same string is used for the Open 
 
 Every blog article gets a card of its own, composed while that article is being exported out of its title and its category, and written to =./public/og/<category>/<slug>.png=. The article's =og:image= and =twitter:image= point at it, so a shared link shows the article's own title rather than the site's tagline.
 
-The cards are generated rather than drawn by hand for the same reason they can be trusted: a title is edited far more often than a card is redrawn, and a card that still shows the old title is a small lie about the page. The SVG the card was drawn from is kept beside its PNG, so a card can be read without a rasteriser, and a card whose SVG comes out identical is neither redrawn nor rewritten — an unchanged article costs a string comparison. Every card is the same size and uses the same design, so the set of them reads as one blog.
+The cards are generated rather than drawn by hand for the same reason they can be trusted: a title is edited far more often than a card is redrawn, and a card that still shows the old title is a small lie about the page. The SVG the card was drawn from is kept beside its PNG, so a card can be read without a rasteriser, and a card whose SVG comes out identical is neither redrawn nor rewritten — an unchanged article costs a string comparison. Every card is the same size and uses the same design — the site mark, the domain, the category and the title, with the configured credit underneath — so the set of them reads as one blog.
 
 Only the blog articles get a card. An index, a landing page, a policy or a documentation page keeps =static/img/share-default.png=, which is the right description of a page whose subject is a whole section. That raster is the one image here that is not generated by the build; regenerate it from the SVG beside it when the design changes, rather than editing the raster:
 
@@ -535,7 +542,7 @@ Only the blog articles get a card. An index, a landing page, a policy or a docum
   maak share-card
 #+end_src
 
-That task exports the SVG with Inkscape and compresses the result with pngquant, both of which you must have available. It concerns the site-wide card only.
+That task rasterises the SVG with =rsvg-convert=, the same rasteriser the manifest declares for article cards. It concerns the site-wide card only.
 
 The type on a generated card is measured with the glyph advances of DejaVu Sans, which are declared in the build script because the build cannot measure a font in a batch build. Those advances decide how a title wraps and at which size it is set, so a title is laid out the way the rasteriser will draw it: no card overflows its own frame, and none is shrunk past legibility — a title that no size can hold is cut at a word boundary and marked with an ellipsis. Because a card is drawn during the build and not by a step of its own, a missing =rsvg-convert= does not fail the build: it reports how many cards it could not draw, and those pages keep the site-wide card rather than pointing a crawler at a file that is not there.
 
@@ -625,6 +632,7 @@ One consequence of the build's design is worth knowing before you test a change:
 | =maak build-js=       | Bundles the TypeScript into =public/static/js= without rebuilding the site       |
 | =maak check=          | Runs every linter, then the tests                                              |
 | =maak share-card=     | Regenerates the site-wide social card from its SVG                             |
+| =maak favicon=        | Rasterises the favicon from =logo.svg=                                         |
 | =maak version=        | Prints the version this checkout would be released as                         |
 | =maak version-check=  | Checks that every file naming the version names the same one                  |
 | =maak sync-version=   | Writes the version into the files that carry a copy                            |

@@ -24,7 +24,7 @@ describe("isThemeChoice", () => {
     });
 
     it("keeps the storage key the inline script and the toggle share", () => {
-        // theme-storage-key in src/jfw/core.scm writes the same string.
+        // theme-storage-key in src/jfw/site-config.scm writes the same string.
         assert.equal(THEME_STORAGE_KEY, "jfw-theme");
     });
 });

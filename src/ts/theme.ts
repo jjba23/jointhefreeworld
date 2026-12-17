@@ -17,7 +17,7 @@
 
 import { prefersReducedMotion } from "./motion.js";
 
-/** Must match `theme-storage-key` in `src/jfw/core.scm`. */
+/** Must match `theme-storage-key` in `src/jfw/site-config.scm`. */
 export const THEME_STORAGE_KEY = "jfw-theme";
 
 /** Added to `<html>` for the lifetime of a theme cross-fade, so the
