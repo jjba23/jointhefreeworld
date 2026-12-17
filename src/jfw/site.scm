@@ -14,11 +14,12 @@
   #:use-module (jfw search)
   #:use-module (jfw cards)
   #:use-module (jfw export)
+  #:use-module (jfw site-config)
   #:export (all-org-files copy-tree publish-site! write-rss))
 
 (define (all-org-files)
-  "Return every .org file under docs/ as absolute paths, sorted."
-  (let ((root (string-append (project-root) "docs")))
+  "Return every .org file under the docs directory as absolute paths, sorted."
+  (let ((root (string-append (project-root) (site-ref 'docs-directory))))
     (sort
      (let walk ((dir root))
        (append-map
@@ -99,22 +100,19 @@
 
 (define (write-rss directory)
   "Write rss.xml for every published blog article into DIRECTORY."
-  (let* ((articles (filter (lambda (article)
-                             (not (string=? (or (assq-ref-helper article 'url) "")
-                                            "/blog/articles/personal/jointhefreeworld-code-of-conduct/")))
-                           (filter (lambda (article)
-                                     (not (string=? (or (assq-ref-helper article 'url) "")
-                                                    "/blog/articles/personal/jointhefreeworld-ai-policy/")))
-                                   (blog-articles))))
+  (let* ((articles (blog-articles))
          (xml (string-append
                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                "<rss version=\"2.0\">\n"
                "  <channel>\n"
-               "    <title>jointhefreeworld news</title>\n"
+               (format #f "    <title>~a news</title>\n"
+                       (rss-escape (site-ref 'name)))
                (format #f "    <link>~a/</link>\n" (rss-escape (site-url)))
-               "    <description>News and Insights from the jointhefreeworld and jjba23 projects!</description>\n"
+               (format #f "    <description>~a</description>\n"
+                       (rss-escape (default-description)))
                "    <language>en</language>\n"
-               "    <author>Josep Bigorra</author>\n"
+               (format #f "    <author>~a</author>\n"
+                       (rss-escape (site-ref 'author)))
                (apply string-append (map rss-item articles))
                "  </channel>\n"
                "</rss>\n")))
@@ -123,9 +121,10 @@
     (length articles)))
 
 (define (publish-site!)
-  "Build the complete site into ./public from ./docs and ./static."
+  "Build the complete site into the output directory from the docs and static."
   (let* ((root (project-root))
-         (public (string-append root "public/"))
+         (public (string-append root (site-ref 'output-directory) "/"))
+         (static (string-append root (site-ref 'static-directory) "/"))
          (files (all-org-files)))
     (mkdir-p public)
     (reset-blog-cache!)
@@ -137,12 +136,12 @@
           (format (current-error-port) "page: ~a -> ~a~%"
                   (basename file) (publish-path file))
           (loop (cdr remaining) (+ count 1)))))
-    (copy-tree (string-append root "static") (string-append public "static"))
-    (when (file-exists? (string-append root "static/robots.txt"))
-      (copy-tree (string-append root "static/robots.txt")
+    (copy-tree static (string-append public "static"))
+    (when (file-exists? (string-append static "robots.txt"))
+      (copy-tree (string-append static "robots.txt")
                  (string-append public "robots.txt")))
-    (when (file-exists? (string-append root "static/sitemap.xml"))
-      (copy-tree (string-append root "static/sitemap.xml")
+    (when (file-exists? (string-append static "sitemap.xml"))
+      (copy-tree (string-append static "sitemap.xml")
                  (string-append public "sitemap.xml")))
     (report-listings)
     (report-og-cards)

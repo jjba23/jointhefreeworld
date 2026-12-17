@@ -13,6 +13,7 @@
   #:use-module (orgwebalchemy peg)
   #:use-module (jfw core)
   #:use-module (jfw pages)
+  #:use-module (jfw site-config)
   #:export (radar-size radar-center radar-outer-radius radar-ring-order
             radar-min-blip-gap radar-ring-class
             radar-data radar-html radar--bands radar--svg
@@ -290,7 +291,7 @@
 (define* (radar-data #:optional file)
   (let* ((file (or file
                    (string-append (project-root)
-                                  "docs/blog/articles/development/tech-radar.org")))
+                                  (site-ref 'radar-article))))
          (records (and file (file-exists? file) (parse-radar-headings
                                                  (string-split (read-file file) #\newline))))
          (data (and records (radar--read-rings records))))

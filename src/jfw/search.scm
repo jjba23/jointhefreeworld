@@ -13,6 +13,7 @@
   #:use-module (jfw core)
   #:use-module (jfw pages)
   #:use-module (jfw blog)
+  #:use-module (jfw site-config)
   #:export (search-index-name search-files search-text search-date
             search-document search-documents search-json-record
             search-index-json write-search-index))
@@ -20,8 +21,8 @@
 (define search-index-name "search.json")
 
 (define (search-files)
-  "Return every Org file under ./docs, sorted."
-  (let ((root (string-append (project-root) "docs")))
+  "Return every Org file under the docs directory, sorted."
+  (let ((root (string-append (project-root) (site-ref 'docs-directory))))
     (sort
      (let walk ((dir root))
        (append-map
@@ -103,8 +104,9 @@
   (scm->json-string (list->vector (map search-json-record documents))))
 
 (define* (write-search-index #:optional directory)
-  "Write search.json into DIRECTORY (default ./public), return page count."
-  (let* ((dir (or directory (string-append (project-root) "public/")))
+  "Write search.json into DIRECTORY (default the output directory), return page count."
+  (let* ((dir (or directory
+                  (string-append (project-root) (site-ref 'output-directory) "/")))
          (dir (if (string-suffix? "/" dir) dir (string-append dir "/")))
          (documents (search-documents)))
     (unless (and (file-exists? dir) (directory? dir))

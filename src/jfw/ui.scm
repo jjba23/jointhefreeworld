@@ -10,32 +10,26 @@
   #:use-module ((srfi srfi-13) #:select (string-join string-prefix? string-suffix? string-contains))
   #:use-module (jfw core)
   #:use-module (jfw search)
+  #:use-module (jfw site-config)
   #:export (nav-links nav-primary-paths nav-groups nav-current
             nav-items-html site-header-html site-footer-html))
 
-(define nav-links
-  '(("/" . "Home")
-    ("/blog/" . "Blog")
-    ("/blog/articles/development/tech-radar/" . "Tech Radar")
-    ("/joe-cv/" . "Joe's CV")
-    ("/documentation/" . "Docs")
-    ("/code-of-conduct/" . "Code of Conduct")
-    ("/ai-policy/" . "AI Policy")
-    ("https://github.com/jjba23" . "GitHub")
-    ("https://www.linkedin.com/in/josepjba/" . "LinkedIn")))
+(define (nav-links)
+  (site-ref 'nav-links))
 
-(define nav-primary-paths
-  '("/" "/blog/" "/blog/articles/development/tech-radar/"
-    "/joe-cv/" "/documentation/"))
+(define (nav-primary-paths)
+  (site-ref 'nav-primary-paths))
 
 (define (nav-groups)
-  (let ((primary (filter (lambda (link) (member (car link) nav-primary-paths)) nav-links))
-        (secondary (filter (lambda (link) (not (member (car link) nav-primary-paths))) nav-links)))
+  (let ((primary (filter (lambda (link) (member (car link) (nav-primary-paths)))
+                         (nav-links)))
+        (secondary (filter (lambda (link) (not (member (car link) (nav-primary-paths))))
+                           (nav-links))))
     (cons primary secondary)))
 
 (define (nav-current current)
   (and current
-       (let loop ((links nav-links) (best #f))
+       (let loop ((links (nav-links)) (best #f))
          (if (null? links)
              best
              (let* ((href (caar links))
@@ -56,7 +50,7 @@
                         (escape-html href) (escape-html label))
                 (format #f "<a class=\"nav-link\" href=\"~a\">~a</a>"
                         (escape-html href) (escape-html label)))))
-        (or links nav-links))))
+        (or links (nav-links)))))
 
 (define (site-header-html current)
   (let* ((groups (nav-groups))
@@ -66,7 +60,9 @@
     (string-append
      "<header class=\"site-header\">"
      "<div class=\"toolbelt\">"
-     "<a class=\"site-mark\" href=\"/\"><span class=\"site-mark-glyph\" aria-hidden=\"true\">λ</span><span class=\"site-mark-name\">jointhefreeworld</span></a>"
+     (format #f "<a class=\"site-mark\" href=\"/\"><span class=\"site-mark-glyph\" aria-hidden=\"true\">~a</span><span class=\"site-mark-name\">~a</span></a>"
+             (escape-html (site-ref 'mark-glyph))
+             (escape-html (site-ref 'name)))
      "<nav class=\"nav nav-primary\" aria-label=\"Site\">"
      (nav-items-html current-link primary)
      "</nav>"
@@ -87,17 +83,21 @@
    "<footer class=\"site-footer\">"
    "<div class=\"footer-inner\">"
    "<div class=\"footer-identity\">"
-   "<p class=\"footer-mark\">jointhefreeworld</p>"
-   (format #f "<p class=\"footer-tagline\">~a</p>" (escape-html brand-line))
-   "<em>Copyright © Josep Bigorra (jjba23 - jjbigorra@gmail.com)</em>"
-   "<em>Licensed under the MIT License</em>"
+   (format #f "<p class=\"footer-mark\">~a</p>" (escape-html (site-ref 'name)))
+   (format #f "<p class=\"footer-tagline\">~a</p>" (escape-html (brand-line)))
+   (format #f "<em>Copyright © ~a (~a - ~a)</em>"
+           (escape-html (site-ref 'author))
+           (escape-html (site-ref 'handle))
+           (escape-html (site-ref 'email)))
+   (format #f "<em>Licensed under the ~a</em>" (escape-html (site-ref 'license)))
    (format #f "<em>Site build: ~a</em>" (escape-html (commit-hash)))
    "</div>"
    "<div class=\"footer-links\">"
-   "<a href=\"https://github.com/jjba23/jointhefreeworld\">🔗 source code on GitHub</a>"
-   (format #f "<a href=\"~a/rss.xml\">🗞️ RSS feed</a>" (escape-html (site-url)))
-   "<a href=\"/blog/articles/development/tech-radar/\">🧭 the FREE stack tech radar</a>"
-   "<a href=\"/code-of-conduct/\">🤝 code of conduct</a>"
-   "<a href=\"/ai-policy/\">🤖 AI policy</a>"
+   (apply string-append
+          (map (lambda (link)
+                 (format #f "<a href=\"~a\">~a</a>"
+                         (escape-html (car link))
+                         (escape-html (cdr link))))
+               (site-ref 'footer-links)))
    "<a href=\"#top\">⬆️ back to the top</a>"
    "</div></div></footer>"))

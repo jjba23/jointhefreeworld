@@ -11,6 +11,7 @@
   #:use-module ((srfi srfi-13) #:select (string-join string-prefix? string-suffix? string-index string-index-right))
   #:use-module (jfw core)
   #:use-module (jfw pages)
+  #:use-module (jfw site-config)
   #:export (articles-directory highlight-off listings keyword-slug
             article-files article-metadata blog-articles
             listing-articles listing-entry-html listing-html
@@ -21,7 +22,9 @@
             blog-keyword-index-html report-listings reset-blog-cache!
             related-articles-limit))
 
-(define articles-directory "docs/blog/articles")
+(define (articles-directory)
+  (site-ref 'articles-directory))
+
 (define highlight-off '("no" "nil" "false" "0"))
 (define listings '("highlighted" "category" "archive" "keywords"))
 (define related-articles-limit 3)
@@ -31,7 +34,7 @@
 
 (define (article-files)
   "Return every published blog article file, sorted by path."
-  (let* ((root (string-append (project-root) articles-directory))
+  (let* ((root (string-append (project-root) (articles-directory)))
          (categories (filter (lambda (name)
                                (not (string-prefix? "." name)))
                              (read-directory root))))

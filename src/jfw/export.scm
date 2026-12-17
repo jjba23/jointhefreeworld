@@ -17,21 +17,15 @@
   #:use-module (jfw cards)
   #:use-module (jfw radar)
   #:use-module (jfw org)
+  #:use-module (jfw site-config)
   #:export (generate-page export-org-page reading-time-excluded-titles
             reading-time-excluded?))
 
-(define default-og-image og-image)
-
-(define reading-time-excluded-titles
-  '("Joe's web-site 🌍 Join the Free World"
-    "Joe's Blog 📰"
-    "Docs 📑 - jointhefreeworld.org"
-    "Joe's Portfolio"
-    "Lisps" "Emacs" "Haskell" "GNU/Linux"
-    "Dev" "CI/CD" "Go" "FreeBSD" "Personal"))
+(define (reading-time-excluded-titles)
+  (site-ref 'reading-time-excluded-titles))
 
 (define (reading-time-excluded? title)
-  (and title (member title reading-time-excluded-titles) #t))
+  (and title (member title (reading-time-excluded-titles)) #t))
 
 (define (nonempty value)
   (and value (not (string-empty? value)) value))
@@ -73,7 +67,6 @@
                         (redirect #f)
                         (canonical #f)
                         (robots #f)
-                        (og-image #f)
                         (keywords #f)
                         (video #f)
                         (scripts #f)
@@ -101,8 +94,8 @@
          (og-type (if (article-path-p path) "article" "website"))
          (og-image-keyword (and file (nonempty (org-keyword file "og_image"))))
          (share-card (absolute-url
-                      (or og-image-keyword share-image default-og-image)))
-         (share-alt (or share-image-alt og-image-alt))
+                      (or og-image-keyword share-image (og-image))))
+         (share-alt (or share-image-alt (og-image-alt)))
          (robots (or (nonempty robots)
                      (and file (nonempty (org-keyword file "robots")))
                      (if redirect robots-stub robots-indexable)))
@@ -120,8 +113,8 @@
                         #:section section))
          (rail (page-rail content))
          (title-tag (if (string=? path "/")
-                        site-title
-                        (string-append (or title "") " - jointhefreeworld")))
+                        (site-title)
+                        (string-append (or title "") " - " (site-ref 'name))))
          (meta-reading (and (not exclude-content-reading-time)
                             content-reading-time))
          (header (if exclude-header "" (site-header-html path)))
@@ -135,7 +128,7 @@
                (if modified
                    (meta-property "article:modified_time" modified)
                    "")
-               (meta-property "article:author" "Josep Bigorra")
+               (meta-property "article:author" (site-ref 'author))
                (if section
                    (meta-property "article:section" section)
                    "")
@@ -157,8 +150,9 @@
      "\n<!DOCTYPE html>\n"
      "<html lang=\"en\">\n<head>\n"
      "<meta charset=\"utf-8\">\n"
-     (format #f "<script>~a</script>\n" theme-init-script)
-     (meta-name "author" "Josep Bigorra - jointhefreeworld")
+     (format #f "<script>~a</script>\n" (theme-init-script))
+     (meta-name "author"
+                (format #f "~a - ~a" (site-ref 'author) (site-ref 'name)))
      (meta-name "viewport" "width=device-width, initial-scale=1, shrink-to-fit=no")
      (meta-name "description" description-text)
      (meta-name "robots" robots)
@@ -166,7 +160,7 @@
      keywords-meta
      (link-tag "canonical" canonical)
      redirect-meta
-     (meta-property "og:site_name" "jointhefreeworld")
+     (meta-property "og:site_name" (site-ref 'name))
      (meta-property "og:type" og-type)
      (meta-property "og:title" plain-title)
      (meta-property "og:description" description-text)
@@ -175,8 +169,8 @@
      (meta-property "og:image" share-card)
      (meta-property "og:image:secure_url" share-card)
      (meta-property "og:image:type" "image/png")
-     (meta-property "og:image:width" og-image-width)
-     (meta-property "og:image:height" og-image-height)
+     (meta-property "og:image:width" (og-image-width))
+     (meta-property "og:image:height" (og-image-height))
      (meta-property "og:image:alt" share-alt)
      article-meta
      (meta-name "twitter:card" "summary_large_image")
@@ -185,13 +179,14 @@
      (meta-name "twitter:image" share-card)
      (meta-name "twitter:image:alt" share-alt)
      (font-preloads)
-     "<link rel=\"icon\" type=\"image/png\" href=\"/static/img/favicon.png\">"
+     (format #f "<link rel=\"icon\" type=\"image/png\" href=\"~a\">"
+             (attr-text (site-ref 'favicon)))
      "<link rel=\"alternate\" type=\"application/rss+xml\" title=\"Jointhefreeworld News Feed\" href=\"/rss.xml\">"
      (format #f "<script type=\"speculationrules\">~a</script>\n" speculation-rules)
      "<script src=\"/static/js/symbanta.js\" type=\"module\"></script>"
      "<script src=\"/static/js/site.js\" type=\"module\"></script>"
-     (format #f "<link rel=\"stylesheet\" href=\"~a/static/css/jointhefreeworld.css\">\n"
-             (attr-text (site-url)))
+     (format #f "<link rel=\"stylesheet\" href=\"~a\">\n"
+             (attr-text (absolute-url (site-ref 'css-path))))
      (if (and head-extra (not (string-empty? head-extra)))
          (string-append head-extra "\n")
          "")
@@ -251,8 +246,9 @@ Return an alist with file, path, output, html and title."
          (label (or (nonempty (org-keyword file "og_label"))
                     (section-label path)))
          (card (og-card path plain-title label))
-         (alt (and card (format #f "Sharing card: ~a — ~a on jointhefreeworld.org"
-                                plain-title (or label "jointhefreeworld"))))
+         (alt (and card (format #f "Sharing card: ~a — ~a on ~a"
+                                plain-title (or label (site-ref 'name))
+                                (site-ref 'domain))))
          (html (generate-page title content
                               #:file file
                               #:path path

@@ -9,6 +9,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (jfw core)
   #:use-module (jfw pages)
+  #:use-module (jfw site-config)
   #:export (json-ld-script json-ld))
 
 (define (json-ld-script json)
@@ -39,28 +40,24 @@
          (person
           (list (cons "@type" "Person")
                 (cons "@id" (string-append site "#person"))
-                (cons "name" "Josep Bigorra")
-                (cons "alternateName" "jjba23")
-                (cons "email" "mailto:jjbigorra@gmail.com")
+                (cons "name" (site-ref 'author))
+                (cons "alternateName" (site-ref 'handle))
+                (cons "email" (string-append "mailto:" (site-ref 'email)))
                 (cons "url" site)
-                (cons "sameAs"
-                      (list->vector
-                       '("https://github.com/jjba23"
-                         "https://www.linkedin.com/in/josepjba/"
-                         "https://www.youtube.com/channel/UCdIkk-5jPA2HaAEB5a5X6XA")))))
+                (cons "sameAs" (list->vector (site-ref 'same-as)))))
          (website
           (list (cons "@type" "WebSite")
                 (cons "@id" (string-append site "#website"))
                 (cons "url" site)
-                (cons "name" "jointhefreeworld")
-                (cons "description" default-description)
+                (cons "name" (site-ref 'name))
+                (cons "description" (default-description))
                 (cons "inLanguage" "en")
                 (cons "publisher" (list (cons "@id" (string-append site "#person"))))))
          (image-node
           (list (cons "@type" "ImageObject")
                 (cons "url" image)
-                (cons "width" (string->number og-image-width))
-                (cons "height" (string->number og-image-height))))
+                (cons "width" (string->number (og-image-width)))
+                (cons "height" (string->number (og-image-height)))))
          (author-ref (list (cons "@id" (string-append site "#person"))))
          (site-ref (list (cons "@id" (string-append site "#website"))))
          (page-node

@@ -2,14 +2,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64"
      role="img" aria-label="jointhefreeworld — free software you own, and the writing around it">
   <title>jointhefreeworld</title>
-  <desc>A gold lambda on an espresso tile, over the meridians of a world.</desc>
+  <desc>A brass lambda on a charcoal tile, over the meridians of a world.</desc>
   <defs>
     <linearGradient id="jfw-gold" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#e8c07a"/>
-      <stop offset="1" stop-color="#d4914e"/>
+      <stop offset="0" stop-color="#c2a26a"/>
+      <stop offset="1" stop-color="#a8834f"/>
     </linearGradient>
     <linearGradient id="jfw-sheen" x1="0" y1="0" x2="0" y2="40" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".10"/>
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".08"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <clipPath id="jfw-tile">
@@ -17,14 +17,14 @@
     </clipPath>
   </defs>
 
-  <!-- The ground: the espresso of the cards, so the mark and a shared card
+  <!-- The ground: the charcoal of the cards, so the mark and a shared card
        are the same material. -->
-  <rect x="0" y="0" width="64" height="64" rx="14" fill="#0e0a09"/>
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#14171a"/>
   <rect x="0" y="0" width="64" height="64" fill="url(#jfw-sheen)"/>
 
   <!-- The world, kept from the old mark and drawn faint: a circle and its
        meridians, visible up close and gone at favicon size. -->
-  <g clip-path="url(#jfw-tile)" fill="none" stroke="#3a2a20" stroke-width="1.1">
+  <g clip-path="url(#jfw-tile)" fill="none" stroke="#2b3036" stroke-width="1.1">
     <circle cx="32" cy="32" r="27"/>
     <ellipse cx="32" cy="32" rx="11" ry="27"/>
     <line x1="5" y1="32" x2="59" y2="32"/>
@@ -32,13 +32,13 @@
     <path d="M8 44c12-4 36-4 48 0"/>
   </g>
 
-  <!-- The lambda: the site's own glyph, monoline, in the gold the page uses
+  <!-- The lambda: the site's own glyph, monoline, in the brass the page uses
        for everything it wants read first. -->
   <path d="M20 49 L32 13 L44 49" fill="none" stroke="url(#jfw-gold)"
         stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- The rim: a hairline of gold, so the tile keeps an edge on a dark
-       surface and on a cream one. -->
+  <!-- The rim: a hairline of brass, so the tile keeps an edge on a dark
+       surface and on a light one. -->
   <rect x="0.6" y="0.6" width="62.8" height="62.8" rx="13.5"
-        fill="none" stroke="#e8c07a" stroke-opacity=".22" stroke-width="1.2"/>
+        fill="none" stroke="#c2a26a" stroke-opacity=".28" stroke-width="1.2"/>
 </svg>

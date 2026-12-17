@@ -11,6 +11,7 @@
   #:use-module ((srfi srfi-13) #:select (string-join string-prefix? string-suffix? string-index string-index-right))
   #:use-module (jfw core)
   #:use-module (jfw pages)
+  #:use-module (jfw site-config)
   #:export (og-cards-directory og-rasterizer
             og-card-colour og-card-escape og-card-text
             og-card-text-width og-card-title-sizes
@@ -23,18 +24,12 @@
 
 (define og-cards-directory "og")
 (define og-rasterizer "rsvg-convert")
-(define og-card-font-family
-  "'DejaVu Sans', 'Bitstream Vera Sans', 'Liberation Sans', sans-serif")
-(define og-card-mono-family
-  "'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', monospace")
 
-(define og-card-colours
-  '(("background" . "#0e0a09")
-    ("glow" . "#d4914e")
-    ("frame" . "#3a2a20")
-    ("ink" . "#f2e8de")
-    ("accent" . "#d4914e")
-    ("faded" . "#b39c86")))
+(define (og-card-font-family)
+  (site-ref 'card-font-family))
+
+(define (og-card-colours)
+  (site-ref 'card-colours))
 
 (define og-card-text-width 880)
 (define og-card-title-sizes '(62 54 46 40 34))
@@ -44,8 +39,9 @@
 (define og-card-title-lines '(3 4 5 6 6))
 
 (define (og-card-colour name)
-  (or (cdr (assoc name og-card-colours))
-      (error "no such card colour: ~a" name)))
+  (let ((pair (assoc name (og-card-colours))))
+    (or (and pair (cdr pair))
+        (error "no such card colour: ~a" name))))
 
 (define (og-card-escape text)
   (html-escape-svg text))
@@ -221,13 +217,38 @@
                                  y text-length (og-card-escape line))
                          out))))))))
 
+(define (og-card-mark-svg)
+  "Return the tile mark used on every card, at its 64-unit size."
+  (let ((tile (og-card-colour "tile"))
+        (line (og-card-colour "frame"))
+        (accent (og-card-colour "accent")))
+    (string-append
+     "  <g class=\"mark\" transform=\"translate(90 76)\" aria-hidden=\"true\">\n"
+     "    <rect x=\"0\" y=\"0\" width=\"64\" height=\"64\" rx=\"14\" fill=\"" tile "\"/>\n"
+     "    <g fill=\"none\" stroke=\"" line "\" stroke-width=\"1.1\">\n"
+     "      <circle cx=\"32\" cy=\"32\" r=\"27\"/>\n"
+     "      <ellipse cx=\"32\" cy=\"32\" rx=\"11\" ry=\"27\"/>\n"
+     "      <line x1=\"5\" y1=\"32\" x2=\"59\" y2=\"32\"/>\n"
+     "      <path d=\"M8 20c12 4 36 4 48 0\"/>\n"
+     "      <path d=\"M8 44c12-4 36-4 48 0\"/>\n"
+     "    </g>\n"
+     "    <path d=\"M20 49 L32 13 L44 49\" fill=\"none\" stroke=\"" accent
+     "\" stroke-width=\"6.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n"
+     "    <rect x=\"0.6\" y=\"0.6\" width=\"62.8\" height=\"62.8\" rx=\"13.5\""
+     " fill=\"none\" stroke=\"" accent "\" stroke-opacity=\".28\" stroke-width=\"1.2\"/>\n"
+     "  </g>\n")))
+
 (define (og-card-svg title label)
   (let* ((title (og-card-text title))
          (raw-label (og-card-text label))
          (label (string-upcase raw-label))
          (layout (og-card-title-layout title))
          (title-svg (og-card-title-svg layout))
-         (aria (format #f "jointhefreeworld.org — ~a, in ~a" title raw-label))
+         (domain (site-ref 'domain))
+         (author (site-ref 'author))
+         (handle (site-ref 'handle))
+         (license (site-ref 'license))
+         (aria (format #f "~a — ~a, in ~a" domain title raw-label))
          (bg (og-card-colour "background"))
          (glow (og-card-colour "glow"))
          (frame (og-card-colour "frame"))
@@ -238,11 +259,11 @@
      "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"630\" "
      "viewBox=\"0 0 1200 630\" role=\"img\" aria-label=\"" (og-card-escape aria) "\">\n"
      "  <title>" (og-card-escape title) "</title>\n"
-     "  <desc>" (og-card-escape (format #f "~a, in the ~a section of jointhefreeworld.org" title label)) "</desc>\n"
+     "  <desc>" (og-card-escape (format #f "~a, in the ~a section of ~a" title label domain)) "</desc>\n"
      "  <defs>\n"
      "    <radialGradient id=\"glow\" cx=\"0.84\" cy=\"0.16\" r=\"0.75\">\n"
-     "      <stop offset=\"0\" stop-color=\"" glow "\" stop-opacity=\"0.34\"/>\n"
-     "      <stop offset=\"0.5\" stop-color=\"#8a5a3c\" stop-opacity=\"0.12\"/>\n"
+     "      <stop offset=\"0\" stop-color=\"" glow "\" stop-opacity=\"0.28\"/>\n"
+     "      <stop offset=\"0.55\" stop-color=\"" glow "\" stop-opacity=\"0.09\"/>\n"
      "      <stop offset=\"1\" stop-color=\"" bg "\" stop-opacity=\"0\"/>\n"
      "    </radialGradient>\n"
      "    <linearGradient id=\"rule\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n"
@@ -250,11 +271,10 @@
      "      <stop offset=\"1\" stop-color=\"" accent "\" stop-opacity=\"0\"/>\n"
      "    </linearGradient>\n"
      "    <style>\n"
-     "      .eyebrow { font: 700 24px " og-card-font-family "; letter-spacing: 5px; fill: " faded "; }\n"
-     "      .label { font: 700 30px " og-card-font-family "; letter-spacing: 6px; fill: " accent "; }\n"
-     "      .title { font: 700 " (number->string (car layout)) "px " og-card-font-family "; fill: " ink "; }\n"
-     "      .foot { font: 400 25px " og-card-font-family "; fill: " faded "; }\n"
-     "      .lisp { font: 400 30px " og-card-mono-family "; fill: \"#c9a884\"; }\n"
+     "      .eyebrow { font: 700 24px " (og-card-font-family) "; letter-spacing: 5px; fill: " faded "; }\n"
+     "      .label { font: 700 30px " (og-card-font-family) "; letter-spacing: 6px; fill: " accent "; }\n"
+     "      .title { font: 700 " (number->string (car layout)) "px " (og-card-font-family) "; fill: " ink "; }\n"
+     "      .foot { font: 400 25px " (og-card-font-family) "; fill: " faded "; }\n"
      "    </style>\n"
      "  </defs>\n"
      "\n"
@@ -263,14 +283,9 @@
      "  <rect x=\"24\" y=\"24\" width=\"1152\" height=\"582\" rx=\"20\" fill=\"none\" stroke=\""
      frame "\" stroke-width=\"2\"/>\n"
      "\n"
-     "  <g fill=\"none\" stroke=\"" accent
-     "\" stroke-opacity=\"0.5\" stroke-width=\"8\" stroke-linecap=\"round\">\n"
-     "    <path d=\"M 1046 178 C 984 246 984 384 1046 452\"/>\n"
-     "    <path d=\"M 1120 178 C 1182 246 1182 384 1120 452\"/>\n"
-     "  </g>\n"
-     "  <text class=\"lisp\" x=\"1083\" y=\"330\" text-anchor=\"middle\" transform=\"rotate(90 1083 330)\" opacity=\"0.8\">(λ (free world))</text>\n"
-     "\n"
-     "  <text class=\"eyebrow\" x=\"90\" y=\"134\">JOINTHEFREEWORLD.ORG</text>\n"
+     (og-card-mark-svg)
+     "  <text class=\"eyebrow\" x=\"166\" y=\"120\">"
+     (og-card-escape (string-upcase domain)) "</text>\n"
      "  <text class=\"label\" x=\"90\" y=\"196\">" (og-card-escape label) "</text>\n"
      "  <rect x=\"90\" y=\"222\" width=\"240\" height=\"5\" rx=\"2.5\" fill=\"url(#rule)\"/>\n"
      "\n"
@@ -279,15 +294,17 @@
      "  <rect x=\"90\" y=\"" (number->string og-card-footer-rule-y)
      "\" width=\"420\" height=\"5\" rx=\"2.5\" fill=\"url(#rule)\"/>\n"
      "  <text class=\"foot\" x=\"90\" y=\"" (number->string og-card-footer-baseline)
-     "\">Josep Bigorra (jjba23) · MIT License</text>\n"
+     "\">" (og-card-escape (format #f "~a (~a) · ~a" author handle license)) "</text>\n"
      "</svg>\n")))
 
 (define (og-card-parts path)
   (and (article-path-p path)
-       (let* ((parts (filter (lambda (s) (not (string-empty? s)))
-                             (string-split path #\/))))
-         (and (>= (length parts) 4)
-              (cons (list-ref parts 2) (list-ref parts 3))))))
+       (let* ((prefix (site-ref 'articles-url-prefix))
+              (rest (substring path (string-length prefix) (string-length path)))
+              (parts (filter (lambda (s) (not (string-empty? s)))
+                             (string-split rest #\/))))
+         (and (= (length parts) 2)
+              (cons (car parts) (cadr parts))))))
 
 (define (og-card-url path)
   (let ((parts (og-card-parts path)))
@@ -297,7 +314,8 @@
 (define (og-card-file path extension)
   (let ((parts (og-card-parts path)))
     (and parts
-         (string-append (project-root) "public/" og-cards-directory "/"
+         (string-append (project-root) (site-ref 'output-directory) "/"
+                        og-cards-directory "/"
                         (car parts) "/" (cdr parts) "." extension))))
 
 (define og-card-rasterizer-cache 'unknown)

@@ -97,7 +97,7 @@
   --glass-brightness: 106%;
   --glass-hairline: rgba(255, 255, 255, 0.72);
   --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -1px 0 rgba(120, 80, 50, 0.06);
+    inset 0 -1px 0 rgba(40, 45, 50, 0.06);
   --glass-sheen: linear-gradient(158deg,
       rgba(255, 255, 255, 0.6) 0%,
       rgba(255, 255, 255, 0.08) 26%,
@@ -119,33 +119,33 @@
      text crisp at any zoom. */
   --grain-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
 
-  /* Colors — a cozy pumpkin and terracotta palette on warm paper.
+  /* Colors — ink and brass on cool paper.
      `--color-gold' is the thread that runs through the chrome: the top rule
-     of a pane, the progress bar, the caret after the tagline. It is a
-     colour of its own rather than a lighter terracotta so that it can stay
-     legible on both the paper and the espresso. */
-  --color-primary: #2f2621;
-  --color-hover: #c96a44;
-  --color-on-accent: #1a1009;
-  --color-background-medium: rgba(255, 255, 255, 0.5);
-  --color-surface: rgba(255, 255, 255, 0.6);
-  --color-surface-strong: rgba(255, 255, 255, 0.82);
-  --color-page-base: #faf3e8;
-  --color-gold: #b8863b;
-  --color-selection: rgba(201, 106, 68, 0.24);
-  --color-glow-1: rgba(228, 150, 92, 0.28);
-  --color-glow-2: rgba(196, 112, 78, 0.18);
-  --color-glow-3: rgba(232, 196, 140, 0.22);
-  --color-glow-4: rgba(184, 134, 59, 0.16);
-  --color-text-code: #2a211b;
-  --color-text-emphasis: #1d1611;
-  --color-hr: rgba(140, 110, 90, 0.3);
-  --color-code-background: rgba(255, 255, 255, 0.5);
-  --color-border: rgba(164, 82, 47, 0.24);
-  --color-header-1: #4a2f22;
-  --color-header-2: #a8541f;
-  --color-header-3: #7d5a3c;
-  --color-secondary: #a4522f;
+     of a pane, the progress bar, the caret after the tagline. It is a muted
+     brass rather than a bright accent so that it stays legible on paper and
+     on charcoal without turning the page into a costume. */
+  --color-primary: #23272c;
+  --color-hover: #8a6a3a;
+  --color-on-accent: #16130d;
+  --color-background-medium: rgba(255, 255, 255, 0.52);
+  --color-surface: rgba(255, 255, 255, 0.62);
+  --color-surface-strong: rgba(255, 255, 255, 0.84);
+  --color-page-base: #f6f4ef;
+  --color-gold: #8a6a3a;
+  --color-selection: rgba(138, 106, 58, 0.22);
+  --color-glow-1: rgba(190, 170, 130, 0.16);
+  --color-glow-2: rgba(130, 145, 160, 0.1);
+  --color-glow-3: rgba(170, 160, 140, 0.12);
+  --color-glow-4: rgba(110, 100, 85, 0.08);
+  --color-text-code: #24282d;
+  --color-text-emphasis: #15181b;
+  --color-hr: rgba(60, 66, 72, 0.24);
+  --color-code-background: rgba(255, 255, 255, 0.55);
+  --color-border: rgba(60, 66, 72, 0.2);
+  --color-header-1: #1c2024;
+  --color-header-2: #3a4652;
+  --color-header-3: #5b6672;
+  --color-secondary: #6f5527;
 
   /* Font Families */
   --font-family-body: "Work Sans", sans-serif;
@@ -190,12 +190,12 @@
      contact shadow that says the pane touches the page, and a wide,
      soft ambient one that says it floats above it. `--box-shadow-lift' is
      the same pair, pushed further, for a pane the pointer is on. */
-  --box-shadow: rgba(96, 62, 40, 0.14) 0px 1px 1px,
-    rgba(96, 62, 40, 0.1) 0px 6px 14px -6px,
-    rgba(96, 62, 40, 0.12) 0px 24px 48px -28px;
-  --box-shadow-lift: rgba(96, 62, 40, 0.16) 0px 2px 2px,
-    rgba(96, 62, 40, 0.14) 0px 12px 24px -8px,
-    rgba(96, 62, 40, 0.16) 0px 32px 60px -30px;
+  --box-shadow: rgba(24, 28, 33, 0.12) 0px 1px 1px,
+    rgba(24, 28, 33, 0.09) 0px 6px 14px -6px,
+    rgba(24, 28, 33, 0.11) 0px 24px 48px -28px;
+  --box-shadow-lift: rgba(24, 28, 33, 0.14) 0px 2px 2px,
+    rgba(24, 28, 33, 0.12) 0px 12px 24px -8px,
+    rgba(24, 28, 33, 0.14) 0px 32px 60px -30px;
 
   /* Max Widths */
   --max-width-page: 1200px;
@@ -203,13 +203,13 @@
   --max-width-masthead: 76ch;
   --max-width-pre: 128ch;
 
-  /* Syntax highlighting: warm and low-chroma, to match the terracotta. */
-  --color-syntax-string: #5f7d45;
-  --color-syntax-builtin: #3c6e8f;
-  --color-syntax-keyword: #a8541f;
+  /* Syntax highlighting: low-chroma, to match the ink and brass. */
+  --color-syntax-string: #4f6f52;
+  --color-syntax-builtin: #3f5f7a;
+  --color-syntax-keyword: #7a5c2a;
   /* Darker than it looks like it needs to be: comments are small text, and
      this clears 4.5:1 on frosted panels as well as on plain paper. */
-  --color-syntax-comment: #6f6355;
+  --color-syntax-comment: #6b7078;
 }
 
 :root[data-theme="light"] {
@@ -226,10 +226,10 @@
      separators: a near-black page, panels a step lighter than the page, and
      hairlines of white at a tenth of an opacity. The warmth is spent only
      where it carries meaning — a link, the place the reader is, the rule
-     under a title, a keyword in a code block — so the orange reads as an
-     accent rather than as a wash. Surfaces get lighter as they get closer to
-     the reader, which is the one rule that makes a stack of dark panes read
-     as depth instead of as a flat field.
+     under a title, a keyword in a code block — so brass reads as an accent
+     rather than as a wash. Surfaces get lighter as they get closer to the
+     reader, which is the one rule that makes a stack of dark panes read as
+     depth instead of as a flat field.
      Keep this palette in sync with the system-preference block below. */
   --blur-saturate: 130%;
   --glass-brightness: 104%;
@@ -242,31 +242,31 @@
       rgba(255, 255, 255, 0.07) 0%,
       rgba(255, 255, 255, 0.015) 26%,
       rgba(255, 255, 255, 0) 46%);
-  --color-primary: #e7e7ea;
-  --color-hover: #ffb340;
-  --color-on-accent: #1a1206;
-  --color-background-medium: rgba(255, 255, 255, 0.07);
-  --color-surface: rgba(36, 36, 41, 0.72);
-  --color-surface-strong: rgba(46, 46, 52, 0.9);
-  --color-page-base: #18181b;
-  --color-gold: #e8c07a;
-  --color-selection: rgba(255, 159, 10, 0.32);
+  --color-primary: #dde1e6;
+  --color-hover: #d8bb84;
+  --color-on-accent: #16130d;
+  --color-background-medium: rgba(255, 255, 255, 0.06);
+  --color-surface: rgba(32, 35, 39, 0.72);
+  --color-surface-strong: rgba(42, 46, 51, 0.9);
+  --color-page-base: #17191c;
+  --color-gold: #c2a26a;
+  --color-selection: rgba(194, 162, 106, 0.3);
   /* A warm glow at the top left where the light comes from, a cool one at
      the right to keep the grey from going muddy, and both very weak: the
      page should be read as graphite with a lamp on it. */
-  --color-glow-1: rgba(255, 159, 10, 0.1);
-  --color-glow-2: rgba(120, 132, 156, 0.07);
-  --color-glow-3: rgba(255, 159, 10, 0.05);
-  --color-glow-4: rgba(150, 150, 162, 0.05);
-  --color-text-code: #e9e9ee;
+  --color-glow-1: rgba(194, 162, 106, 0.08);
+  --color-glow-2: rgba(120, 140, 160, 0.07);
+  --color-glow-3: rgba(194, 162, 106, 0.04);
+  --color-glow-4: rgba(150, 155, 165, 0.05);
+  --color-text-code: #e6e8ec;
   --color-text-emphasis: #ffffff;
   --color-hr: rgba(255, 255, 255, 0.11);
   --color-code-background: rgba(255, 255, 255, 0.05);
   --color-border: rgba(255, 255, 255, 0.13);
-  --color-header-1: #f2f2f5;
-  --color-header-2: #ffab5e;
-  --color-header-3: #a8a8b0;
-  --color-secondary: #f6a45e;
+  --color-header-1: #eceef2;
+  --color-header-2: #d0b078;
+  --color-header-3: #9aa4af;
+  --color-secondary: #c2a26a;
   --box-shadow: rgba(0, 0, 0, 0.6) 0px 1px 1px,
     rgba(0, 0, 0, 0.45) 0px 8px 20px -8px,
     rgba(0, 0, 0, 0.55) 0px 32px 64px -32px;
@@ -274,12 +274,12 @@
     rgba(0, 0, 0, 0.5) 0px 14px 28px -10px,
     rgba(0, 0, 0, 0.6) 0px 40px 72px -34px;
 
-  /* Syntax highlighting: the greys of a dark editor, with the orange kept
+  /* Syntax highlighting: the greys of a dark editor, with the brass kept
      for the keyword, which is where a reader's eye goes anyway. */
-  --color-syntax-string: #9ccb86;
-  --color-syntax-builtin: #86b8d8;
-  --color-syntax-keyword: #ffab5e;
-  --color-syntax-comment: #8e8e94;
+  --color-syntax-string: #91b08d;
+  --color-syntax-builtin: #86a8c4;
+  --color-syntax-keyword: #d0b078;
+  --color-syntax-comment: #8b929b;
 }
 
 /* Fall back to the system preference when the visitor has not chosen a
@@ -296,28 +296,28 @@
         rgba(255, 255, 255, 0.07) 0%,
         rgba(255, 255, 255, 0.015) 26%,
         rgba(255, 255, 255, 0) 46%);
-    --color-primary: #e7e7ea;
-    --color-hover: #ffb340;
-    --color-on-accent: #1a1206;
-    --color-background-medium: rgba(255, 255, 255, 0.07);
-    --color-surface: rgba(36, 36, 41, 0.72);
-    --color-surface-strong: rgba(46, 46, 52, 0.9);
-    --color-page-base: #18181b;
-    --color-gold: #e8c07a;
-    --color-selection: rgba(255, 159, 10, 0.32);
-    --color-glow-1: rgba(255, 159, 10, 0.1);
-    --color-glow-2: rgba(120, 132, 156, 0.07);
-    --color-glow-3: rgba(255, 159, 10, 0.05);
-    --color-glow-4: rgba(150, 150, 162, 0.05);
-    --color-text-code: #e9e9ee;
+    --color-primary: #dde1e6;
+    --color-hover: #d8bb84;
+    --color-on-accent: #16130d;
+    --color-background-medium: rgba(255, 255, 255, 0.06);
+    --color-surface: rgba(32, 35, 39, 0.72);
+    --color-surface-strong: rgba(42, 46, 51, 0.9);
+    --color-page-base: #17191c;
+    --color-gold: #c2a26a;
+    --color-selection: rgba(194, 162, 106, 0.3);
+    --color-glow-1: rgba(194, 162, 106, 0.08);
+    --color-glow-2: rgba(120, 140, 160, 0.07);
+    --color-glow-3: rgba(194, 162, 106, 0.04);
+    --color-glow-4: rgba(150, 155, 165, 0.05);
+    --color-text-code: #e6e8ec;
     --color-text-emphasis: #ffffff;
     --color-hr: rgba(255, 255, 255, 0.11);
     --color-code-background: rgba(255, 255, 255, 0.05);
     --color-border: rgba(255, 255, 255, 0.13);
-    --color-header-1: #f2f2f5;
-    --color-header-2: #ffab5e;
-    --color-header-3: #a8a8b0;
-    --color-secondary: #f6a45e;
+    --color-header-1: #eceef2;
+    --color-header-2: #d0b078;
+    --color-header-3: #9aa4af;
+    --color-secondary: #c2a26a;
     --box-shadow: rgba(0, 0, 0, 0.6) 0px 1px 1px,
       rgba(0, 0, 0, 0.45) 0px 8px 20px -8px,
       rgba(0, 0, 0, 0.55) 0px 32px 64px -32px;
@@ -325,10 +325,10 @@
       rgba(0, 0, 0, 0.5) 0px 14px 28px -10px,
       rgba(0, 0, 0, 0.6) 0px 40px 72px -34px;
 
-    --color-syntax-string: #9ccb86;
-    --color-syntax-builtin: #86b8d8;
-    --color-syntax-keyword: #ffab5e;
-    --color-syntax-comment: #8e8e94;
+    --color-syntax-string: #91b08d;
+    --color-syntax-builtin: #86a8c4;
+    --color-syntax-keyword: #d0b078;
+    --color-syntax-comment: #8b929b;
   }
 }
 

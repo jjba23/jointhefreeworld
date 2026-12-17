@@ -11,6 +11,7 @@
   #:use-module (ice-9 textual-ports)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-13)
+  #:use-module (jfw site-config)
   #:export (project-root site-url brand-line site-title default-description
             og-image og-image-width og-image-height og-image-alt
             robots-indexable robots-stub
@@ -151,59 +152,69 @@
       (lambda args #f))))
 
 (define (site-url)
+  "Return the absolute root this build should point its metadata at.
+The CI environment variable chooses the published host; a local build
+answers at the development address instead."
   (if (string=? (or (getenv "CI") "") "true")
-      "https://jointhefreeworld.org"
-      "http://localhost:50011"))
+      (site-ref 'url)
+      (site-ref 'local-url)))
 
-(define brand-line "free software you own, and the writing around it")
+(define (brand-line)
+  (site-ref 'line))
 
-(define site-title "jointhefreeworld — free software you own")
+(define (site-title)
+  (site-ref 'title))
 
-(define default-description
-  (format #f "jointhefreeworld — ~a: the FREE stack and the projects built on it, by Josep Bigorra."
-          brand-line))
+(define (default-description)
+  (site-ref 'description))
 
-(define og-image "/static/img/share-default.png")
-(define og-image-width "1200")
-(define og-image-height "630")
-(define og-image-alt (format #f "jointhefreeworld — ~a" brand-line))
+(define (og-image)
+  (site-ref 'share-image))
+
+(define (og-image-width)
+  (site-ref 'og-image-width))
+
+(define (og-image-height)
+  (site-ref 'og-image-height))
+
+(define (og-image-alt)
+  (format #f "~a — ~a" (site-ref 'name) (brand-line)))
 
 (define robots-indexable
   "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1")
 (define robots-stub "noindex, follow")
 
-(define font-assets-url "https://jointhefreeworld.org/static-assets/fonts")
+(define (font-assets-url)
+  (site-ref 'fonts-url))
 
-(define critical-fonts
-  '("work-sans-normal-latin.woff2"
-    "work-sans-italic-latin.woff2"
-    "juliamono-normal-latin.woff2"))
+(define (critical-fonts)
+  (site-ref 'critical-fonts))
 
 (define (font-preloads)
   (apply string-append
          (map (lambda (file)
                 (format #f "<link rel=\"preload\" as=\"font\" type=\"font/woff2\" crossorigin=\"anonymous\" href=\"~a/~a\">"
-                        font-assets-url file))
-              critical-fonts)))
+                        (font-assets-url) file))
+              (critical-fonts))))
 
-(define theme-storage-key "jfw-theme")
+(define (theme-storage-key)
+  (site-ref 'theme-storage-key))
 
-(define theme-init-script
+(define (theme-init-script)
   (string-append
-   "(function(){try{var t=localStorage.getItem(\"" theme-storage-key "\");"
+   "(function(){try{var t=localStorage.getItem(\"" (theme-storage-key) "\");"
    "if(t===\"light\"||t===\"dark\"){document.documentElement.setAttribute(\"data-theme\",t);}}"
    "catch(e){}document.documentElement.setAttribute(\"data-js\",\"on\");})();"))
 
-(define theme-colors
-  '(("light" . "#faf3e8")
-    ("dark" . "#18181b")))
+(define (theme-colors)
+  (site-ref 'theme-colors))
 
 (define (theme-color-metas)
   (apply string-append
          (map (lambda (pair)
                 (format #f "<meta name=\"theme-color\" content=\"~a\" media=\"(prefers-color-scheme: ~a)\">"
                         (cdr pair) (car pair)))
-              theme-colors)))
+              (theme-colors))))
 
 (define speculation-rules
   "\n{\n  \"prerender\": [\n    {\n      \"where\": {\n        \"selector_matches\": \"a\"\n      }\n    }\n  ]\n}\n")
@@ -335,14 +346,11 @@ a procedure taking the match."
 
 ;;; Site sections and articles
 
-(define section-labels
-  '(("ci" . "CI/CD") ("development" . "Dev") ("gnu-linux" . "GNU/Linux")
-    ("freebsd" . "FreeBSD") ("lisps" . "Lisps") ("emacs" . "Emacs")
-    ("haskell" . "Haskell") ("rust" . "Rust") ("go" . "Go")
-    ("personal" . "Personal")))
+(define (section-labels)
+  (site-ref 'section-labels))
 
 (define (humanize slug)
-  (let ((known (assoc slug section-labels)))
+  (let ((known (assoc slug (section-labels))))
     (if known
         (cdr known)
         (let ((s (replace-all slug "-" " ")))
@@ -502,8 +510,8 @@ An empty value returns \"\"."
 
 ;;; Page scripts
 
-(define page-script-alist
-  '(("repl" . "<script src=\"/static/js/repl.js\" type=\"module\"></script>")))
+(define (page-script-alist)
+  (site-ref 'scripts))
 
 (define (page-scripts keyword-value)
   "Return the script tags requested by a #+SCRIPTS: value."
@@ -514,7 +522,7 @@ An empty value returns \"\"."
                                      (char-set-complement char-set:whitespace)))
              (tags (filter-map
                     (lambda (name)
-                      (let ((tag (assoc (string-downcase name) page-script-alist)))
+                      (let ((tag (assoc (string-downcase name) (page-script-alist))))
                         (if tag
                             (cdr tag)
                             (begin
@@ -549,7 +557,8 @@ An empty value returns \"\"."
   (string-append
    "<div class=\"site-search\" data-jfw-search=\"true\" data-jfw-index=\"/search.json\">"
    "<form class=\"site-search-form\" role=\"search\">"
-   "<input class=\"site-search-input\" type=\"search\" name=\"q\" placeholder=\"search the site\" autocomplete=\"off\" aria-label=\"Search every page of jointhefreeworld\" data-jfw-search-input=\"true\">"
+   (format #f "<input class=\"site-search-input\" type=\"search\" name=\"q\" placeholder=\"search the site\" autocomplete=\"off\" aria-label=\"~a\" data-jfw-search-input=\"true\">"
+           (escape-html (site-ref 'search-label)))
    "</form>"
    "<div class=\"site-search-results\" id=\"jfw-search-results\" role=\"region\" aria-label=\"Search results\" data-jfw-search-results=\"true\" hidden=\"hidden\">"
    "<p class=\"site-search-status\" aria-live=\"polite\" data-jfw-search-status=\"true\"></p>"

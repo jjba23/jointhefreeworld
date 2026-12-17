@@ -10,6 +10,7 @@
   #:use-module (srfi srfi-1)
   #:use-module ((srfi srfi-13) #:select (string-join string-prefix? string-suffix? string-contains string-index string-index-right))
   #:use-module (jfw core)
+  #:use-module (jfw site-config)
   #:export (projects project-url-prefix file-page-path publish-path
             page-index-p absolute-url article-path-p
             section-slug section-label page-kicker page-description
@@ -19,13 +20,8 @@
 
 ;;; Publish table
 
-(define projects
-  '(("main"          "docs/home/"          "public/"              "")
-    ("blog"          "docs/blog/"          "public/blog/"         "blog")
-    ("documentation" "docs/documentation/" "public/documentation/" "documentation")
-    ("platform"      "docs/platform/"      "public/platform/"     "platform")
-    ("portfolio"     "docs/portfolio/"     "public/portfolio/"    "portfolio")
-    ("policies"      "docs/policies/"      "public/"              "")))
+(define (projects)
+  (site-ref 'publish-projects))
 
 (define (absolute-path path)
   (if (string-prefix? "/" path)
@@ -44,7 +40,8 @@
 
 (define (project-url-prefix project-dir)
   "Return the URL prefix for PROJECT-DIR (for example \"blog/\")."
-  (let* ((wanted (string-append (project-root) "docs/"
+  (let* ((docs (string-append (site-ref 'docs-directory) "/"))
+         (wanted (string-append (project-root) docs
                                 (if (string-suffix? "/" project-dir)
                                     project-dir
                                     (string-append project-dir "/")))))
@@ -53,12 +50,12 @@
                              (or (string=? base wanted)
                                  (string=? (strip-slashes base)
                                            (strip-slashes wanted)))))
-                         projects)))
+                         (projects))))
       (if project (cadddr project) ""))))
 
 (define (relative-to-docs file)
   (let* ((file (absolute-path file))
-         (docs (string-append (project-root) "docs/")))
+         (docs (string-append (project-root) (site-ref 'docs-directory) "/")))
     (if (string-prefix? docs file)
         (substring file (string-length docs) (string-length file))
         file)))
@@ -93,8 +90,11 @@
   (let* ((rel (relative-to-docs file))
          (parts (string-split rel #\/))
          (project-name (if (pair? parts) (car parts) "home"))
-         (project (or (assoc project-name projects)
-                      (list "main" "docs/home/" "public/" "")))
+         (project (or (assoc project-name (projects))
+                      (list "main"
+                            (string-append (site-ref 'docs-directory) "/home/")
+                            (string-append (site-ref 'output-directory) "/")
+                            "")))
          (publish-dir (caddr project))
          (rest (if (and (pair? parts) (string-prefix? (string-append project-name "/") rel))
                    (substring rel (+ 1 (string-length project-name)) (string-length rel))
@@ -121,7 +121,7 @@ prose; every other page keeps the site-wide default."
      ((and content path (article-path-p path)
            (> (string-length (plain-text content)) 60))
       (bound-words (plain-text content) 158))
-     (else default-description))))
+     (else (default-description)))))
 
 (define (absolute-url path)
   (if (or (string-prefix? "http://" path) (string-prefix? "https://" path))
@@ -130,29 +130,27 @@ prose; every other page keeps the site-wide default."
 
 (define (article-path-p path)
   (and path
-       (let ((m (string-match "^/blog/articles/([^/]+)/([^/]+)/$" path)))
+       (let ((m (string-match (format #f "^~a([^/]+)/([^/]+)/$"
+                                      (regexp-quote (site-ref 'articles-url-prefix)))
+                              path)))
          (and m #t))))
 
 (define (section-slug path)
-  (let* ((parts (filter (lambda (s) (not (string-empty? s)))
-                        (string-split path #\/))))
-    (and (>= (length parts) 3)
-         (string=? (car parts) "blog")
-         (string=? (cadr parts) "articles")
-         (caddr parts))))
+  (let ((prefix (site-ref 'articles-url-prefix)))
+    (and path
+         (string-prefix? prefix path)
+         (let ((parts (filter (lambda (s) (not (string-empty? s)))
+                              (string-split
+                               (substring path (string-length prefix)
+                                          (string-length path))
+                               #\/))))
+           (and (pair? parts) (car parts))))))
 
 (define (section-label path)
   (and=> (section-slug path) humanize))
 
-(define page-kickers
-  '(("blog" . "Blog")
-    ("documentation" . "Docs")
-    ("portfolio" . "Portfolio")
-    ("platform" . "Platform")
-    ("joe-cv" . "CV")
-    ("code-of-conduct" . "Code of Conduct")
-    ("ai-policy" . "AI Policy")
-    ("404" . "Nothing here")))
+(define (page-kickers)
+  (site-ref 'page-kickers))
 
 (define (page-kicker path)
   (or (section-label path)
@@ -160,8 +158,8 @@ prose; every other page keeps the site-wide default."
                             (string-split path #\/)))
              (head (and (pair? parts) (car parts))))
         (cond
-         ((not head) "jointhefreeworld")
-         ((assoc (file-name-base head) page-kickers)
+         ((not head) (site-ref 'name))
+         ((assoc (file-name-base head) (page-kickers))
           => cdr)
          (else (humanize head))))))
 
