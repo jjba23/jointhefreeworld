@@ -656,6 +656,8 @@
                          #:name "the date has a sort key")
            (assert-equal #:got (cdr (assq 'date-display article)) #:expect "2025-04-11 Fri"
                          #:name "the date has a display string")
+           (assert-equal #:got (cdr (assq 'iso article)) #:expect "2025-04-11"
+                         #:name "the date has a machine ISO value")
            (assert-equal #:got (cdr (assq 'description article)) #:expect "About things"
                          #:name "the description is read")
            (assert-true (cdr (assq 'highlight article))
@@ -707,6 +709,7 @@
       (let ((html (listing-entry-html
                    '((title . "R&D <live>")
                      (url . "/blog/articles/emacs/x/")
+                     (iso . "2025-04-11")
                      (date-display . "2025-04-11 Fri")
                      (description . "a & b")))))
         (assert-true (contains? html "R&amp;D &lt;live&gt;")
@@ -715,8 +718,10 @@
                      #:name "the description is escaped")
         (assert-true (contains? html "href=\"/blog/articles/emacs/x/\"")
                      #:name "the URL is a link")
-        (assert-true (contains? html "2025-04-11 Fri")
-                     #:name "the date is shown"))
+        (assert-true (contains? html "<time class=\"timestamp\" datetime=\"2025-04-11\">2025-04-11</time>")
+                     #:name "the date is a clean time element")
+        (assert-false (contains? html "&lt;2025")
+                      #:name "the date carries no angle brackets"))
       (let ((bare (listing-entry-html '((title . "Bare") (url . "/x/")))))
         (assert-true (contains? bare ">Bare</a>")
                      #:name "a bare entry still has its link")
@@ -730,6 +735,10 @@
                      #:name "the archive groups articles by year")
         (assert-true (contains? archive "href=\"/blog/articles/")
                      #:name "the archive links to articles")
+        (assert-true (contains? archive "<time datetime=\"20")
+                     #:name "the archive date is a clean time element")
+        (assert-false (contains? archive "&lt;20")
+                      #:name "the archive date carries no angle brackets")
         (assert-true (contains? keywords "jfw-keywords")
                      #:name "the keyword page lists keywords")
         (assert-true (contains? keywords "href=\"#")

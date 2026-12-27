@@ -87,6 +87,7 @@
               (cons 'date date)
               (cons 'date-key (date-sort-key date))
               (cons 'date-display (date-display date))
+              (cons 'iso (iso-date date))
               (cons 'description (plain-text (org-keyword file "description")))
               (cons 'category category)
               (cons 'keywords (article-keyword-list file))
@@ -138,13 +139,19 @@
             (or path "a page") "highlighted" "category" "archive" "keywords")
     #f)))
 
+(define (article-iso-date article)
+  "Return ARTICLE's date as YYYY-MM-DD, or #f."
+  (let ((iso (or (assq-ref article 'iso)
+                 (iso-date (assq-ref article 'date)))))
+    (and iso (not (string-empty? iso)) iso)))
+
 (define (listing-entry-html article)
   (string-append
    "<p>\n"
-   (let ((date (assq-ref article 'date-display)))
-     (if (and date (not (string-empty? date)))
-         (format #f "<span class=\"timestamp-wrapper\"><span class=\"timestamp\">&lt;~a&gt; </span></span> "
-                 (escape-html date))
+   (let ((iso (article-iso-date article)))
+     (if iso
+         (format #f "<span class=\"timestamp-wrapper\"><time class=\"timestamp\" datetime=\"~a\">~a</time> </span> "
+                 (escape-html iso) (escape-html iso))
          ""))
    (format #f "<a href=\"~a\">~a</a>"
            (escape-html (assq-ref article 'url))
@@ -284,11 +291,11 @@
       (if (null? undated) sorted (append sorted (list (cons "Undated" undated)))))))
 
 (define (archive-entry-html article)
-  (let ((display (or (assq-ref article 'date-display) ""))
+  (let ((iso (or (article-iso-date article) ""))
         (label (or (section-label (assq-ref article 'url)) "")))
     (format #f "<li><time datetime=\"~a\">~a</time> ~a <span class=\"jfw-archive-category\">~a</span></li>\n"
-            (escape-html display)
-            (escape-html display)
+            (escape-html iso)
+            (escape-html iso)
             (article-link-html article)
             (escape-html label))))
 

@@ -9,7 +9,8 @@
  * The site-wide entry point. It starts the sprinkles every page has — the
  * theme chooser, the nav's "more" menu, the reading-progress line, the search
  * field, the mark that follows the reader down the rail, the copy buttons the
- * build writes, and the scroll reveal — and then asks the page what it is.
+ * build writes, the dates written in the reader's locale, and the scroll
+ * reveal — and then asks the page what it is.
  *
  * The landing page's tagline and acronym are a megabyte away from being
  * needed on any other page, so they live in home.js, which is fetched only
@@ -27,6 +28,7 @@ import { initTheme } from "./theme.js";
 import { initMoreMenu } from "./nav.js";
 import { initProgress } from "./progress.js";
 import { initCopyButtons } from "./copy.js";
+import { initDates } from "./dates.js";
 import { initReveal } from "./reveal.js";
 import { initRail } from "./rail.js";
 import { initSearch } from "./search.js";
@@ -99,6 +101,7 @@ start(initProgress);
 start(initSearch);
 start(initRail);
 start(initCopyButtons);
+start(initDates);
 start(initReveal);
 start(initEasterEgg);
 

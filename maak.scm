@@ -48,7 +48,7 @@
   '("site" "home" "symbanta" "repl"))
 
 (define js-test-files
-  '("search" "theme" "symbanta" "repl"))
+  '("search" "theme" "symbanta" "repl" "dates"))
 
 ;; Page scripts a test loads the way a browser does. A test bundle inlines what
 ;; it imports, so an entry point's own top-level code has already run by then;
