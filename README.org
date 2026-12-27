@@ -146,6 +146,7 @@ The build is split by subject rather than written as one long file, so that a ch
 | =src/jfw/core.scm=          | Accessors over the site descriptor, plus paths, dates, text and file helpers.     |
 | =src/jfw/pages.scm=         | The URL layout, the rail and the publish projects read from the descriptor.      |
 | =src/jfw/org.scm=           | Reading Org with OrgWebAlchemy, the preprocessor and the HTML renderer.          |
+| =src/jfw/highlight.scm=     | Tree-sitter parsing of code blocks: the per-language queries that colour them.   |
 | =src/jfw/ui.scm=            | The header, the footer and the theme chooser.                                    |
 | =src/jfw/blog.scm=          | Article metadata, the listings, the archive, the keyword index and related reading. |
 | =src/jfw/search.scm=        | The search index: the words each page contributes, and where the file is written. |
@@ -316,6 +317,18 @@ A paragraph that holds exactly one image becomes a figure when a caption precede
 
 =#+CAPTION:= may be repeated; the lines are joined with a space, and the caption is also the image's alternative text when the link itself has no description. =#+NAME:= gives the figure an identifier a link can point at. =#+ATTR_HTML:= applies to the image tag inside the figure, so =:width=, =:style= and =:alt= work as they do on an uncaptioned image.
 
+** Code blocks
+
+A =#+begin_src= block is parsed by [[https://tree-sitter.github.io/tree-sitter/][tree-sitter]] with the grammar for the language it names, and each token the query recognises is wrapped in a =<span>= carrying the stylesheet's =org-comment=, =org-string=, =org-keyword= or =org-builtin= class. The build writes the spans into the HTML, so highlighting needs no script in the browser. A language with no grammar, or a block the parser cannot finish, stays plain escaped text: highlighting can slow a build but never fail it.
+
+The grammars in =manifest.scm= cover =bash= (also =sh= and =shell=), =c=, =css=, =elisp= (also =emacs-lisp=), =go=, =groovy= (also =gradle=), =haskell=, =html=, =kotlin=, =make=, =nix=, =org=, =ruby=, =scala= (also =scala-ts=), =scheme= (also =guile=), =sql= and =yaml=. The alias table is =language-aliases= in =src/jfw/highlight.scm=.
+
+To highlight another language, add its grammar package from the pinned channel to =manifest.scm= and a query to =grammar-queries= in =src/jfw/highlight.scm=. A query is a list of tree-sitter patterns; the node and token names have to be the ones that grammar has, and =#:match?=, =#:eq?=, =#:any-of?= and their =not-= forms are the predicates the highlighter evaluates. The suite asserts that every language in the table highlights a comment, so a query that names a missing node fails the tests rather than silently disabling the language.
+
+** Dates
+
+A date in a listing or the archive is a =<time datetime="YYYY-MM-DD">= element whose text is the same ISO day: clean to read with no script, and the machine-readable day for a crawler. =src/ts/dates.ts= rewrites those elements in the reader's own locale with =Intl.DateTimeFormat=, so the page shows /Apr 11, 2025/ or /11. Apr. 2025/ depending on the reader; a value it cannot read keeps the text the build wrote. The hero's date follows the same element and keeps the build's =DD/MM/YYYY= fallback.
+
 ** Adding a blog article
 
 A blog article lives under =docs/blog/articles/= in the directory of its category, and the category is part of its URL. The categories in use are =ci=, =development=, =emacs=, =freebsd=, =gnu-linux=, =go=, =haskell=, =lisps=, =personal= and =rust=.
@@ -474,7 +487,8 @@ The client side is TypeScript under =src/ts/=, checked by =tsc=, bundled by =esb
 
 | Module                 | What lives there                                                                 |
 |------------------------+----------------------------------------------------------------------------------|
-| =src/ts/site.ts=       | The entry point every page loads: it starts the theme chooser, the =more= menu, the search, the rail mark, the copy buttons, the reveal, the progress line and the easter egg, and asks the page whether it wants the landing page's file. |
+| =src/ts/site.ts=       | The entry point every page loads: it starts the theme chooser, the =more= menu, the search, the rail mark, the copy buttons, the locale dates, the reveal, the progress line and the easter egg, and asks the page whether it wants the landing page's file. |
+| =src/ts/dates.ts=      | The date formatter: =parseIsoDate= and =formatDate=, and the pass that rewrites every =<time datetime>= in the reader's locale. |
 | =src/ts/theme.ts=      | The light / dark / follow-the-system chooser, and =isThemeChoice=, the one value it trusts from storage. |
 | =src/ts/search.ts=     | The arithmetic of the search — =termsOf=, =scorePage=, =findPages=, =snippetOf=, =highlightSegments=, =resultLabel= — beside the function that moves the results into nodes. |
 | =src/ts/nav.ts=        | The =more= disclosure: a click elsewhere, or Escape, puts it away.                 |
@@ -667,6 +681,8 @@ The suite needs no site build and writes nothing outside a temporary directory; 
 | The rail        | That the rail is built from the page's own headings and anchors, that it needs three of them, and that a heading folded away in a closed disclosure is left out |
 | Text and dates  | Tag stripping, entity decoding, word-boundary truncation, and that a bare date and a timestamp sort the same way |
 | Listings        | That a category lists its own articles, that an unknown listing is empty rather than guessed, and that an entry escapes the title it is given |
+| Highlighting    | That every supported language colours its comments, that Scheme keywords and builtins are told apart, that strings are escaped inside their span, that unknown languages fall back to escaped text, and that non-ASCII code keeps its offsets |
+| Dates           | That listings and the archive render a clean =<time>= with an ISO =datetime= and no angle brackets, and that the locale formatter reads ISO days and refuses rolled-over ones |
 | Social cards    | The wrap-and-balance arithmetic, that no line leaves the card, and that the SVG is well-formed XML |
 | Structured data | That an article is a BlogPosting with its dates and section, that any other page is a WebPage, and that a title cannot close the script element |
 | Tech radar      | That the article leads with the four rings in order, that each ring names layers from the known set, and that DeepSeek is trialled as a tool |
@@ -764,7 +780,7 @@ Enter the development environment with the pinned channels, then work as usual:
 Four properties make this worth the trouble:
 
 - *Pinned inputs.* =channels.scm= names one commit of Guix, so the environment is the same for everyone who asks for it.
-- *Declared packages.* =manifest.scm= lists exactly what the build needs: Guile, OrgWebAlchemy, guile-json, Veritas, librsvg, the development server and the file watcher.
+- *Declared packages.* =manifest.scm= lists exactly what the build needs: Guile, OrgWebAlchemy, guile-json, Veritas, guile-ts with its tree-sitter grammars, librsvg, the development server and the file watcher.
 - *Time travel.* =guix time-machine= can rebuild the exact environment of any point in the repository's history, which is how a build from a year ago can still be diagnosed.
 - *Nothing global.* No part of the project installs into your profile or writes outside the repository.
 
