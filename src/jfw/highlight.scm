@@ -28,29 +28,37 @@
 
 (define (capture-class name)
   "Return the CSS class for capture NAME, or #f when it stays plain."
-  (cond
-   ((string-prefix? "comment" name) "org-comment")
-   ((or (string-prefix? "string" name)
-        (string=? name "character")
-        (string-prefix? "escape" name)) "org-string")
-   ((or (string-prefix? "keyword" name)
-        (string-prefix? "constant" name)) "org-keyword")
-   ((or (string-prefix? "number" name)
-        (string-prefix? "builtin" name)
-        (string-prefix? "function" name)
-        (string-prefix? "type" name)
-        (string-prefix? "constructor" name)) "org-builtin")
-   (else #f)))
+  (let* ((parts (string-split name #\.))
+         (head (car parts))
+         (tail (and (pair? (cdr parts)) (cadr parts))))
+    (cond
+     ((string=? head "comment") "org-comment")
+     ((or (string=? head "string")
+          (string=? head "character")
+          (string=? head "escape")) "org-string")
+     ((string=? head "keyword") "org-keyword")
+     ((or (string=? head "constant")
+          (string=? head "number")) "org-constant")
+     ((string=? head "builtin") "org-builtin")
+     ((string=? head "function")
+      (if (equal? tail "builtin") "org-builtin" "org-function"))
+     ((string=? head "constructor") "org-function")
+     ((string=? head "type")
+      (if (equal? tail "builtin") "org-builtin" "org-type"))
+     (else #f))))
 
 (define (capture-priority name)
   "Earlier (smaller) priorities are painted first and lose overlaps."
-  (cond
-   ((string-prefix? "comment" name) 50)
-   ((string-prefix? "escape" name) 45)
-   ((string-prefix? "string" name) 40)
-   ((or (string-prefix? "keyword" name)
-        (string-prefix? "constant" name)) 30)
-   (else 20)))
+  (let* ((parts (string-split name #\.))
+         (head (car parts))
+         (tail (and (pair? (cdr parts)) (cadr parts))))
+    (cond
+     ((string=? head "comment") 50)
+     ((string=? head "escape") 45)
+     ((string=? head "string") 40)
+     ((string=? head "keyword") 30)
+     ((or (string=? head "builtin") (equal? tail "builtin")) 25)
+     (else 20))))
 
 ;;; Highlight queries
 ;;
