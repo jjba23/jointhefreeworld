@@ -24,6 +24,11 @@
              (gnu packages guile)
              (gnu packages guile-xyz)
              (gnu packages version-control)
+             ;; Guix's package modules have a cycle here: tree-sitter pulls in
+             ;; emacs, which imports tree-sitter back.  Loading emacs first
+             ;; resolves the cycle.
+             (gnu packages emacs)
+             (gnu packages tree-sitter)
              ((guix licenses)
               #:prefix license:))
 
@@ -40,11 +45,36 @@
 ;; Node runs the client-side toolchain: esbuild and tsc are the pinned
 ;; devDependencies of package.json, and this is the runtime that executes
 ;; them, so `maak test' and `maak build' need no Node of their own.
+;;
+;; Syntax highlighting in code blocks is parsed by tree-sitter: guile-ts is
+;; the Guile binding (GPL-3.0-or-later, used only as a build tool and never
+;; linked into the pages), and one grammar package per language the site
+;; shows.  The grammars install their language into lib/tree-sitter, which
+;; guile-ts's TREE_SITTER_GRAMMAR_PATH search path finds; adding a language
+;; is adding its grammar here and its query in src/jfw/highlight.scm.
 (packages->manifest (list texinfo
                           guile-3.0
                           guile-json-4
                           (specification->package "guile-veritas")
                           (specification->package "guile-orgwebalchemy")
+                          guile-ts
+                          tree-sitter-bash
+                          tree-sitter-c
+                          tree-sitter-css
+                          tree-sitter-elisp
+                          tree-sitter-go
+                          tree-sitter-groovy
+                          tree-sitter-haskell
+                          tree-sitter-html
+                          tree-sitter-kotlin
+                          tree-sitter-make
+                          tree-sitter-nix
+                          tree-sitter-org
+                          tree-sitter-ruby
+                          tree-sitter-scala
+                          tree-sitter-scheme
+                          tree-sitter-sql
+                          tree-sitter-yaml
                           git
                           darkhttpd
                           watchexec

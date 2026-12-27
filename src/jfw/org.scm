@@ -12,6 +12,7 @@
   #:use-module ((srfi srfi-13) #:select (string-join string-concatenate string-index string-index-right string-prefix? string-suffix? string-trim string-contains))
   #:use-module (orgwebalchemy peg)
   #:use-module (jfw core)
+  #:use-module (jfw highlight)
   #:export (org->body-html org-file->body-html
             render-org-fragment preprocess-org))
 
@@ -790,7 +791,7 @@ The extension is read from the path before any query or fragment, so
                                 (string-append
                                  "<div class=\"jfw-code\">"
                                  (format #f "<pre class=\"src src-~a\">~a</pre>"
-                                         (escape-html lang) (escape-html trimmed))
+                                         (escape-html lang) (highlight-code lang trimmed))
                                  "<button type=\"button\" class=\"jfw-copy\""
                                  " aria-label=\"Copy this code block to the clipboard\""
                                  " title=\"Copy this code block to the clipboard\">copy</button>"
