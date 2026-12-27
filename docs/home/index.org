@@ -110,12 +110,6 @@ I also [[https://www.youtube.com/channel/UCdIkk-5jPA2HaAEB5a5X6XA][make videos]]
 
 -----
 
-#+ATTR_ORG: :align center
-#+ATTR_HTML: :align center
-[[https://jointhefreeworld.org/static-assets/guile-show-hub/guile-show-hub-small.png]]
-
------
-
 * 🕺🏻 About me
 
 - What's your name? :: /Joe/ for short, or /jjba23/ online.
@@ -124,17 +118,9 @@ I also [[https://www.youtube.com/channel/UCdIkk-5jPA2HaAEB5a5X6XA][make videos]]
 - Where from? :: I live in Noord-Holland, the Netherlands 🇳🇱. I was born in Barcelona, Spain 🇪🇸.
 - Motto :: Fine words and insinuating appearance are seldom associated with true virtue.
 
-#+ATTR_ORG: :align center
-#+ATTR_HTML: :align center
-[[https://jointhefreeworld.org/static-assets/jointhefreeworld/avatar-joe-tiny.png]]
-
 -----
 
 * What some say about me
-
-#+begin_quote
-I really enjoyed working with Josep in the Payments team at Vandebron. He can look at a problem from many different angles, and what stands out most is his engineering mindset: he thinks things through before jumping to a solution. He moves easily between the bigger picture and the small details, explains complex topics clearly to any audience, and is a great team player. I've learned a lot from him, both technically and in how to approach problems. I'd happily recommend him to any engineering team! ---- /Andrei Karabovich (Software Engineer), colleague/
-#+end_quote
 
 #+begin_quote
 Josep is a one man army: the youngest senior developer I've met, and he can solve problems you don't even know you have. He always looks at the whole picture and finds the simplest solution for the most complicated task. He would speak for days about technology, so... don't get him started, unless you have something to take notes with. ---- /Dan Andrei Dobos (Software Engineer), colleague/
