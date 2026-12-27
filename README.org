@@ -80,7 +80,7 @@ The mark is a brass lambda on a charcoal tile, with the meridians of a world dra
 | Paper     | =#f6f4ef= | The page, in the light theme                                 |
 | Night     | =#17191c= | The page, in the dark theme                                  |
 
-The page's own brass is =#8a6a3a= and its hover =#8a6a3a= in the light theme, =#c2a26a= in the dark one; the drawn artwork uses the brighter pair above because it is ink on charcoal rather than ink on paper. The palette is deliberately restrained: ink, paper, charcoal and a single brass accent. Code highlighting is the one place with a wider palette, and syntax is not brand.
+The page's own brass is =#8a6a3a= and its hover =#8a6a3a= in the light theme, =#c2a26a= in the dark one; the drawn artwork uses the brighter pair above because it is ink on charcoal rather than ink on paper. The palette is deliberately restrained: ink, paper, charcoal and a single brass accent. Code highlighting is the one place with a wider palette, and syntax is not brand. This is the gold theme; the stylesheet carries the Modus theme family beside it as alternative palettes, and the only colour the site keeps across every theme is that syntax stands apart from the brand.
 
 ** The type
 
@@ -319,7 +319,7 @@ A paragraph that holds exactly one image becomes a figure when a caption precede
 
 ** Code blocks
 
-A =#+begin_src= block is parsed by [[https://tree-sitter.github.io/tree-sitter/][tree-sitter]] with the grammar for the language it names, and each token the query recognises is wrapped in a =<span>= carrying the stylesheet's =org-comment=, =org-string=, =org-keyword= or =org-builtin= class. The build writes the spans into the HTML, so highlighting needs no script in the browser. A language with no grammar, or a block the parser cannot finish, stays plain escaped text: highlighting can slow a build but never fail it.
+A =#+begin_src= block is parsed by [[https://tree-sitter.github.io/tree-sitter/][tree-sitter]] with the grammar for the language it names, and each token the query recognises is wrapped in a =<span>= carrying one of the stylesheet's classes: =org-comment=, =org-string=, =org-keyword=, =org-constant=, =org-builtin=, =org-function= or =org-type=. The gold themes keep their four-colour restraint by lending the last three the keyword and builtin colours; the Modus themes colour them from their own code faces. The build writes the spans into the HTML, so highlighting needs no script in the browser. A language with no grammar, or a block the parser cannot finish, stays plain escaped text: highlighting can slow a build but never fail it.
 
 The grammars in =manifest.scm= cover =bash= (also =sh= and =shell=), =c=, =css=, =elisp= (also =emacs-lisp=), =go=, =groovy= (also =gradle=), =haskell=, =html=, =kotlin=, =make=, =nix=, =org=, =ruby=, =scala= (also =scala-ts=), =scheme= (also =guile=), =sql= and =yaml=. The alias table is =language-aliases= in =src/jfw/highlight.scm=.
 
@@ -438,14 +438,12 @@ The document also keeps two measures on purpose: prose stops at 80 characters an
 
 ** Themes
 
-The site follows the reader's system preference by default and lets them override it, in either direction, with the chooser in the header. Three states exist: /system/, /light/ and /dark/, and the choice is remembered in the browser's local storage under a single key shared by the inline script and the chooser.
+The site follows the reader's system preference by default and lets them pick another palette from the quiet selector in the header. The choices are listed in the =themes= setting of =src/jfw/site-config.scm=, remembered in the browser's local storage under a single key shared by the inline script and the chooser, and written as =data-theme= on the root element.
 
-The two palettes are not each other's inverse, and they are not the same idea twice:
+- *System*, *Gold light* and *Gold dark*: the site's own palette. Light is warm paper — cool newsprint, muted bronze links and a faint neutral glow: a printed page with a lamp near it. Dark is graphite: the greys a Mac uses for its windows, panels and separators, with the warmth spent only where it carries meaning — a link, the place the reader is, the rule under a title, a keyword in a code block. Surfaces get lighter as they get closer to the reader, which is the one rule that makes a stack of dark panes read as depth rather than as a flat field.
+- *Modus Operandi* and *Modus Vivendi*, each with its =tinted=, =deuteranopia= and =tritanopia= variants: the palettes of Protesilaos's [[https://protesilaos.com/emacs/modus-themes][Modus themes]], in full. Page, surfaces, borders, links, headings, focus rings and the four page glows all come from the palette, and so do code blocks and inline code: their background is the palette's dim background, their text its main foreground, and the syntax classes use the theme's code faces — keyword and builtin in magenta, string in blue, function in magenta, type in cyan, constant in blue, comment in the dim grey, with each variant choosing its own accessible hues.
 
-- *Light is warm paper.* Cool newsprint, muted bronze links and a faint neutral glow: a printed page with a lamp near it.
-- *Dark is graphite.* The neutrals are the greys a Mac uses for its windows, panels and separators — a near-black page, panels a step lighter, hairlines of white at about a tenth of an opacity — and the warmth is spent only where it carries meaning: a link, the place the reader is, the rule under a title, a keyword in a code block. That restraint is the whole trick: brass reads as an accent on grey and as a wash on brown.
-
-Surfaces get lighter as they get closer to the reader, which is the one rule that makes a stack of dark panes read as depth rather than as a flat field. When you edit one of the two palettes, edit its twin in the system-preference block as well; the comment beside each reminds you, and the build's =theme-color= values must agree with both.
+Each theme is one =:root[data-theme="..."]= block in =static/css/jointhefreeworld.css= carrying every colour variable the page reads, so a theme cannot half-apply. Add a theme by adding its block there and its =("ID" "Label" "Group")= entry to =themes=; the selector, the inline restore script and the theme-color sync follow the list. The =theme-color= metas the build writes in the head are kept in step with the resolved palette by =src/ts/theme.ts= whenever the choice changes. When you edit the gold pair, edit its twin in the system-preference block as well; the comment beside each reminds you, and the build's =theme-color= values must agree with both.
 
 ** Accessibility commitments
 
@@ -455,7 +453,7 @@ These are not aspirations; the stylesheet and the build enforce them, and a chan
 - Focus. Interactive elements take a visible focus ring, and the header's current page is announced rather than only coloured. The first thing Tab reaches is a link past the toolbar.
 - Motion. The parenthesis rain, the caret after the tagline, the scroll reveal and the theme cross-fade all stop when the reader asks for reduced motion, and the reveal is written so that a reader who asks for less motion is never shown a hidden section in the first place.
 - Transparency. A reader who asks their system for more contrast gets opaque paper instead of glass.
-- Structure. The document declares its language, the theme chooser is a group of labelled controls, headings nest properly, and the radar and the REPL expose their content as ordinary markup as well.
+- Structure. The document declares its language, the theme chooser is a native select with an accessible name, headings nest properly, and the radar and the REPL expose their content as ordinary markup as well.
 
 ** The chrome around the page
 
@@ -489,7 +487,7 @@ The client side is TypeScript under =src/ts/=, checked by =tsc=, bundled by =esb
 |------------------------+----------------------------------------------------------------------------------|
 | =src/ts/site.ts=       | The entry point every page loads: it starts the theme chooser, the =more= menu, the search, the rail mark, the copy buttons, the locale dates, the reveal, the progress line and the easter egg, and asks the page whether it wants the landing page's file. |
 | =src/ts/dates.ts=      | The date formatter: =parseIsoDate= and =formatDate=, and the pass that rewrites every =<time datetime>= in the reader's locale. |
-| =src/ts/theme.ts=      | The light / dark / follow-the-system chooser, and =isThemeChoice=, the one value it trusts from storage. |
+| =src/ts/theme.ts=      | The theme selector: the gold pair, the Modus family and follow-the-system, =isThemeChoice= for the stored value, and the sync of the =theme-color= metas to the chosen palette. |
 | =src/ts/search.ts=     | The arithmetic of the search — =termsOf=, =scorePage=, =findPages=, =snippetOf=, =highlightSegments=, =resultLabel= — beside the function that moves the results into nodes. |
 | =src/ts/nav.ts=        | The =more= disclosure: a click elsewhere, or Escape, puts it away.                 |
 | =src/ts/rail.ts=       | The mark that follows the reader down the rail the build wrote.                   |
@@ -683,6 +681,7 @@ The suite needs no site build and writes nothing outside a temporary directory; 
 | Listings        | That a category lists its own articles, that an unknown listing is empty rather than guessed, and that an entry escapes the title it is given |
 | Highlighting    | That every supported language colours its comments, that Scheme keywords and builtins are told apart, that strings are escaped inside their span, that unknown languages fall back to escaped text, and that non-ASCII code keeps its offsets |
 | Dates           | That listings and the archive render a clean =<time>= with an ISO =datetime= and no angle brackets, and that the locale formatter reads ISO days and refuses rolled-over ones |
+| Themes          | That every Modus theme has a palette block with its own code colours, that the selector offers and restores every theme, that the inline script accepts them all, and that the footer and bar draw their icons rather than emoji |
 | Social cards    | The wrap-and-balance arithmetic, that no line leaves the card, and that the SVG is well-formed XML |
 | Structured data | That an article is a BlogPosting with its dates and section, that any other page is a WebPage, and that a title cannot close the script element |
 | Tech radar      | That the article leads with the four rings in order, that each ring names layers from the known set, and that DeepSeek is trialled as a tool |
