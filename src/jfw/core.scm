@@ -200,10 +200,14 @@ answers at the development address instead."
 (define (theme-storage-key)
   (site-ref 'theme-storage-key))
 
+(define (theme-ids)
+  (map car (site-ref 'themes)))
+
 (define (theme-init-script)
   (string-append
    "(function(){try{var t=localStorage.getItem(\"" (theme-storage-key) "\");"
-   "if(t===\"light\"||t===\"dark\"){document.documentElement.setAttribute(\"data-theme\",t);}}"
+   "if(t&&[" (string-join (map (lambda (id) (format #f "\"~a\"" id)) (theme-ids)) ",")
+   "].indexOf(t)>-1&&t!==\"system\"){document.documentElement.setAttribute(\"data-theme\",t);}}"
    "catch(e){}document.documentElement.setAttribute(\"data-js\",\"on\");})();"))
 
 (define (theme-colors)
@@ -533,30 +537,66 @@ An empty value returns \"\"."
 
 ;;; Shared UI pieces used in the page template
 
+(define (theme-groups)
+  "Return the themes grouped by their group name, keeping the list's order."
+  (let loop ((themes (site-ref 'themes)) (groups '()))
+    (if (null? themes)
+        groups
+        (let* ((entry (car themes))
+               (group (caddr entry))
+               (existing (assoc group groups)))
+          (loop (cdr themes)
+                (if existing
+                    (map (lambda (each)
+                           (if (eq? each existing)
+                               (cons group (append (cdr existing) (list entry)))
+                               each))
+                         groups)
+                    (append groups (list (cons group (list entry))))))))))
+
+(define (theme-option-html entry)
+  (format #f "<option value=\"~a\">~a</option>"
+          (escape-html (car entry)) (escape-html (cadr entry))))
+
 (define (theme-toggle-html)
-  (let ((values '(("light" "☀️" "Light theme" "light")
-                  ("dark" "🌙" "Dark theme" "dark")
-                  ("system" "🖥️" "Follow the system theme" "system"))))
-    (string-append
-     "<div class=\"theme-toggle\" role=\"radiogroup\" aria-label=\"Color theme\" data-jfw-theme-toggle=\"true\">"
-     (apply string-append
-            (map (lambda (entry)
-                   (let ((value (car entry)) (icon (cadr entry))
-                         (title (caddr entry)) (label (cadddr entry)))
-                     (string-append
-                      (format #f "<input class=\"theme-toggle-input\" type=\"radio\" name=\"jfw-theme\" id=\"jfw-theme-~a\" value=\"~a\"~a>"
-                              value value (if (string=? value "system") " checked=\"checked\"" ""))
-                      (format #f "<label class=\"theme-toggle-option\" data-choice=\"~a\" for=\"jfw-theme-~a\" title=\"~a\">"
-                              value value title)
-                      (format #f "<span class=\"theme-toggle-icon\" aria-hidden=\"true\">~a</span>" icon)
-                      (format #f "<span class=\"theme-toggle-label\">~a</span></label>" label))))
-                 values))
-     "</div>")))
+  "Return the navbar's theme selector: a quiet select with a palette mark.
+It is hidden until the inline script marks the page as JS-capable, because a
+theme only changes with a script and a dead control is worse than none."
+  (string-append
+   "<div class=\"theme-picker\" data-jfw-theme-toggle=\"true\">"
+   "<span class=\"theme-picker-icon\" aria-hidden=\"true\">"
+   "<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\""
+   " stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">"
+   "<circle cx=\"12\" cy=\"12\" r=\"9\"/>"
+   "<path d=\"M12 3a9 9 0 0 0 0 18z\" fill=\"currentColor\" stroke=\"none\"/>"
+   "</svg></span>"
+   "<select class=\"theme-picker-select\" name=\"jfw-theme\" aria-label=\"Colour theme\""
+   " data-jfw-theme-select=\"true\">"
+   (apply string-append
+          (map (lambda (group)
+                 (string-append
+                  (format #f "<optgroup label=\"~a\">" (escape-html (car group)))
+                  (apply string-append (map theme-option-html (cdr group)))
+                  "</optgroup>"))
+               (theme-groups)))
+   "</select>"
+   "<span class=\"theme-picker-chevron\" aria-hidden=\"true\">"
+   "<svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"currentColor\""
+   " stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">"
+   "<path d=\"m6 9 6 6 6-6\"/>"
+   "</svg></span>"
+   "</div>"))
 
 (define (search-box-html)
   (string-append
    "<div class=\"site-search\" data-jfw-search=\"true\" data-jfw-index=\"/search.json\">"
    "<form class=\"site-search-form\" role=\"search\">"
+   "<span class=\"site-search-icon\" aria-hidden=\"true\">"
+   "<svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\""
+   " stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">"
+   "<circle cx=\"11\" cy=\"11\" r=\"7\"/>"
+   "<path d=\"m20 20-3.6-3.6\"/>"
+   "</svg></span>"
    (format #f "<input class=\"site-search-input\" type=\"search\" name=\"q\" placeholder=\"search the site\" autocomplete=\"off\" aria-label=\"~a\" data-jfw-search-input=\"true\">"
            (escape-html (site-ref 'search-label)))
    "</form>"

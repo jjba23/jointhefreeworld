@@ -8,17 +8,30 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { THEME_STORAGE_KEY, isThemeChoice } from "../../src/ts/theme.js";
+import { THEME_CHOICES, THEME_STORAGE_KEY, isThemeChoice } from "../../src/ts/theme.js";
 
 describe("isThemeChoice", () => {
-    it("accepts the three choices the page offers", () => {
-        assert.equal(isThemeChoice("light"), true);
-        assert.equal(isThemeChoice("dark"), true);
-        assert.equal(isThemeChoice("system"), true);
+    it("accepts the gold, system and Modus choices the page offers", () => {
+        for (const value of [
+            "system",
+            "light",
+            "dark",
+            "modus-operandi",
+            "modus-operandi-tinted",
+            "modus-operandi-deuteranopia",
+            "modus-operandi-tritanopia",
+            "modus-vivendi",
+            "modus-vivendi-tinted",
+            "modus-vivendi-deuteranopia",
+            "modus-vivendi-tritanopia",
+        ]) {
+            assert.equal(isThemeChoice(value), true, value);
+        }
+        assert.equal(THEME_CHOICES.length, 11);
     });
 
     it("refuses anything else, including a differently-cased choice", () => {
-        for (const value of [null, "", "Light", "dark ", "sepia"]) {
+        for (const value of [null, "", "Light", "dark ", "sepia", "Modus-Vivendi"]) {
             assert.equal(isThemeChoice(value), false);
         }
     });

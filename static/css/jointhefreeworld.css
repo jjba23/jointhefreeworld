@@ -210,6 +210,11 @@
   /* Darker than it looks like it needs to be: comments are small text, and
      this clears 4.5:1 on frosted panels as well as on plain paper. */
   --color-syntax-comment: #6b7078;
+  /* The gold theme keeps its four-colour restraint: constants borrow the
+     keyword brass and callables and types borrow the builtin blue. */
+  --color-syntax-constant: #7a5c2a;
+  --color-syntax-function: #3f5f7a;
+  --color-syntax-type: #3f5f7a;
 }
 
 :root[data-theme="light"] {
@@ -280,6 +285,9 @@
   --color-syntax-builtin: #86a8c4;
   --color-syntax-keyword: #d0b078;
   --color-syntax-comment: #8b929b;
+  --color-syntax-constant: #d0b078;
+  --color-syntax-function: #86a8c4;
+  --color-syntax-type: #86a8c4;
 }
 
 /* Fall back to the system preference when the visitor has not chosen a
@@ -329,7 +337,365 @@
     --color-syntax-builtin: #86a8c4;
     --color-syntax-keyword: #d0b078;
     --color-syntax-comment: #8b929b;
+    --color-syntax-constant: #d0b078;
+    --color-syntax-function: #86a8c4;
+    --color-syntax-type: #86a8c4;
   }
+}
+
+/* ------------------------------------------------------------------- */
+/* The Modus theme family: Operandi (light) and Vivendi (dark), with   */
+/* their tinted and colour-blind friendly variants.  Each block carries */
+/* the full palette, code included, so a reader can pick one and the   */
+/* whole page follows it.                                               */
+/* ------------------------------------------------------------------- */
+
+/* Modus Operandi.  The palette is the Modus theme of that name: page, glass,
+   code background, accents and syntax faces all come from its
+   colours, not from a tint of the site's own. */
+:root[data-theme="modus-operandi"] {
+  color-scheme: light;
+  --color-page-base: #ffffff;
+  --color-primary: #000000;
+  --color-text-emphasis: #000000;
+  --color-text-code: #000000;
+  --color-code-background: #f2f2f2;
+  --color-background-medium: #f2f2f2;
+  --color-surface: #f2f2f2;
+  --color-surface-strong: #e0e0e0;
+  --color-border: #9f9f9f;
+  --color-hr: #9f9f9f;
+  --color-selection: #bdbdbd;
+  --color-gold: #0031a9;
+  --color-hover: #3548cf;
+  --color-secondary: #005e8b;
+  --color-header-1: #000000;
+  --color-header-2: #193668;
+  --color-header-3: #595959;
+  --color-on-accent: #ffffff;
+  --color-glow-1: #ecedff;
+  --color-glow-2: #e0f2fa;
+  --color-glow-3: #f8e6f5;
+  --color-glow-4: #f8f0d0;
+  --color-syntax-string: #3548cf;
+  --color-syntax-builtin: #8f0075;
+  --color-syntax-keyword: #531ab6;
+  --color-syntax-comment: #595959;
+  --color-syntax-constant: #0000b0;
+  --color-syntax-function: #721045;
+  --color-syntax-type: #005f5f;
+}
+
+/* Modus Operandi Tinted.  The palette is the Modus theme of that name: page, glass,
+   code background, accents and syntax faces all come from its
+   colours, not from a tint of the site's own. */
+:root[data-theme="modus-operandi-tinted"] {
+  color-scheme: light;
+  --color-page-base: #fbf7f0;
+  --color-primary: #000000;
+  --color-text-emphasis: #000000;
+  --color-text-code: #000000;
+  --color-code-background: #efe9dd;
+  --color-background-medium: #efe9dd;
+  --color-surface: #efe9dd;
+  --color-surface-strong: #dfd5cf;
+  --color-border: #9f9690;
+  --color-hr: #9f9690;
+  --color-selection: #c2bcb5;
+  --color-gold: #a0132f;
+  --color-hover: #3546c2;
+  --color-secondary: #531ab6;
+  --color-header-1: #000000;
+  --color-header-2: #193668;
+  --color-header-3: #595959;
+  --color-on-accent: #fbf7f0;
+  --color-glow-1: #ecedff;
+  --color-glow-2: #e0f2fa;
+  --color-glow-3: #f8e6f5;
+  --color-glow-4: #f8f0d0;
+  --color-syntax-string: #00598b;
+  --color-syntax-builtin: #721045;
+  --color-syntax-keyword: #0031a9;
+  --color-syntax-comment: #7f0000;
+  --color-syntax-constant: #531ab6;
+  --color-syntax-function: #602938;
+  --color-syntax-type: #306010;
+}
+
+/* Modus Operandi Deuteranopia.  The palette is the Modus theme of that name: page, glass,
+   code background, accents and syntax faces all come from its
+   colours, not from a tint of the site's own. */
+:root[data-theme="modus-operandi-deuteranopia"] {
+  color-scheme: light;
+  --color-page-base: #ffffff;
+  --color-primary: #000000;
+  --color-text-emphasis: #000000;
+  --color-text-code: #000000;
+  --color-code-background: #f2f2f2;
+  --color-background-medium: #f2f2f2;
+  --color-surface: #f2f2f2;
+  --color-surface-strong: #e0e0e0;
+  --color-border: #9f9f9f;
+  --color-hr: #9f9f9f;
+  --color-selection: #bdbdbd;
+  --color-gold: #3548cf;
+  --color-hover: #3548cf;
+  --color-secondary: #005e8b;
+  --color-header-1: #000000;
+  --color-header-2: #193668;
+  --color-header-3: #595959;
+  --color-on-accent: #ffffff;
+  --color-glow-1: #ecedff;
+  --color-glow-2: #e0f2fa;
+  --color-glow-3: #f8e6f5;
+  --color-glow-4: #f8f0d0;
+  --color-syntax-string: #3548cf;
+  --color-syntax-builtin: #695500;
+  --color-syntax-keyword: #0000b0;
+  --color-syntax-comment: #77492f;
+  --color-syntax-constant: #003497;
+  --color-syntax-function: #973300;
+  --color-syntax-type: #005f5f;
+}
+
+/* Modus Operandi Tritanopia.  The palette is the Modus theme of that name: page, glass,
+   code background, accents and syntax faces all come from its
+   colours, not from a tint of the site's own. */
+:root[data-theme="modus-operandi-tritanopia"] {
+  color-scheme: light;
+  --color-page-base: #ffffff;
+  --color-primary: #000000;
+  --color-text-emphasis: #000000;
+  --color-text-code: #000000;
+  --color-code-background: #f2f2f2;
+  --color-background-medium: #f2f2f2;
+  --color-surface: #f2f2f2;
+  --color-surface-strong: #e0e0e0;
+  --color-border: #9f9f9f;
+  --color-hr: #9f9f9f;
+  --color-selection: #bdbdbd;
+  --color-gold: #005e8b;
+  --color-hover: #005e8b;
+  --color-secondary: #005f5f;
+  --color-header-1: #000000;
+  --color-header-2: #224960;
+  --color-header-3: #595959;
+  --color-on-accent: #ffffff;
+  --color-glow-1: #ecedff;
+  --color-glow-2: #e0f2fa;
+  --color-glow-3: #f8e6f5;
+  --color-glow-4: #f8f0d0;
+  --color-syntax-string: #005e8b;
+  --color-syntax-builtin: #721045;
+  --color-syntax-keyword: #a0132f;
+  --color-syntax-comment: #702000;
+  --color-syntax-constant: #00663f;
+  --color-syntax-function: #3f578f;
+  --color-syntax-type: #3548cf;
+}
+
+/* Modus Vivendi.  The palette is the Modus theme of that name: page, glass,
+   code background, accents and syntax faces all come from its
+   colours, not from a tint of the site's own. */
+:root[data-theme="modus-vivendi"] {
+  color-scheme: dark;
+  --blur-saturate: 130%;
+  --glass-brightness: 104%;
+  --glass-hairline: rgba(255, 255, 255, 0.13);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  --glass-sheen: linear-gradient(158deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.015) 26%,
+      rgba(255, 255, 255, 0) 46%);
+  --box-shadow: rgba(0, 0, 0, 0.6) 0px 1px 1px,
+    rgba(0, 0, 0, 0.45) 0px 8px 20px -8px,
+    rgba(0, 0, 0, 0.55) 0px 32px 64px -32px;
+  --box-shadow-lift: rgba(0, 0, 0, 0.65) 0px 2px 3px,
+    rgba(0, 0, 0, 0.5) 0px 14px 28px -10px,
+    rgba(0, 0, 0, 0.6) 0px 40px 72px -34px;
+  --color-page-base: #000000;
+  --color-primary: #ffffff;
+  --color-text-emphasis: #ffffff;
+  --color-text-code: #ffffff;
+  --color-code-background: #1e1e1e;
+  --color-background-medium: #1e1e1e;
+  --color-surface: #1e1e1e;
+  --color-surface-strong: #303030;
+  --color-border: #646464;
+  --color-hr: #646464;
+  --color-selection: #5a5a5a;
+  --color-gold: #00bcff;
+  --color-hover: #79a8ff;
+  --color-secondary: #6ae4b9;
+  --color-header-1: #ffffff;
+  --color-header-2: #c6daff;
+  --color-header-3: #989898;
+  --color-on-accent: #000000;
+  --color-glow-1: #12154a;
+  --color-glow-2: #042837;
+  --color-glow-3: #2f0c3f;
+  --color-glow-4: #381d0f;
+  --color-syntax-string: #79a8ff;
+  --color-syntax-builtin: #f78fe7;
+  --color-syntax-keyword: #b6a0ff;
+  --color-syntax-comment: #989898;
+  --color-syntax-constant: #00bcff;
+  --color-syntax-function: #feacd0;
+  --color-syntax-type: #6ae4b9;
+}
+
+/* Modus Vivendi Tinted.  The palette is the Modus theme of that name: page, glass,
+   code background, accents and syntax faces all come from its
+   colours, not from a tint of the site's own. */
+:root[data-theme="modus-vivendi-tinted"] {
+  color-scheme: dark;
+  --blur-saturate: 130%;
+  --glass-brightness: 104%;
+  --glass-hairline: rgba(255, 255, 255, 0.13);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  --glass-sheen: linear-gradient(158deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.015) 26%,
+      rgba(255, 255, 255, 0) 46%);
+  --box-shadow: rgba(0, 0, 0, 0.6) 0px 1px 1px,
+    rgba(0, 0, 0, 0.45) 0px 8px 20px -8px,
+    rgba(0, 0, 0, 0.55) 0px 32px 64px -32px;
+  --box-shadow-lift: rgba(0, 0, 0, 0.65) 0px 2px 3px,
+    rgba(0, 0, 0, 0.5) 0px 14px 28px -10px,
+    rgba(0, 0, 0, 0.6) 0px 40px 72px -34px;
+  --color-page-base: #0d0e1c;
+  --color-primary: #ffffff;
+  --color-text-emphasis: #ffffff;
+  --color-text-code: #ffffff;
+  --color-code-background: #1d2235;
+  --color-background-medium: #1d2235;
+  --color-surface: #1d2235;
+  --color-surface-strong: #2b3045;
+  --color-border: #61647a;
+  --color-hr: #61647a;
+  --color-selection: #555a66;
+  --color-gold: #b6a0ff;
+  --color-hover: #79a8ff;
+  --color-secondary: #f78fe7;
+  --color-header-1: #ffffff;
+  --color-header-2: #c6daff;
+  --color-header-3: #989898;
+  --color-on-accent: #0d0e1c;
+  --color-glow-1: #12154a;
+  --color-glow-2: #042837;
+  --color-glow-3: #2f0c3f;
+  --color-glow-4: #381d0f;
+  --color-syntax-string: #2fafff;
+  --color-syntax-builtin: #feacd0;
+  --color-syntax-keyword: #79a8ff;
+  --color-syntax-comment: #ef8386;
+  --color-syntax-constant: #b6a0ff;
+  --color-syntax-function: #f78fe7;
+  --color-syntax-type: #11c777;
+}
+
+/* Modus Vivendi Deuteranopia.  The palette is the Modus theme of that name: page, glass,
+   code background, accents and syntax faces all come from its
+   colours, not from a tint of the site's own. */
+:root[data-theme="modus-vivendi-deuteranopia"] {
+  color-scheme: dark;
+  --blur-saturate: 130%;
+  --glass-brightness: 104%;
+  --glass-hairline: rgba(255, 255, 255, 0.13);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  --glass-sheen: linear-gradient(158deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.015) 26%,
+      rgba(255, 255, 255, 0) 46%);
+  --box-shadow: rgba(0, 0, 0, 0.6) 0px 1px 1px,
+    rgba(0, 0, 0, 0.45) 0px 8px 20px -8px,
+    rgba(0, 0, 0, 0.55) 0px 32px 64px -32px;
+  --box-shadow-lift: rgba(0, 0, 0, 0.65) 0px 2px 3px,
+    rgba(0, 0, 0, 0.5) 0px 14px 28px -10px,
+    rgba(0, 0, 0, 0.6) 0px 40px 72px -34px;
+  --color-page-base: #000000;
+  --color-primary: #ffffff;
+  --color-text-emphasis: #ffffff;
+  --color-text-code: #ffffff;
+  --color-code-background: #1e1e1e;
+  --color-background-medium: #1e1e1e;
+  --color-surface: #1e1e1e;
+  --color-surface-strong: #303030;
+  --color-border: #646464;
+  --color-hr: #646464;
+  --color-selection: #5a5a5a;
+  --color-gold: #79a8ff;
+  --color-hover: #79a8ff;
+  --color-secondary: #6ae4b9;
+  --color-header-1: #ffffff;
+  --color-header-2: #c6daff;
+  --color-header-3: #989898;
+  --color-on-accent: #000000;
+  --color-glow-1: #12154a;
+  --color-glow-2: #042837;
+  --color-glow-3: #2f0c3f;
+  --color-glow-4: #381d0f;
+  --color-syntax-string: #79a8ff;
+  --color-syntax-builtin: #cabf00;
+  --color-syntax-keyword: #00bcff;
+  --color-syntax-comment: #d8af7a;
+  --color-syntax-constant: #82b0ec;
+  --color-syntax-function: #ffa00f;
+  --color-syntax-type: #6ae4b9;
+}
+
+/* Modus Vivendi Tritanopia.  The palette is the Modus theme of that name: page, glass,
+   code background, accents and syntax faces all come from its
+   colours, not from a tint of the site's own. */
+:root[data-theme="modus-vivendi-tritanopia"] {
+  color-scheme: dark;
+  --blur-saturate: 130%;
+  --glass-brightness: 104%;
+  --glass-hairline: rgba(255, 255, 255, 0.13);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  --glass-sheen: linear-gradient(158deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.015) 26%,
+      rgba(255, 255, 255, 0) 46%);
+  --box-shadow: rgba(0, 0, 0, 0.6) 0px 1px 1px,
+    rgba(0, 0, 0, 0.45) 0px 8px 20px -8px,
+    rgba(0, 0, 0, 0.55) 0px 32px 64px -32px;
+  --box-shadow-lift: rgba(0, 0, 0, 0.65) 0px 2px 3px,
+    rgba(0, 0, 0, 0.5) 0px 14px 28px -10px,
+    rgba(0, 0, 0, 0.6) 0px 40px 72px -34px;
+  --color-page-base: #000000;
+  --color-primary: #ffffff;
+  --color-text-emphasis: #ffffff;
+  --color-text-code: #ffffff;
+  --color-code-background: #1e1e1e;
+  --color-background-medium: #1e1e1e;
+  --color-surface: #1e1e1e;
+  --color-surface-strong: #303030;
+  --color-border: #646464;
+  --color-hr: #646464;
+  --color-selection: #5a5a5a;
+  --color-gold: #00d3d0;
+  --color-hover: #00d3d0;
+  --color-secondary: #6ae4b9;
+  --color-header-1: #ffffff;
+  --color-header-2: #a0d7f2;
+  --color-header-3: #989898;
+  --color-on-accent: #000000;
+  --color-glow-1: #12154a;
+  --color-glow-2: #042837;
+  --color-glow-3: #2f0c3f;
+  --color-glow-4: #381d0f;
+  --color-syntax-string: #00d3d0;
+  --color-syntax-builtin: #feacd0;
+  --color-syntax-keyword: #ff7f86;
+  --color-syntax-comment: #ff9070;
+  --color-syntax-constant: #88ca9f;
+  --color-syntax-function: #4ae2ff;
+  --color-syntax-type: #79a8ff;
 }
 
 @view-transition {
@@ -539,7 +905,21 @@ dt {
 }
 
 .footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
   border-bottom: 0;
+}
+
+.footer-link-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--color-gold);
+}
+
+.footer-link-icon svg {
+  display: block;
 }
 
 code {
@@ -875,14 +1255,29 @@ blockquote {
 }
 
 .site-search-form {
+  position: relative;
   display: flex;
+  align-items: center;
   margin: 0;
+}
+
+.site-search-icon {
+  position: absolute;
+  left: 0.65em;
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-syntax-comment);
+  pointer-events: none;
+}
+
+.site-search-icon svg {
+  display: block;
 }
 
 .site-search-input {
   width: 100%;
   min-width: 0;
-  padding: 0.3em 0.7em;
+  padding: 0.3em 0.7em 0.3em 2em;
   font-family: var(--font-family-body);
   font-size: var(--text-xs);
   line-height: 1.4;
@@ -1227,12 +1622,17 @@ blockquote {
   }
 
   .nav-more,
-  .theme-toggle {
+  .theme-picker {
     flex: none;
   }
 
-  .theme-toggle {
+  .theme-picker {
     gap: 0;
+    padding: 0.18em 0.25em 0.18em 0.35em;
+  }
+
+  .theme-picker-select {
+    max-width: 6.5rem;
   }
 
   .toolbelt > .nav-primary {
@@ -1276,115 +1676,80 @@ blockquote {
   }
 }
 
-/* Theme chooser: light, dark, or follow the operating system. It stays
-   hidden until the inline script marks the document as JS-capable, so it is
-   never a dead control for visitors without JavaScript. */
-.theme-toggle {
+/* Theme chooser: one quiet chip at the far end of the bar, where a status
+   item lives. It is a native select, so keyboard, phone pickers and screen
+   readers all work without a line of script, and it stays hidden until the
+   inline script marks the document as JS-capable: a reader without scripting
+   sees no dead control. The half-filled circle is the theme mark, painted in
+   the accent of whichever palette is currently chosen. */
+.theme-picker {
   display: none;
   align-items: center;
-  gap: 2px;
-  /* Pushed to the far end of the bar, where a status item lives. */
+  gap: 0.15em;
   margin: 0 0 0 auto;
-  padding: 0;
-  border: 0;
-}
-
-:root[data-js="on"] .theme-toggle {
-  display: inline-flex;
-}
-
-/* The radio inputs are the real controls: hidden, but driven by their
-   labels so native keyboard and screen-reader behaviour is preserved. */
-.theme-toggle-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-.theme-toggle-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-  padding: 0.28em 0.5em;
-  font-size: var(--text-2xs);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.06em;
-  color: var(--color-primary);
-  background: transparent;
+  padding: 0.18em 0.3em 0.18em 0.45em;
   border: 1px solid transparent;
-  border-radius: var(--border-radius-sm);
-  cursor: pointer;
+  border-radius: var(--border-radius-pill);
   transition: background-color var(--duration-1) var(--ease-glide),
-    color var(--duration-1) var(--ease-glide),
-    border-color var(--duration-1) var(--ease-glide);
+    border-color var(--duration-1) var(--ease-glide),
+    box-shadow var(--duration-1) var(--ease-glide);
 }
 
-.theme-toggle-option:hover {
-  background: var(--color-background-medium);
-  color: var(--color-text-emphasis);
+:root[data-js="on"] .theme-picker {
+  display: inline-flex;
 }
 
-.theme-toggle-input:focus-visible + .theme-toggle-option {
-  outline: 2px solid var(--color-hover);
-  outline-offset: 1px;
-}
-
-/* The active option is derived from the resolved theme rather than from
-   :checked, so it is already correct on first paint, before the deferred
-   script has run. Absent data-theme means "follow the system". */
-:root[data-theme="light"] .theme-toggle-option[data-choice="light"],
-:root[data-theme="dark"] .theme-toggle-option[data-choice="dark"],
-:root:not([data-theme]) .theme-toggle-option[data-choice="system"] {
-  color: var(--color-text-emphasis);
+.theme-picker:hover,
+.theme-picker:focus-within {
   background: var(--color-background-medium);
   border-color: var(--color-border);
   box-shadow: var(--glass-edge);
 }
 
-.theme-toggle-icon {
-  font-size: var(--text-md);
-  line-height: 1;
+.theme-picker-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-gold);
 }
 
-/* Only the chosen scheme is spelled out, so the bar stays one line while the
-   control stays a three-way control: the icons name the alternatives, the
-   word names the state. Without JavaScript the control is hidden altogether
-   (see `.theme-toggle' above), so this never hides a live option's label
-   from somebody who cannot click it. */
-.theme-toggle-label {
-  display: none;
+.theme-picker-chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-header-3);
+  pointer-events: none;
 }
 
-:root[data-theme="light"] .theme-toggle-option[data-choice="light"] .theme-toggle-label,
-:root[data-theme="dark"] .theme-toggle-option[data-choice="dark"] .theme-toggle-label,
-:root:not([data-theme]) .theme-toggle-option[data-choice="system"] .theme-toggle-label {
-  display: inline;
+.theme-picker-icon svg,
+.theme-picker-chevron svg {
+  display: block;
 }
 
-@media only screen and (max-width: 600px) {
-  .theme-toggle-option {
-    padding: 0.28em 0.4em;
-  }
+.theme-picker-select {
+  min-width: 0;
+  max-width: 9.5rem;
+  margin: 0;
+  padding: 0.1em 0.15em;
+  font-family: var(--font-family-body);
+  font-size: var(--text-2xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
+  color: var(--color-primary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  text-overflow: ellipsis;
+}
 
-  /* The bar has to share a phone's width with a wordmark and five places, so
-     the chosen scheme's name is hidden here. It is hidden by taking the
-     label out of the flow rather than by unsetting its `display', because
-     the rule that reveals it is far more specific than this one; the text
-     stays in the document, so the control keeps its accessible name. */
-  .theme-toggle-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+.theme-picker-select:hover {
+  color: var(--color-text-emphasis);
+}
+
+.theme-picker-select:focus-visible {
+  outline: 2px solid var(--color-hover);
+  outline-offset: 2px;
 }
 
 summary {
@@ -1489,6 +1854,18 @@ pre .org-builtin {
 pre .org-keyword {
   color: var(--color-syntax-keyword);
   font-weight: var(--font-weight-bold);
+}
+
+pre .org-constant {
+  color: var(--color-syntax-constant);
+}
+
+pre .org-function {
+  color: var(--color-syntax-function);
+}
+
+pre .org-type {
+  color: var(--color-syntax-type);
 }
 
 pre .org-comment,

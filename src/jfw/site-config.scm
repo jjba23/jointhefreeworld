@@ -92,12 +92,12 @@
     (nav-primary-paths . ("/" "/blog/" "/blog/articles/development/tech-radar/"
                           "/joe-cv/" "/documentation/"))
     (footer-links . (("https://github.com/jjba23/jointhefreeworld"
-                      . "🔗 source code on GitHub")
-                     ("/rss.xml" . "🗞️ RSS feed")
+                      . "source code on GitHub")
+                     ("/rss.xml" . "RSS feed")
                      ("/blog/articles/development/tech-radar/"
-                      . "🧭 the FREE stack tech radar")
-                     ("/code-of-conduct/" . "🤝 code of conduct")
-                     ("/ai-policy/" . "🤖 AI policy")))
+                      . "the FREE stack tech radar")
+                     ("/code-of-conduct/" . "code of conduct")
+                     ("/ai-policy/" . "AI policy")))
     (scripts . (("repl" . "<script src=\"/static/js/repl.js\" type=\"module\"></script>")))
 
     ;; Fonts and theme.
@@ -109,6 +109,21 @@
     (theme-storage-key . "jfw-theme")
     (theme-colors . (("light" . "#f6f4ef")
                      ("dark" . "#17191c")))
+    ;; Every theme the chooser offers, as (ID LABEL GROUP).  `system` follows
+    ;; the reader's operating system with the gold pair; `light` and `dark`
+    ;; pin those two; the rest are the Modus family whose palettes live in the
+    ;; stylesheet under their own data-theme.
+    (themes . (("system" "System" "Automatic")
+               ("light" "Gold light" "Gold")
+               ("dark" "Gold dark" "Gold")
+               ("modus-operandi" "Operandi" "Modus Operandi")
+               ("modus-operandi-tinted" "Operandi tinted" "Modus Operandi")
+               ("modus-operandi-deuteranopia" "Operandi deuteranopia" "Modus Operandi")
+               ("modus-operandi-tritanopia" "Operandi tritanopia" "Modus Operandi")
+               ("modus-vivendi" "Vivendi" "Modus Vivendi")
+               ("modus-vivendi-tinted" "Vivendi tinted" "Modus Vivendi")
+               ("modus-vivendi-deuteranopia" "Vivendi deuteranopia" "Modus Vivendi")
+               ("modus-vivendi-tritanopia" "Vivendi tritanopia" "Modus Vivendi")))
 
     ;; Social metadata and drawn cards.
     (favicon . "/static/img/favicon.png")

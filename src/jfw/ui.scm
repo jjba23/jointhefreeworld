@@ -78,6 +78,46 @@
      (theme-toggle-html)
      "</div></header>")))
 
+(define (icon-svg name)
+  "Return the inline SVG for the named footer icon."
+  (let ((open "<svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">"))
+    (string-append
+     open
+     (cond
+      ((string=? name "code")
+       "<path d=\"m9 8-4 4 4 4\"/><path d=\"m15 8 4 4-4 4\"/>")
+      ((string=? name "rss")
+       "<path d=\"M5 11a8 8 0 0 1 8 8\"/><path d=\"M5 5a14 14 0 0 1 14 14\"/><circle cx=\"6\" cy=\"18\" r=\"1.4\" fill=\"currentColor\" stroke=\"none\"/>")
+      ((string=? name "radar")
+       "<circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"12\" cy=\"12\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/>")
+      ((string=? name "heart")
+       "<path d=\"M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z\"/>")
+      ((string=? name "chip")
+       "<rect x=\"7\" y=\"7\" width=\"10\" height=\"10\" rx=\"2\"/><path d=\"M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4\"/>")
+      (else
+       "<path d=\"M12 19V5\"/><path d=\"m6 11 6-6 6 6\"/>"))
+     "</svg>")))
+
+(define (footer-link-icon-name href)
+  (cond
+   ((string-contains href "github") "code")
+   ((string-suffix? "rss.xml" href) "rss")
+   ((string-contains href "tech-radar") "radar")
+   ((string-contains href "code-of-conduct") "heart")
+   ((string-contains href "ai-policy") "chip")
+   ((string-prefix? "#" href) "up")
+   (else #f)))
+
+(define (footer-link-html href label)
+  (let ((icon (footer-link-icon-name href)))
+    (format #f "<a class=\"footer-link\" href=\"~a\">~a<span>~a</span></a>"
+            (escape-html href)
+            (if icon
+                (format #f "<span class=\"footer-link-icon\" aria-hidden=\"true\">~a</span>"
+                        (icon-svg icon))
+                "")
+            (escape-html label))))
+
 (define (site-footer-html)
   (string-append
    "<footer class=\"site-footer\">"
@@ -95,9 +135,7 @@
    "<div class=\"footer-links\">"
    (apply string-append
           (map (lambda (link)
-                 (format #f "<a href=\"~a\">~a</a>"
-                         (escape-html (car link))
-                         (escape-html (cdr link))))
+                 (footer-link-html (car link) (cdr link)))
                (site-ref 'footer-links)))
-   "<a href=\"#top\">⬆️ back to the top</a>"
+   (footer-link-html "#top" "back to the top")
    "</div></div></footer>"))
